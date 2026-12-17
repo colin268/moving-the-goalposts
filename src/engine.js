@@ -303,6 +303,31 @@ G.year = function () { return this.v.firstYear + this.round - 1; };
 G.stageOf = function (p) { return p.route.stages[p.stage]; };
 G.waitNeeded = function (p) { return this.stageOf(p).wait + p.addWait[p.stage]; };
 G.settleIdx = function (p) { return p.route.stages.findIndex(s => s.settle); };
+// Earned settlement adds five years to a Skilled Worker's wait: their leave runs out first, so they need one more extension.
+// The five years are already on Settlement; this inserts the extension and moves the year it takes off Settlement's wait.
+G.addEarnedExt = function (p) {
+  const si = this.settleIdx(p);
+  if (si < 0 || p.stage > si || p.earnedExt || p.pending || p.skip || p.refused) return;
+  const st = p.route.stages.slice(), set = st[si];
+  const ext = S("Extension (ten-year route)", set.wait, { fee: FEES.swUpTo3, ihs: 3, earnedExt: 1 });
+  st.splice(si, 0, ext);
+  p.route = Object.assign({}, p.route, { stages: st });
+  p.addWait.splice(si, 0, 0);
+  p.addWait[si + 1] -= ext.wait + 1;
+  p.earnedExt = true;
+  this.log(p, "will need one more extension before Settlement.", "bad");
+};
+// ...and takes it out again if the five years go before that extension is granted
+G.dropEarnedExt = function (p) {
+  if (!p.earnedExt) return;
+  const i = p.route.stages.findIndex(s => s.earnedExt);
+  if (i < 0 || p.stage > i || (p.stage === i && (p.pending || p.refused || p.skip))) return;
+  const ext = p.route.stages[i], st = p.route.stages.slice(); st.splice(i, 1);
+  p.route = Object.assign({}, p.route, { stages: st });
+  const aw = p.addWait.splice(i, 1)[0];
+  p.addWait[i] += ext.wait + 1 + aw;
+  p.earnedExt = false;
+};
 // Years from now until Settlement would be granted if every application succeeded first time.
 // done: this year's step for the player has already happened (so nothing more can happen until next year).
 G.yearsToSettle = function (p, done) {
@@ -574,6 +599,7 @@ G.turn = function* (p) {
 };
 G.payday = function* (p) {
   if (p.noIncome > 0) { p.noIncome--; this.log(p, "has no savings this year."); yield { type: "show", p, card: { kind: "Pay", title: "No wages this year", text: (p.noIncomeWhy || "Your wages stopped.") + " Rent did not.", amt: 0 } }; p.noIncomeWhy = ""; }
+  else if (p.routeKey === "asylum" && p.stage > 0 && p.jobless && !p.won) { const uc = 0.5; yield { type: "show", p, card: { kind: "Pay", title: "Universal Credit", text: `You have not found work, so you claim Universal Credit. After rent and food, you put ${this.fmt(uc)} aside this year.`, amt: uc } }; this.gain(p, uc); p.stats.wages += uc; this.log(p, `claims Universal Credit: saves ${this.fmt(uc)}.`); }
   else if (p.income > 0) { yield { type: "show", p, card: { kind: "Pay", title: "Payday", text: `After rent, food and bills, you put ${this.fmt(p.income)} aside this year.`, amt: p.income } }; this.gain(p, p.income); p.stats.wages += p.income; this.log(p, `saves ${this.fmt(p.income)} from wages this year.`, "good"); }
 };
 G.turnBody = function* (p) {
@@ -729,7 +755,7 @@ G.applyStep = function* (p) {
     p.earnedDeferred = false; const r = this.d6();
     if (!p.ai) yield { type: "show", p, card: D(r, "Do you earn £50,271?", (r >= 5 ? "5 or 6: yes. Five years still, but one chance to apply." : "No. Five more years before Settlement.") + " Your last application was refused, so the next one is under earned settlement.", r >= 5) };
     if (r >= 5) { p.oneBite = true; this.log(p, `rolls ${r}: earns over £50,271. Five years still, but one chance only.`); }
-    else { p.addWait[this.settleIdx(p)] += 5; p.earnedAdd = 5; this.log(p, `rolls ${r}: ten-year route. Five more years before Settlement.`, "bad"); return; }
+    else { p.addWait[this.settleIdx(p)] += 5; p.earnedAdd = 5; this.log(p, `rolls ${r}: ten-year route. Five more years before Settlement.`, "bad"); this.addEarnedExt(p); return; }
   }
   if (s.sponsor && !p.sponsorFound && !p.refused) {
     p.sponsorTries = (p.sponsorTries || 0) + 1;
@@ -814,7 +840,7 @@ G.applyStep = function* (p) {
   ], { total: c.total, pri: cp.total, fin, can, canPri, last: p.idle >= 1 || strict });
   if (ch === "leave") { this.leaveUK(p, "does not apply, and leaves the UK when the Graduate visa ends."); return; }
   if (ch === "wait") {
-    if (strict) { p.addWait[p.stage] += 5; p.waited = 0; this.log(p, "missed the one chance at settlement: five more years.", "bad"); return; }
+    if (strict) { p.addWait[p.stage] += 5; p.waited = 0; this.log(p, "missed the one chance at settlement: five more years.", "bad"); this.addEarnedExt(p); return; }
     if (s.cit) { this.log(p, "is settled and decides to wait before applying for citizenship."); return; }
     p.idle++;
     if (p.idle >= 2) { this.log(p, "did not apply in time: leave expires.", "bad"); yield* this.expire(p, "You did not apply in time."); }
@@ -971,9 +997,10 @@ G.grant = function (p, c) {
   this.log(p, `is granted ${s.asylum ? "refugee status" : s.review ? "continued protection at the safe return review" : s.cit ? "British citizenship" : s.settle ? "settlement" : s.name.replace(/^Switch to /, "a switch to ")}.`, "good");
   if (s.asylum) { p.refugeeRound = this.round; p.pendingCore = !!p.coreTarget; p.income = 0; p.jobless = true; this.log(p, "is recognised as a refugee: 30 months’ leave and permission to work, but no job yet."); }
   if (s.graduate) { p.income = 4; this.log(p, `gets a Graduate visa and a job: saves ${this.fmt(p.income)} a year.`); }
-  if (s.switchWork) { p.income = 6 * (p.hh > 1 ? 1.4 : 1); p.switched = true; this.log(p, `switches to Skilled Worker: saves ${this.fmt(p.income)} a year.`); if (p.studentEarned) { const si = this.settleIdx(p); p.addWait[si] += 5; p.earnedAdd = 5; } }
+  if (s.switchWork) { p.income = 6 * (p.hh > 1 ? 1.4 : 1); p.switched = true; this.log(p, `switches to Skilled Worker: saves ${this.fmt(p.income)} a year.`); if (p.studentEarned) { const si = this.settleIdx(p); p.addWait[si] += 5; p.earnedAdd = 5; p.wantEarnedExt = true; } }
   (p.grantYears || (p.grantYears = []))[p.stage] = this.year();
   p.stage++; p.waited = 0; p.idle = 0; p.refused = false; p.freeReapply = false; p.pending = null; p.freshClaim = false; p.freshReady = false;
+  if (p.wantEarnedExt) { p.wantEarnedExt = false; this.addEarnedExt(p); }
   if (p.pendingCore) { p.pendingCore = false; const add = this.settleIn(p, p.coreTarget, true); p.coreAdd = (p.coreAdd || 0) + add; this.log(p, `is on the ${p.coreTarget}-year route: Settlement in ${p.coreTarget} years.`, "bad"); }
   if (p.stage >= p.route.stages.length) {
     p.won = true; p.wonRound = this.round;
@@ -1016,7 +1043,7 @@ G.refused = function* (p, c) {
     if (this.hasKept(p, "good_pal")) opts.push({ v: "pal", label: "Send your pre-action letter (£1,000)", detail: "Roll 3 or more: Granted.", disabled: p.money < 1 });
     const ch = yield* this.ask(p, "refused", "Refused. What now?", opts, { kind, noChallenge: noCh, barred: !!c.noChallenge, afterChallenge: challenged, cost: cr.total, jr: cj.total, coa: lost && !p.coaUsed ? this.challengeCost(p, "coa").total : null });
     if (ch === "reapply") {
-      if (strict || c.permanent) { p.refused = false; p.waited = 0; p.addWait[p.stage] += c.permanent ? 99 : 5; this.log(p, c.permanent ? "cannot become a citizen." : "must wait five more years before applying to settle again.", "bad"); if (c.permanent) { p.blocked = true; } return; }
+      if (strict || c.permanent) { p.refused = false; p.waited = 0; p.addWait[p.stage] += c.permanent ? 99 : 5; this.log(p, c.permanent ? "cannot become a citizen." : "must wait five more years before applying to settle again.", "bad"); if (c.permanent) { p.blocked = true; } else this.addEarnedExt(p); return; }
       this.log(p, "will reapply on a later turn."); return;
     }
     if (ch === "pal") {
@@ -1030,7 +1057,7 @@ G.refused = function* (p, c) {
     if (ch === "jr") { p.jrUsed = true; const r = yield* this.challenge(p, "jr"); if (r === true) { this.grant(p, c); return; } if (r === "reconsider") { p.freeReapply = true; return; } lost = "jr"; continue; }
     if (ch === "coa") { p.coaUsed = true; lost = null; if ((yield* this.challenge(p, "coa")) === true) { this.grant(p, c); return; } continue; }
   }
-  if (p.refused && (p.oneBite && s.settle)) { p.refused = false; p.addWait[p.stage] += 5; p.waited = 0; this.log(p, "must wait five more years before applying to settle again.", "bad"); }
+  if (p.refused && (p.oneBite && s.settle)) { p.refused = false; p.addWait[p.stage] += 5; p.waited = 0; this.log(p, "must wait five more years before applying to settle again.", "bad"); this.addEarnedExt(p); }
 };
 G.challengeCost = function (p, kind, how) {
   const off = p.route.legalAid && kind !== "review" ? 0 : kind === "review" ? FEES.adminReview : kind === "appeal" ? TRIBUNAL : kind === "coa" ? COA_COURT : JR_COURT;
@@ -1130,7 +1157,7 @@ G.rule = function* (c, again) {
           if (!q.ai) { const t = "You applied to settle before the change. An application already made is decided under the rules in force when it was made."; yield { type: "show", p: q, card: { kind: "Transitional", id: "earned_pending", title: "Your application is already in", text: t, line: t, eff: "No extra years for this application · if it is refused, the next one is under the new rules" } }; }
           continue;
         }
-        if (this.isSW(q) && unsettled(q) && !q.earnedAdd) { const r = this.d6(); if (!q.ai) yield { type: "show", p: q, card: D(r, "Do you earn £50,271?", r >= 5 ? "5 or 6: yes. Five years still, but one chance to apply." : "No. Five more years before Settlement.", r >= 5) }; if (r >= 5) { q.oneBite = true; this.log(q, `rolls ${r}: earns over £50,271. Five years still, but one chance only.`); } else { q.addWait[this.settleIdx(q)] += 5; q.earnedAdd = 5; this.log(q, `rolls ${r}: ten-year route. Five more years before Settlement.`, "bad"); } }
+        if (this.isSW(q) && unsettled(q) && !q.earnedAdd) { const r = this.d6(); if (!q.ai) yield { type: "show", p: q, card: D(r, "Do you earn £50,271?", r >= 5 ? "5 or 6: yes. Five years still, but one chance to apply." : "No. Five more years before Settlement.", r >= 5) }; if (r >= 5) { q.oneBite = true; this.log(q, `rolls ${r}: earns over £50,271. Five years still, but one chance only.`); } else { q.addWait[this.settleIdx(q)] += 5; q.earnedAdd = 5; this.log(q, `rolls ${r}: ten-year route. Five more years before Settlement.`, "bad"); this.addEarnedExt(q); } }
       }
       break;
     case "rule_onebite": for (const q of ps) if (this.isSW(q) || q.routeKey === "student") q.oneBite = true; break;
@@ -1181,7 +1208,7 @@ G.rule = function* (c, again) {
 G.reverse = function (c) {
   const ps = this.inPlay();
   switch (c.id) {
-    case "rule_earned": for (const q of ps) { q.earnedDeferred = false; if (q.convictBar) { q.addWait[this.settleIdx(q)] -= 99; q.convictBar = false; q.blocked = false; this.log(q, "the conviction no longer bars settlement.", "good"); } if (q.earnedAdd && q.stage <= this.settleIdx(q)) { q.addWait[this.settleIdx(q)] -= q.earnedAdd; q.earnedAdd = 0; } q.studentEarned = false; q.oneBite = false; } break;
+    case "rule_earned": for (const q of ps) { q.earnedDeferred = false; if (q.convictBar) { q.addWait[this.settleIdx(q)] -= 99; q.convictBar = false; q.blocked = false; this.log(q, "the conviction no longer bars settlement.", "good"); } if (q.earnedAdd && q.stage <= this.settleIdx(q)) { this.dropEarnedExt(q); q.addWait[this.settleIdx(q)] = Math.max(0, q.addWait[this.settleIdx(q)] - q.earnedAdd); q.earnedAdd = 0; } q.studentEarned = false; q.oneBite = false; } break;
     case "rule_onebite": for (const q of ps) q.oneBite = false; break;
     case "rule_earned2": this.earned2Done = false; for (const q of ps) { q.coreTarget = 0; if (q.coreAdd && q.stage <= this.settleIdx(q)) { q.addWait[this.settleIdx(q)] = Math.max(0, q.addWait[this.settleIdx(q)] - q.coreAdd); q.coreAdd = 0; } } break;
     case "rule_character": for (const q of ps) q.noCitizenship = false; break;
@@ -1260,7 +1287,7 @@ G.life0 = function* (p, c, alt, shown) {
     case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Incompetent" ? "It is your lawyer’s firm. You find a new Cheap lawyer." : t === "Crook" ? "Not this firm. Your lawyer has other problems: see the lawyer card." : `Not your lawyer’s firm (yours is ${t}). Relief.`; if (t === "Incompetent") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, "it is their firm: new Cheap lawyer, −1 Sanity.", "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
     case "bad_nrpf": if (p.routeKey === "asylum" && p.stage === 0) this.sanity(p, -1); else { this.pay(p, 3, "lost job"); this.sanity(p, -1); } break;
     case "bad_legalaid": if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); this.log(p, "gets a new legal aid lawyer (unrevealed)."); } else this.pay(p, 0.5, "lawyer’s fee rise"); break;
-    case "good_payrise": if (this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) { p.addWait[this.settleIdx(p)] -= p.earnedAdd; p.earnedAdd = 0; this.log(p, "now earns over £50,271: back on the five-year route.", "good"); } else if (p.routeKey === "student" && p.studentEarned) { p.studentEarned = false; } else this.gain(p, 3); break;
+    case "good_payrise": if (this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) { this.dropEarnedExt(p); p.addWait[this.settleIdx(p)] = Math.max(0, p.addWait[this.settleIdx(p)] - p.earnedAdd); p.earnedAdd = 0; this.log(p, "now earns over £50,271: back on the five-year route.", "good"); } else if (p.routeKey === "student" && p.studentEarned) { p.studentEarned = false; } else this.gain(p, 3); break;
     default: break;
   }
   if (c.options) {

@@ -369,6 +369,7 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
 @media(prefers-reduced-motion:no-preference){.ticker span{animation:tick 22s linear infinite}@keyframes tick{to{transform:translateX(-100%)}}}
 .bkb{padding:14px}#breakBtn{background:#fff;color:#c8102e;font-weight:800;font-size:17px;padding:12px 22px;border-radius:999px;white-space:nowrap}
 #coach{position:fixed;inset:0;z-index:70;pointer-events:none}
+.cfmore{margin:6px 0 0}.cfmore>summary{cursor:pointer;color:#1d4f7a;font-weight:600}.cfmore ul{margin-top:6px}
 #coach .ring{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);outline:3px solid #ffd166;transition:all .25s}
 #coach .tipbox{position:fixed;pointer-events:auto;background:#fff;color:#1a1a1a;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:16px;line-height:1.4}
 #coach .tipbox p{margin:0 0 10px}#coach .cb{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -1041,7 +1042,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null, newTurn = false;
-const SAVE_KEY = "mtg_save_v88"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v100"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
@@ -1369,10 +1370,12 @@ function deskHTML() {
     <p>${esc(r.blurb)}</p>
     <ul><li>You start with <b>${fmt(p.money)}</b> and ${inc > 0 ? `save about <b>${fmt(inc)}</b> a year` : "<b>cannot work</b>, in practice, until you are granted"}.${p.hh > 1 ? (p.routeKey === "spouse" ? " Your two children apply with you, so every Home Office fee is paid three times. Your British partner pays nothing." : p.routeKey === "asylum" ? " Your partner and two children are dependants on your claim." : " You have a partner and two children, so every Home Office fee is paid four times.") : ""}</li>
     ${p.routeKey === "asylum" ? `<li>${p.irregular ? "You arrived irregularly, like most people who claim asylum." : "You came on a visa and then claimed asylum."}</li>` : ""}${p.overstayed ? "<li>Years ago you overstayed a visa for a few months. Nothing turns on it. Yet.</li>" : ""}
+    <li>Reach British citizenship by ${G.v.firstYear + G.v.years - 1}. For now. Run out of Sanity and you give up and leave.</li></ul>
+    <details class="cfmore"><summary>How a year works</summary><ul>
     <li>The box above is your route to citizenship. It shows the year you could reach each stop if every application is granted first time. Rule changes can push those years back.</li>
     <li>Every year: a Statement of Changes, something happens in your life, and when the wait is over you decide whether to apply. When you are refused you decide whether to fight it.</li>
     <li>${lawyer}</li>
-    <li>Reach British citizenship within ${G.v.years} years, by ${G.v.firstYear + G.v.years - 1}. For now. Run out of Sanity and you give up and leave. Some cards can have you removed.</li></ul></div>
+    <li>Some cards can have you removed.</li></ul></details></div>
     <div class="next"><button class="red" data-a="">${r.legalAid ? "Start " + G.v.firstYear : "Choose a lawyer"}</button></div>`;
   }
   if (req.type === "turnStart") return `${headHTML(p)}<p class="prompt">${esc(p.name)}, it is your turn.</p><p>Pass the device to ${esc(p.name)}.</p><div class="next"><button class="red" data-a="">Start my year</button></div>`;
