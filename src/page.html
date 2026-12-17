@@ -308,8 +308,8 @@ button.card.sealed{font:inherit;color:var(--ink);text-align:left;cursor:pointer;
 .slot .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.slot .lbl{font-size:10.5px;letter-spacing:0}}
 @media(max-width:600px){.card.mid,.slot>button.card.sealed{min-height:270px}}
-#jump{position:fixed;left:50%;bottom:16px;z-index:50;transform:translate(-50%,140%);transition:transform .2s;background:#c8102e;color:#fff;border:0;border-radius:999px;white-space:nowrap;padding:10px 18px;font:800 15px/1 system-ui,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.4);cursor:pointer}
-#jump.show{transform:translate(-50%,0)}
+#jump{position:fixed;right:12px;bottom:16px;z-index:50;transform:translateY(140%);transition:transform .2s;background:#c8102e;color:#fff;border:0;border-radius:999px;white-space:nowrap;padding:10px 18px;font:800 15px/1 system-ui,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.4);cursor:pointer}
+#jump.show{transform:translateY(0)}
 #minibar{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 10px;background:rgba(10,34,38,.96);color:#fff;font-size:13.5px;box-shadow:0 2px 10px rgba(0,0,0,.35);transform:translateY(-110%);transition:transform .2s}
 #minibar.show{transform:none}#minibar b{font-weight:800}#minibar .flash{display:flex;gap:4px}#minibar em{font-style:normal;font-weight:800;font-size:12px;border-radius:10px;padding:1px 7px}#minibar em.down{background:#c8102e}#minibar em.up{background:#1f7a3a}
 @media(prefers-reduced-motion:no-preference){#minibar em{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(1.6)}}}
@@ -385,7 +385,7 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
     <h2>Get to British citizenship within 10 years. The rules will change while you try.</h2>
     <div class="fan" id="fan"></div>
     <p>Pick a lawyer without knowing whether they are any good. Decide when to apply, whether to pay for Priority, and whether to appeal, reapply or go to court. Then see what the Home Office does with it.</p>
-    <p>Each round is a year from 2027. Fees start at the real April 2026 Home Office figures and rise every April, and every year a new Statement of Changes may move the goalposts. A game takes about ten minutes.</p>
+    <p>Each round is a year from 2027. Fees start at the real 2026 Home Office figures and rise every April, and every year a new Statement of Changes may move the goalposts. A game takes about ten minutes.</p>
   </div>
   <form class="form" id="setupForm">
     <h2>Start a game</h2>
@@ -417,7 +417,7 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
     <button class="red" type="submit" id="submitApp" style="width:100%;font-size:18px">Submit application</button>
     <div id="recvStamp" class="recv" hidden aria-hidden="true"><b>RECEIVED</b><small>Home Office · 4 January 2027</small></div>
   </form>
-  <p class="disc wide">This is satire. Home Office fees and the health surcharge are the real figures from April 2026; lawyers’ fees and legal costs are estimates; routes, waiting times and outcomes are simplified and do not describe the Immigration Rules. No card refers to any real person or firm.</p>
+  <p class="disc wide">This is satire. Home Office fees and the health surcharge are the real 2026 figures; lawyers’ fees and legal costs are estimates; routes, waiting times and outcomes are simplified and do not describe the Immigration Rules. No card refers to any real person or firm.</p>
 </section>
 <section id="game">
   <div class="trackwrap"><div class="round" id="round"></div><div class="track" id="track"></div></div>
@@ -852,8 +852,8 @@ function maybeBreak() {
 const COACH = [
   ["#statusbar", "This bar always tells you what is going on and what to tap next."],
   ["#desk .journey", "Your route to British citizenship. Each stop costs money and takes years. Rule changes push the years back."],
-  ["#desk .hud", "Your savings and your Sanity. Run out of Sanity and you give up. Run out of money and you can’t apply."],
-  ["#desk .next button", "Anything you can tap glows yellow, or looks like a card you can pick up. When you have read your case file, tap the red button at the bottom."],
+  ["#desk .hud", "Your savings and your Sanity. Run out of Sanity and you give up. Run out of money and you can’t apply, and every £1,000 you can’t pay costs 1 Sanity instead."],
+  ["#desk .next button", "Anything you can tap glows yellow, or looks like a card you can pick up. Tap Got it, read your case file, then tap the red button at the bottom."],
 ];
 let coachI = -1;
 function coachDone() { try { return localStorage.getItem("mtg_coach1") === "1"; } catch (e) { return false; } }
@@ -898,6 +898,7 @@ function statusLine(p) {
   const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0, left = Math.max(0, G.waitNeeded(p) - p.waited);
   if (p.routeKey === "asylum") return ["Refugee status: 30-month grants, each one reviewed", "ok"];
   if (left > 5) return ["Permission to stay, renewed as you go", "ok"];
+  if (left === 0 && p.idle >= 1) return ["Permission to stay: ends this year", "wait"];
   return [`Permission to stay until ${G.year() + after + left}`, "ok"];
 }
 function fxHTML(c, meta) {
@@ -926,7 +927,7 @@ function cardHTML(c, big, mid, meta) {
   if (c.kind === "Pay") return `<div class="card pay${c.amt > 0 ? "" : " nopay"}${mid ? " mid" : ""}"><div class="band" style="background:${c.amt > 0 ? "#8a6d00" : "#555"}">Wages · this year</div><div class="dieWrap">${coinSVG(c.amt)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div></div>`;
   if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">Dice</div>${mid ? "" : fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${mid ? fxHTML(c, meta) : ""}${mid ? (cardFact(c) ? `<details class="more"><summary>Where the odds come from</summary>${rfTag(cardFact(c))}</details>` : "") : rfTag(cardFact(c))}</div>`; }
   let [col, kick] = BAND[c.kind] || ["#333", ""];
-  if (c.kind === "Rule" && meta && meta.year) kick = `Statement of Changes HC ${hcNo(meta.year)}`;
+  if (c.kind === "Rule" && meta && meta.year) kick = c.id === "rule_english" ? "Statement of Changes HC 1691" : `Statement of Changes HC ${hcNo(meta.year)}`;
   if (c.kind === "LawyerCheap" && meta && meta.p && meta.p.route.legalAid) kick = "Your legal aid lawyer";
   const brk = c.id === "rule_earned";
   if (brk) { col = "#c8102e"; kick = "Breaking · Statement of Changes"; }
@@ -1279,9 +1280,10 @@ function tableHTML() {
   return `${news}<div class="tableau">${table.map((t, ti) => { if (isNews(t)) return ""; const f = t.fresh; const d = f ? n++ : 0; return `<div class="slot${f ? " deal" : ""}" data-ti="${ti}" style="--d:${d * 140}ms"><div class="lbl">${esc(t.sealed && LETTER.includes(t.card.kind) ? "Home Office" : deckLabel(t))}</div>${t.sealed ? sealedHTML(t) : cardHTML(t.card, false, true, t)}</div>`; }).join("")}</div>`;
 }
 function headHTML(p) {
+  const arc = p.routeKey === "asylum" && p.stage === 0 && !p.out && !p.won;
   const shown = p.revealed && !lawyerSealed(p), law = p.lawyer ? (shown ? p.lawyer.type : "?") : "–", lawSub = p.lawyer ? (p.lawyer.pile === "AI" ? "No lawyer" : (p.route.legalAid ? "Legal aid" : p.lawyer.pile) + " lawyer") : "lawyer";
   const lawCol = !p.lawyer ? "#555" : shown ? ({ Excellent: "#1f7a3a", Overworked: "#b85c00", Incompetent: "#c8102e", Crook: "#15181a", Chatbot: "#455a64" }[p.lawyer.type]) : (p.lawyer.pile === "Expensive" ? "#5b2a86" : "#7a5c00");
-  return `<div class="hud"><div class="who2"><b>${esc(p.name)}</b><span>${esc(p.route.name)}${p.hh > 1 ? " · family of four" : ""}</span>${(([t, k]) => `<span class="evisa ${k}" title="What your eVisa says today"><i>eVisa</i>${esc(t)}</span>`)(statusLine(p))}</div>
+  return `<div class="hud"><div class="who2"><b>${esc(p.name)}</b><span>${esc(p.route.name)}${p.hh > 1 ? " · family of four" : ""}</span>${(([t, k]) => `<span class="evisa ${k}" title="${arc ? "What your asylum registration card says today" : "What your eVisa says today"}"><i>${arc ? "ARC" : "eVisa"}</i>${esc(t)}</span>`)(statusLine(p))}</div>
   <div class="tok money"><span class="coin">£</span><div><b>${fmt(p.money)}</b><span>savings</span></div></div>
   <div class="tok"><div class="sanbox"><b>${p.sanity}/10</b><div class="meter" role="img" aria-label="Sanity ${p.sanity} of 10"><i style="width:${p.sanity * 10}%;background:${p.sanity > 6 ? "#5cc47a" : p.sanity > 3 ? "#ffb347" : "#ff6b6b"}"></i></div><span>sanity</span></div></div>
   <div class="tok law"><span class="lawcard" style="background:${lawCol}">${esc(law === "?" ? "?" : law.charAt(0))}</span><div><b>${esc(law === "?" ? "Unknown" : law === "–" ? "None yet" : law)}</b><span>${esc(lawSub)}</span></div></div></div>${journeyHTML(p)}`;
@@ -1410,7 +1412,7 @@ function endHTML() {
   if (me.won) doc = `<div class="doc invite"><div class="dk">Invitation</div><p class="dt">Citizenship ceremony</p><p>Applicant: <b>${esc(me.name)}</b> · ${esc(caseRef(me))}</p><p>You are invited to swear or affirm your allegiance and pledge your loyalty. You have already paid for the ceremony. Please bring photo ID and nothing else you would mind losing.</p><p class="small">Total paid to get here: <b>${tot}</b> over ${yrs} years.</p></div>`;
   else if (me.removed) doc = `<div class="doc pass removed"><div class="dk">Removal directions · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>escorted</b> · Luggage: <b>one bag</b></p><p class="small">You spent ${tot} over ${yrs} years. You never saw the evidence.</p></div>`;
   else if (me.out && dropped(me)) doc = `<div class="doc letter"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", G.v.firstYear + (me.won ? me.wonRound : me.hist.length) - 1)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>We have been unable to contact you. Your case has been closed.</p><p class="small">You spent ${tot} over ${yrs} years before you ran out of Sanity.</p></div>`;
-  else if (me.wentHome) doc = `<div class="doc cert"><div class="dk">Certificate of award</div><p class="dt">Master of Science</p><p>This is to certify that <b>${esc(me.name)}</b> has been awarded the degree of Master of Science.</p><p class="small">You came to study, and you did.${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? ` You paid ${tot} to the Home Office and lawyers along the way.` : ""} Most international students go home after their course.</p></div>`;
+  else if (me.wentHome) doc = `<div class="doc cert"><div class="dk">Certificate of award</div><p class="dt">Master of Science</p><p>This is to certify that ${me.name === "You" ? "<b>you</b> have" : `<b>${esc(me.name)}</b> has`} been awarded the degree of Master of Science.</p><p class="small">You came to study, and you did.${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? ` You paid ${tot} to the Home Office and lawyers along the way.` : ""} Most international students go home after their course.</p></div>`;
   else if (me.gradExpired) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>Home</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">A UK degree, a Graduate visa and ${tot} spent. Nobody would sponsor you in time.</p></div>`;
   else if (me.out) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">You spent ${tot} over ${yrs} years${me.leftAccused ? " before you were accused of cheating on an English test and left rather than fight it" : " before you ran out of Sanity"}.</p></div>`;
   else doc = `<div class="doc letter"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}.` : ""}</p>${me.routeKey === "asylum" ? `<p>${me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;

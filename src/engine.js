@@ -53,7 +53,7 @@ const ROUTES = {
     blurb: "You cannot work while you wait. After a year you may ask, but only for degree-level jobs. Refugee status now comes in 30-month grants, reviewed each time. Once recognised you may work, if you can find a job. Many people arrive traumatised: you start with 9 Sanity, not 10.",
     stages: [S("Decision", 0, { asylum: 1, free: 1 }), S("Safe return review", 1, { review: 1, free: 1 }), S("Settlement", 2, { settle: 1, free: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
   private: { name: "Private Life (10-year route)", start: 1, income: 3, challenge: "appeal", waiver: true,
-    blurb: "Four grants of 30 months, each with a full fee and surcharge, before you can settle.",
+    blurb: "Four grants of 30 months, each with a full fee and surcharge, before you can settle. Ten years to settle means citizenship comes after the game ends.",
     stages: [S("Extension 1", 2, { fee: FEES.flrOther, ihs: 2.5, ext: 1 }), S("Extension 2", 1, { fee: FEES.flrOther, ihs: 2.5, ext: 1 }), S("Extension 3", 2, { fee: FEES.flrOther, ihs: 2.5, ext: 1 }),
              S("Settlement", 1, { fee: FEES.ilr, settle: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
 };
@@ -281,7 +281,8 @@ function Game(opts) {
   this.earnedCard = this.decks.rules.find(c => c.id === "rule_earned");
   this.earned2Round = this.earnedRound + 1 + Math.floor(this.rand() * 2);
   this.earned2Card = this.decks.rules.find(c => c.id === "rule_earned2");
-  this.decks.rules = this.decks.rules.filter(c => c.id !== "rule_earned" && c.id !== "rule_earned2");
+  this.englishCard = this.decks.rules.find(c => c.id === "rule_english");
+  this.decks.rules = this.decks.rules.filter(c => c.id !== "rule_earned" && c.id !== "rule_earned2" && c.id !== "rule_english");
   this.gen = this.main();
 }
 const G = Game.prototype;
@@ -321,12 +322,14 @@ G.lawyerFee = function (p, kind) {
   if (p.route.legalAid && (kind !== "app" || this.stageOf(p).asylum || this.stageOf(p).review)) return 0;
   return LAWYER_FEES[p.lawyer.pile][kind] * (kind === "app" && p.hh > 1 ? 1.5 : 1);
 };
+// Health surcharge a year for the household: adults at the standard rate, the two children at the reduced rate.
+G.ihsPerYear = function (p) { return p.hh > 1 ? (p.payers - 2) * IHS.standard + 2 * IHS.student : IHS.standard; };
 // Home Office part of an application: fee x people x annual rises, plus surcharge.
 G.hoCost = function (p) {
   const s = this.stageOf(p);
   if (s.free) return { fee: 0, ihs: 0 };
   const fee = this.stageFee(p, s) * this.feeIdx;
-  const ihs = (s.ihs || 0) * IHS.standard * this.ihsIdx * p.payers;
+  const ihs = (s.ihs || 0) * this.ihsPerYear(p) * this.ihsIdx;
   return { fee, ihs };
 };
 G.appCost = function (p, pri) {
@@ -352,6 +355,7 @@ G.pay = function (p, amt, why, kind) {
   if (p.money >= amt - 1e-9) { p.money -= amt; this.log(p, `pays ${this.fmt(amt)}${why ? " (" + why + ")" : ""}.`); return; }
   const short = amt - p.money; p.money = 0;
   const s = Math.min(3, Math.ceil(short - 1e-9));
+  p.lastShort = { amt: ((p.lastShort && p.lastShort.amt) || 0) + short, s: ((p.lastShort && p.lastShort.s) || 0) + s };
   this.log(p, `cannot pay ${this.fmt(amt)}${why ? " (" + why + ")" : ""}: pays what they have and loses ${s} Sanity.`, "bad");
   this.sanity(p, -s);
 };
@@ -387,6 +391,7 @@ G.working = function (p) { return !(p.route.legalAid && (p.stage === 0 || p.jobl
 G.permanent = function (p) { const s = this.stageOf(p); return !!(s && (s.settle || s.cit || s.asylum)); };
 // What a card says for this player at this moment: some cards make no sense on some routes or stages.
 G.variant = function (p, c) {
+  if (c.id === "bad_col" && ((p.routeKey === "asylum" && p.stage === 0) || p.lapsed)) return Object.assign({}, c, { text: "Everything costs more. Lose £2,000.", line: "Everything costs more." });
   if (isBot(p) && c.kind === "Lawyer") {
     const t = { l_examined: "A caseworker reads the whole file the chatbot wrote. Nothing decided: draw again.", l_interview: "The chatbot cannot come with you. You answer the questions yourself. Draw again.", l_citations: "The chatbot cited a case that does not exist. Refused." }[c.id];
     if (t) return Object.assign({}, c, { text: t, line: undefined, eff: undefined });
@@ -443,7 +448,7 @@ G.possible = function (p, c) {
   if (c.id === "bad_portal" && !(p.stats.paidHO + p.stats.paidIHS > 0 && this.round + 2 <= this.v.years)) return false; // it took a payment twice: there must have been one, and the refund must come in the game
   if ((c.id === "bad_priority" || c.id === "good_mail") && this.round >= this.v.years) return false; // no next application in the last year
   if (c.id === "bad_priority" && p.routeKey === "asylum" && p.stage === 0) return false; // there is no Priority for an asylum claim
-  if (c.id === "bad_ets" && !(["sw", "student", "spouse", "private"].includes(p.routeKey) && p.stage <= this.settleIdx(p) && !p.pending && !p.skip && !p.refused)) return false;
+  if (c.id === "bad_ets" && (this.round < 3 || !(["sw", "student", "spouse", "private"].includes(p.routeKey) && p.stage <= this.settleIdx(p) && !p.pending && !p.skip && !p.refused))) return false;
   const s = this.stageOf(p);
   if (!s) return true;
   if (c.id === "r_stamp") return !!(p.route.finreq && s.finreq);
@@ -531,12 +536,12 @@ G.main = function* () {
       this.feeIdx *= 1 + ANNUAL_RISE;
       this.deletedRoute = null;
       this.log(null, `April ${this.year()}: Home Office fees rise by ${Math.round(ANNUAL_RISE * 1000) / 10}%.`, "fee");
-      const rc = this.round === this.earnedRound ? this.earnedCard : this.round === this.earned2Round ? this.earned2Card : this.draw("rules");
+      const rc = this.round === 2 && this.englishCard ? this.englishCard : this.round === this.earnedRound ? this.earnedCard : this.round === this.earned2Round ? this.earned2Card : this.draw("rules");
       this.log(null, `Statement of Changes: ${rc.title}.`, "rule");
       const h = this.inPlay().find(q => !q.ai);
       if (h) yield { type: "show", p: h, card: this.variant(h, rc), deck: "Rule", shared: true };
       yield* this.rule(rc);
-      if (rc.id !== "rule_earned" && rc.id !== "rule_earned2") this.discard("rules", rc);
+      if (rc.id !== "rule_earned" && rc.id !== "rule_earned2" && rc.id !== "rule_english") this.discard("rules", rc);
       for (const q of this.players) if (!q.ai && q.out && q.outRound === this.round && !q.seenOut) { q.seenOut = true; yield { type: "turnEnd", p: q }; }
     }
     for (const p of this.players) {
@@ -568,7 +573,7 @@ G.turn = function* (p) {
   if ((p.out || p.won) && !(last && last.type === "turnEnd" && last.p === p)) yield { type: "turnEnd", p };
 };
 G.payday = function* (p) {
-  if (p.noIncome > 0) { p.noIncome--; this.log(p, "has no savings this year."); yield { type: "show", p, card: { kind: "Pay", title: "No wages this year", text: "Your wages stopped. Rent did not.", amt: 0 } }; }
+  if (p.noIncome > 0) { p.noIncome--; this.log(p, "has no savings this year."); yield { type: "show", p, card: { kind: "Pay", title: "No wages this year", text: (p.noIncomeWhy || "Your wages stopped.") + " Rent did not.", amt: 0 } }; p.noIncomeWhy = ""; }
   else if (p.income > 0) { yield { type: "show", p, card: { kind: "Pay", title: "Payday", text: `After rent, food and bills, you put ${this.fmt(p.income)} aside this year.`, amt: p.income } }; this.gain(p, p.income); p.stats.wages += p.income; this.log(p, `saves ${this.fmt(p.income)} from wages this year.`, "good"); }
 };
 G.turnBody = function* (p) {
@@ -612,7 +617,7 @@ G.turnBody = function* (p) {
   yield* this.applyStep(p);
   if (p.sponsorDue != null && (p.won || p.stage > this.settleIdx(p))) p.sponsorDue = null;
   if (p.sponsorDue != null && !p.out && p.sponsorDue <= this.round) {
-    if (p.money >= 1) { this.pay(p, 1, "finding a new sponsor"); p.noIncome += 1; this.log(p, "finds a new sponsor."); }
+    if (p.money >= 1) { this.pay(p, 1, "finding a new sponsor"); p.noIncome += 1; p.noIncomeWhy = "Between sponsors, your wages stopped."; this.log(p, "finds a new sponsor."); }
     else { this.log(p, "cannot find a new sponsor in time: leave expires.", "bad"); yield* this.expire(p, "You could not afford to find a new sponsor in time."); }
     p.sponsorDue = null;
   }
@@ -657,7 +662,7 @@ G.quietYear = function* (p) {
   }
   else if (!p.prepared && this.stageOf(p)) opts.push({ v: "prep", label: la || bot ? "Get your next application ready early" + (bot ? " (free)" : "") : `Get your next application ready early (${this.fmt(prepCost)})`, detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot prepares a bundle. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your next application is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", disabled: !la && p.money < prepCost });
   const citYear = this.citizenshipYear(p), lastYear = this.v.firstYear + this.v.years - 1;
-  if (this.round > this.earnedRound && (p.blocked || citYear > lastYear)) opts.push({ v: "ff", label: "Skip to the end", detail: p.blocked ? "You can never become British on this route. The game plays out the remaining years for you: wages, fees and events still happen." : `At this rate you could not become British until ${citYear > 2100 ? "after 2100" : citYear}, after the game ends. The game plays out the remaining years for you: wages, fees and events still happen.` });
+  if (this.round > this.earnedRound && (p.blocked || citYear > lastYear)) opts.push({ v: "ff", label: "Skip to the end", detail: p.blocked ? "You can never become British on this route. The game plays out the remaining years for you: wages, fees and events still happen." : `At this rate you cannot become British before the game ends. The game plays out the remaining years for you: wages, fees and events still happen.` });
   const ch = yield* this.ask(p, "quiet", `${this.year()}: how do you spend this year?`, opts);
   if (ch === "ff") { p.auto = true; this.log(p, "skips to the end of the game."); return; }
   if (ch === "shifts") { this.gain(p, shifts); p.stats.wages += shifts; this.sanity(p, -1); this.log(p, `works extra shifts: +${this.fmt(shifts)}, loses 1 Sanity.`); }
@@ -796,7 +801,7 @@ G.applyStep = function* (p) {
   if (s.graduate && !p.freeReapply) { const r = yield* this.studyEnd(p); if (r !== "grad") return; p.forceApply = true; }
   const c = this.appCost(p, false), cp = this.appCost(p, true), fin = this.finNeed(p);
   const can = p.money >= c.total + fin - 1e-9, canPri = p.money >= cp.total + fin - 1e-9 && !p.noPriority;
-  const breakdown = `Home Office fee ${this.fmt(c.fee || 0)}${c.ihs ? ", health surcharge " + this.fmt(c.ihs) : ""}${c.extra ? ", extra " + this.fmt(c.extra) : ""}, lawyer ${this.fmt(c.law)}${c.note ? " (" + c.note + ")" : ""}${p.hh > 1 ? ". For four people." : "."}`;
+  const breakdown = `Home Office fee ${this.fmt(c.fee || 0)}${c.ihs ? ", health surcharge " + this.fmt(c.ihs) : ""}${c.extra ? ", extra " + this.fmt(c.extra) : ""}, lawyer ${this.fmt(c.law)}${c.note ? " (" + c.note + ")" : ""}${p.hh > 1 ? (p.payers === 3 ? ". For you and your two children." : ". For four people.") : "."}`;
   const reap = p.refused && !p.freeReapply ? " Reapplying after a refusal also costs 1 Sanity." : "";
   const strict = p.oneBite && s.settle;
   const deadline = s.cit ? "You are settled: there is no deadline for citizenship." : strict ? "One chance: if you do not apply now, you wait five more years." : (p.idle >= 1 ? "Last chance: if you do not apply this year, your leave expires (lose 3 Sanity, go back a stage)." : "You may wait one year, but no longer.");
@@ -907,6 +912,7 @@ G.decide1 = function* (p, pri) {
     if (pri === "decided" && c0.kind === "Delay") { this.discard("ho", c0); continue; } // the roll said a decision is made: no delay letters
     let c = this.variant(p, c0);
     if (pri && c.kind === "Delay") c = Object.assign({}, c, { skipped: 1, eff: "Discarded by Priority · draw again" });
+    else if (pri && c.id === "g_eventually") c = Object.assign({}, c, { text: "You paid for Priority. It made no visible difference. Lose 1 Sanity.", line: "You paid for Priority. It made no visible difference." });
     this.log(p, `draws Home Office: ${c.title}.`, { Granted: "good", Refused: "bad", Delay: "warn" }[c.kind] || "");
     yield { type: "show", p, card: c, deck: "Home Office", stage: this.stageOf(p).name };
     this.discard("ho", c0);
@@ -998,15 +1004,15 @@ G.refused = function* (p, c) {
     const kind = (p.route.challenge === "review" || this.isSW(p)) ? "review" : "appeal";
     const probono = this.hasKept(p, "good_probono");
     const cr = this.challengeCost(p, kind, noLA ? "private" : null), cj = this.challengeCost(p, "jr");
-    const noCh = c.noChallenge || challenged;
+    const noCh = c.noChallenge || challenged, appealRight = kind === "appeal" && !c.noChallenge && !s.cit && !challenged;
     const strict = p.oneBite && s.settle;
     const opts = [s.asylum ? { v: "reapply", label: "Make a fresh claim later", detail: "You need new evidence first: each year, roll a 6, then another 6 to show it is really new. Until then you are refused, with no right to work and no support." } : { v: "reapply", label: strict ? "Accept it" : "Reapply in a later year", detail: strict ? "Under the one-chance rule you cannot reapply for Settlement for five years." : `Pay the fees again (about ${this.fmt(this.appCost(p, false).total)}) and lose 1 Sanity.` }];
     if (s.cit) opts.push({ v: "none", label: "Appeal", detail: "There is no right of appeal against a refusal of citizenship.", disabled: true });
     else if (kind === "review") opts.push({ v: "review", label: `Administrative review (${this.fmt(cr.total)})`, detail: `Home Office fee ${this.fmt(FEES.adminReview)}, lawyer ${this.fmt(cr.law)}. Takes a year. Roll 6 to win (lawyer and kept cards modify).${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, disabled: noCh || p.money < cr.total });
     else opts.push({ v: "appeal", label: `Appeal to the tribunal (${this.fmt(cr.total)})`, detail: `Tribunal fee ${this.fmt(TRIBUNAL)}, lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. Takes a year. Roll ${this.appealNeed(p)} or more to win.${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, disabled: noCh || p.money < cr.total });
-    opts.push({ v: "jr", label: `Judicial review (${this.fmt(cj.total)}, once per game)`, detail: `Court fee ${this.fmt(JR_COURT)}${p.route.legalAid ? " (legal aid pays)" : `, ${this.fmt(JR_HEARING)} more if it goes to a full hearing`}; lawyer ${this.fmt(cj.law)}. 1–3 permission refused${p.route.legalAid ? "" : ` and you pay the Home Office’s costs, ${this.fmt(JR_ADVERSE_PERM)}`}; 4–5 permission granted, then the Home Office withdraws its decision and you reapply free; 6 you win at the full hearing.${appealed ? " Not available: you have had your appeal, so the courts will not hear a judicial review as well." : ""}`, disabled: appealed || p.jrUsed || p.money < cj.total });
+    opts.push({ v: "jr", label: `Judicial review (${this.fmt(cj.total)}, once per game)`, detail: `Court fee ${this.fmt(JR_COURT)}${p.route.legalAid ? " (legal aid pays)" : `, ${this.fmt(JR_HEARING)} more if it goes to a full hearing`}; lawyer ${this.fmt(cj.law)}. 1–3 permission refused${p.route.legalAid ? "" : ` and you pay the Home Office’s costs, ${this.fmt(JR_ADVERSE_PERM)}`}; 4–5 permission granted, then the Home Office withdraws its decision and you reapply free; 6 you win at the full hearing.${appealed ? " Not available: you have had your appeal, so the courts will not hear a judicial review as well." : appealRight ? " Not available: you have a right of appeal, so the courts expect you to use it." : ""}`, disabled: appealed || appealRight || p.jrUsed || p.money < cj.total });
     if (lost && !p.coaUsed) { const cc = this.challengeCost(p, "coa"); opts.push({ v: "coa", label: `Court of Appeal (${this.fmt(cc.total)}, once per game)`, detail: `You lost your ${lost === "jr" ? "judicial review" : "appeal"}. Court fees ${this.fmt(COA_COURT)}, lawyer ${this.fmt(cc.law)}. Takes two years. 5–6 Granted. Otherwise you lose and pay the Home Office’s costs: ${this.fmt(COA_ADVERSE)}.`, disabled: p.money < cc.total }); }
-    if (noLA && kind === "appeal" && !s.cit) opts.push({ v: "alone", label: "Appeal on your own (free)", detail: `No lawyer. Takes a year. Roll ${this.appealNeed(p)} or more to win, with −2 for having no representative.${noCh ? " Not allowed against this refusal." : ""}`, disabled: noCh });
+    if (noLA && kind === "appeal" && !s.cit) opts.push({ v: "alone", label: "Appeal on your own (free)", detail: `No lawyer. Takes a year. Roll ${this.appealNeed(p)} or more to win, with −1 for having no representative.${noCh ? " Not allowed against this refusal." : ""}`, disabled: noCh });
     if (this.hasKept(p, "good_pal")) opts.push({ v: "pal", label: "Send your pre-action letter (£1,000)", detail: "Roll 3 or more: Granted.", disabled: p.money < 1 });
     const ch = yield* this.ask(p, "refused", "Refused. What now?", opts, { kind, noChallenge: noCh, barred: !!c.noChallenge, afterChallenge: challenged, cost: cr.total, jr: cj.total, coa: lost && !p.coaUsed ? this.challengeCost(p, "coa").total : null });
     if (ch === "reapply") {
@@ -1041,9 +1047,9 @@ G.challenge = function* (p, kind, how) {
   p.crookJust = null;
   if (t === "Crook") t = null;
   const cc = this.challengeCost(p, kind, how);
-  let mod = how === "alone" ? -2 : 0, bot = t === "Chatbot";
-  const parts = how === "alone" ? ["−2 no lawyer"] : [], sg = n => (n > 0 ? "+" : "−") + Math.abs(n);
-  if (how === "alone") this.log(p, "appeals without a lawyer: −2.", "bad");
+  let mod = how === "alone" ? -1 : 0, bot = t === "Chatbot";
+  const parts = how === "alone" ? ["−1 no lawyer"] : [], sg = n => (n > 0 ? "+" : "−") + Math.abs(n);
+  if (how === "alone") this.log(p, "appeals without a lawyer: −1.", "bad");
   if (kind !== "review" && this.useKept(p, "good_probono")) { mod += 2; parts.push("+2 pro bono barrister"); bot = false; this.log(p, "a pro bono barrister takes the case: no lawyer’s fees, +2.", "good"); }
   if (bot) { mod -= 1; parts.push("−1 chatbot"); this.log(p, "has a chatbot, not a representative: −1.", "bad"); }
   this.pay(p, cc.off, kind === "review" ? "review fee" : kind === "appeal" ? "tribunal fee" : "court fees", "ho");
@@ -1187,7 +1193,11 @@ G.reverse = function (c) {
 };
 
 G.life = function* (p, c, alt, shown) {
-  shown = shown || {};
+  shown = shown || {}; p.lastShort = null;
+  yield* this.life0(p, c, alt, shown);
+  if (p.lastShort) { shown.note = (shown.note ? shown.note + " " : "") + `You could not pay ${this.fmt(p.lastShort.amt)} of it, so you lose ${p.lastShort.s} more Sanity instead.`; p.lastShort = null; }
+};
+G.life0 = function* (p, c, alt, shown) {
   if (alt) {
     this.discard("life", c);
     if (c.id === "bad_funeral" || c.id === "bad_rent") { const d = c.id === "bad_funeral" ? -3 : -1; this.log(p, `loses ${-d} Sanity.`, "bad"); this.sanity(p, d); }
@@ -1200,7 +1210,7 @@ G.life = function* (p, c, alt, shown) {
   if (c.money > 0) this.gain(p, c.money);
   if (c.money < 0) this.pay(p, -c.money, c.title.replace(/^(The|A|An|Your) /, "").replace(/^./, x => /[A-Z]{2}/.test(c.title.replace(/^(The|A|An|Your) /, "").slice(0, 2)) ? x : x.toLowerCase()));
   if (c.sanity) this.sanity(p, c.sanity);
-  if (c.noIncome) p.noIncome += c.noIncome;
+  if (c.noIncome) { p.noIncome += c.noIncome; p.noIncomeWhy = `After “${c.title}”, your wages stopped.`; shown.note = (shown.note ? shown.note + " " : "") + "Next year: no wages."; }
   switch (c.id) {
     case "bad_riot": {
       const asy = p.routeKey === "asylum", r = this.d6(), hit = asy ? r <= 3 : r === 1;
@@ -1249,7 +1259,7 @@ G.life = function* (p, c, alt, shown) {
     }
     case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Incompetent" ? "It is your lawyer’s firm. You find a new Cheap lawyer." : t === "Crook" ? "Not this firm. Your lawyer has other problems: see the lawyer card." : `Not your lawyer’s firm (yours is ${t}). Relief.`; if (t === "Incompetent") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, "it is their firm: new Cheap lawyer, −1 Sanity.", "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
     case "bad_nrpf": if (p.routeKey === "asylum" && p.stage === 0) this.sanity(p, -1); else { this.pay(p, 3, "lost job"); this.sanity(p, -1); } break;
-    case "bad_legalaid": if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); this.log(p, "gets a new legal aid lawyer (unrevealed)."); } else this.pay(p, 0.5, "fee rise"); break;
+    case "bad_legalaid": if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); this.log(p, "gets a new legal aid lawyer (unrevealed)."); } else this.pay(p, 0.5, "lawyer’s fee rise"); break;
     case "good_payrise": if (this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) { p.addWait[this.settleIdx(p)] -= p.earnedAdd; p.earnedAdd = 0; this.log(p, "now earns over £50,271: back on the five-year route.", "good"); } else if (p.routeKey === "student" && p.studentEarned) { p.studentEarned = false; } else this.gain(p, 3); break;
     default: break;
   }
@@ -1322,7 +1332,7 @@ G.bestCase = function (p) {
   let r = 0, total = 0;
   p.route.stages.forEach((s, i) => {
     r += s.wait + 1;
-    if (!s.free) total += this.stageFee(p, s) * Math.pow(1 + ANNUAL_RISE, r - 1) + (s.ihs || 0) * IHS.standard * p.payers;
+    if (!s.free) total += this.stageFee(p, s) * Math.pow(1 + ANNUAL_RISE, r - 1) + (s.ihs || 0) * this.ihsPerYear(p);
     const pile = p.stats.startPile || "Cheap";
     if (!(p.route.legalAid && (s.asylum || s.review))) total += LAWYER_FEES[pile].app * (p.hh > 1 ? 1.5 : 1);
   });
