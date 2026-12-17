@@ -424,7 +424,9 @@ G.variant = function (p, c) {
   if (c.id === "rule_earned" && !this.isSW(p)) return Object.assign({}, c, { text: "Skilled Workers not yet settled now need ten years, not five, unless they earn at least £50,271. Not your route, this time. But if it takes ten years to settle, ten years is not long enough for anyone: the game is extended by five years." });
   if (c.id === "rule_sponsor" && !this.isSW(p)) return Object.assign({}, c, { text: c.text + " Not your route, this time." });
   if (c.id === "rule_finreq" && p.routeKey !== "spouse") return Object.assign({}, c, { text: c.text + " Not your route, this time." });
-  if (c.id === "good_payrise") return Object.assign({}, c, { text: p.routeKey === "student" ? "You now earn enough to escape the ten-year route." : "You now earn over £50,271: the five years added by earned settlement are removed.", eff: "Earned settlement years removed" });
+  if (c.id === "good_payrise") return Object.assign({}, c, p.routeKey === "student" && !p.switched
+    ? { text: "You now earn enough to escape the ten-year route.", line: "You will earn over £50,271 when you switch, so the ten-year route no longer applies to you.", eff: "Off the ten-year route" }
+    : { text: "You now earn over £50,271: the five years added by earned settlement are removed.", line: "You now earn over £50,271, so you are back on five years.", eff: "The 5 extra years before Settlement are removed" });
   return c;
 };
 // Cards that cannot happen at this stage are put back and another is drawn.
@@ -1130,7 +1132,13 @@ G.rule = function* (c, again) {
       const r = this.d6(), prev = this.prevRule, hh = this.inPlay().find(q => !q.ai);
       if (hh) yield { type: "show", p: hh, shared: true, card: D(r, "Ministerial reshuffle", !prev ? "Nothing has changed yet, so there is nothing to reverse." : r <= 3 ? `1 to 3: “${prev.title}” is reversed.` : `4 to 6: “${prev.title}” happens again.`, r <= 3, "1 to 3 reverses the last rule change; 4 to 6 repeats it.") };
       if (!prev) { this.log(null, `Reshuffle: rolls ${r}, but nothing has changed yet.`, "rule"); break; }
-      if (r <= 3) { this.log(null, `Reshuffle: rolls ${r}. “${prev.title}” is reversed.`, "rule"); this.reverse(prev); }
+      if (r <= 3) {
+        const freed = prev.id === "rule_earned" ? this.inPlay().filter(q => !q.ai && ((q.earnedAdd && q.stage <= this.settleIdx(q)) || (q.routeKey === "student" && q.studentEarned))) : [];
+        this.log(null, `Reshuffle: rolls ${r}. “${prev.title}” is reversed.`, "rule"); this.reverse(prev);
+        for (const q of freed) { const t = q.routeKey === "student" && !q.switched ? "Earned settlement is reversed, so the ten-year route no longer applies to you. The game stays five years longer." : "Earned settlement is reversed. Your five extra years before Settlement are gone. The game stays five years longer.";
+          yield { type: "show", p: q, card: { kind: "Reshuffle", id: "earned_reversed", title: "Back to five years", text: t, line: t,
+            eff: q.routeKey === "student" && !q.switched ? "Off the ten-year route" : "The 5 extra years before Settlement are removed" } }; }
+      }
       else { this.log(null, `Reshuffle: rolls ${r}. “${prev.title}” happens again.`, "rule"); yield* this.rule(prev, true); }
       break;
     }
