@@ -467,7 +467,7 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const BAND = { Court: ["#37474f", "The courts"], Granted: ["#1f7a3a", "Home Office"], Refused: ["#c8102e", "Home Office"], Delay: ["#b85c00", "Home Office"], Lawyer: ["#37474f", "Home Office"], Rule: ["#1d1d1d", "Statement of Changes · affects everyone"],
-  Good: ["#00695c", "Life · good"], Bad: ["#6d4c41", "Life · bad"], Choice: ["#2e5f8a", "Life · your choice"], LawyerCheap: ["#7a5c00", "Your lawyer · Cheap pile"], LawyerExpensive: ["#5b2a86", "Your lawyer · Expensive pile"], LawyerAI: ["#455a64", "No lawyer · a chatbot"], Pay: ["#8a6d00", "Wages"], Hearing: ["#3e4a89", "At the hearing"], Reshuffle: ["#1f7a3a", "Ministerial reshuffle · your route"] };
+  Good: ["#00695c", "Life · good"], Bad: ["#6d4c41", "Life · bad"], Choice: ["#2e5f8a", "Life · your choice"], LawyerCheap: ["#7a5c00", "Your lawyer · Cheap pile"], LawyerExpensive: ["#5b2a86", "Your lawyer · Expensive pile"], LawyerAI: ["#455a64", "No lawyer · a chatbot"], Pay: ["#8a6d00", "Wages"], Hearing: ["#3e4a89", "At the hearing"], Reshuffle: ["#1f7a3a", "Ministerial reshuffle · your route"], Transitional: ["#1d1d1d", "Statement of Changes · your application"] };
 const STAMP = { Granted: ["GRANTED", "#1f7a3a"], Refused: ["REFUSED", "#c8102e"], Delay: ["DELAYED", "#b85c00"] };
 const AINAMES = ["Amira", "Tomasz", "Grace"];
 // ---- The real figures: one list feeds the markers on cards, the facts page and the end-of-game box ----

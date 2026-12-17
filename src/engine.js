@@ -714,6 +714,13 @@ G.applyStep = function* (p) {
     yield* this.decide(p, false); return;
   }
   const s = this.stageOf(p);
+  if (p.earnedDeferred && (p.stage !== this.settleIdx(p) || p.earnedAdd)) p.earnedDeferred = false;
+  if (p.earnedDeferred) {
+    p.earnedDeferred = false; const r = this.d6();
+    if (!p.ai) yield { type: "show", p, card: D(r, "Do you earn £50,271?", (r >= 5 ? "5 or 6: yes. Five years still, but one chance to apply." : "No. Five more years before Settlement.") + " Your last application was refused, so the next one is under earned settlement.", r >= 5) };
+    if (r >= 5) { p.oneBite = true; this.log(p, `rolls ${r}: earns over £50,271. Five years still, but one chance only.`); }
+    else { p.addWait[this.settleIdx(p)] += 5; p.earnedAdd = 5; this.log(p, `rolls ${r}: ten-year route. Five more years before Settlement.`, "bad"); return; }
+  }
   if (s.sponsor && !p.sponsorFound && !p.refused) {
     p.sponsorTries = (p.sponsorTries || 0) + 1;
     const last = p.sponsorTries >= 2, r = this.d6();
@@ -1098,6 +1105,11 @@ G.rule = function* (c, again) {
       if (!again) { this.v.years += this.v.extendBy; this.log(null, `The game is extended by ${this.v.extendBy} years: it now ends in ${this.v.firstYear + this.v.years - 1}.`, "rule"); }
       for (const q of ps) {
         if (q.routeKey === "student" && !q.switched) { q.studentEarned = true; this.log(q, "will be on the ten-year route once they switch, unless they earn enough.", "bad"); continue; }
+        if (this.isSW(q) && unsettled(q) && !q.earnedAdd && q.pending && q.stage === this.settleIdx(q)) {
+          q.earnedDeferred = true; this.log(q, "had already applied to settle: the application is decided under the old rules.");
+          if (!q.ai) { const t = "You applied to settle before the change. An application already made is decided under the rules in force when it was made."; yield { type: "show", p: q, card: { kind: "Transitional", id: "earned_pending", title: "Your application is already in", text: t, line: t, eff: "No extra years for this application · if it is refused, the next one is under the new rules" } }; }
+          continue;
+        }
         if (this.isSW(q) && unsettled(q) && !q.earnedAdd) { const r = this.d6(); if (!q.ai) yield { type: "show", p: q, card: D(r, "Do you earn £50,271?", r >= 5 ? "5 or 6: yes. Five years still, but one chance to apply." : "No. Five more years before Settlement.", r >= 5) }; if (r >= 5) { q.oneBite = true; this.log(q, `rolls ${r}: earns over £50,271. Five years still, but one chance only.`); } else { q.addWait[this.settleIdx(q)] += 5; q.earnedAdd = 5; this.log(q, `rolls ${r}: ten-year route. Five more years before Settlement.`, "bad"); } }
       }
       break;
@@ -1149,7 +1161,7 @@ G.rule = function* (c, again) {
 G.reverse = function (c) {
   const ps = this.inPlay();
   switch (c.id) {
-    case "rule_earned": for (const q of ps) { if (q.convictBar) { q.addWait[this.settleIdx(q)] -= 99; q.convictBar = false; q.blocked = false; this.log(q, "the conviction no longer bars settlement.", "good"); } if (q.earnedAdd && q.stage <= this.settleIdx(q)) { q.addWait[this.settleIdx(q)] -= q.earnedAdd; q.earnedAdd = 0; } q.studentEarned = false; q.oneBite = false; } break;
+    case "rule_earned": for (const q of ps) { q.earnedDeferred = false; if (q.convictBar) { q.addWait[this.settleIdx(q)] -= 99; q.convictBar = false; q.blocked = false; this.log(q, "the conviction no longer bars settlement.", "good"); } if (q.earnedAdd && q.stage <= this.settleIdx(q)) { q.addWait[this.settleIdx(q)] -= q.earnedAdd; q.earnedAdd = 0; } q.studentEarned = false; q.oneBite = false; } break;
     case "rule_onebite": for (const q of ps) q.oneBite = false; break;
     case "rule_earned2": this.earned2Done = false; for (const q of ps) { q.coreTarget = 0; if (q.coreAdd && q.stage <= this.settleIdx(q)) { q.addWait[this.settleIdx(q)] = Math.max(0, q.addWait[this.settleIdx(q)] - q.coreAdd); q.coreAdd = 0; } } break;
     case "rule_character": for (const q of ps) q.noCitizenship = false; break;
