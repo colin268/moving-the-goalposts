@@ -471,7 +471,10 @@ G.reveal = function* (p) {
   if (!p.revealed) {
     p.revealed = true;
     this.log(p, `reveals their lawyer: ${l.type} (“${l.flavour}”).`, l.type === "Excellent" ? "good" : (l.type === "Crook" || l.type === "Incompetent" ? "bad" : ""));
-    yield { type: "show", p, card: { kind: "Lawyer" + l.pile, title: l.type, text: l.flavour, sub: lawyerEffectText(l) } };
+    const card = { kind: "Lawyer" + l.pile, title: l.type, text: l.flavour, sub: lawyerEffectText(l) };
+    if (l.type === "Crook") card.note = l.crook === "fake" ? "They submitted a fake document: your next application will be refused for deception. You find a new Cheap lawyer."
+      : `They took ${this.fmt(l.loss)} and never submitted anything.${p.applying || p.pending ? " Your application was never made: you can apply again next year." : ""} You find a new Cheap lawyer.`;
+    yield { type: "show", p, card };
   }
   if (l.type === "Crook") { p.crookJust = l.crook === "fake" ? "fake" : "took"; yield* this.crook(p); }
   return l.type;
@@ -492,8 +495,9 @@ G.crook = function* (p) {
     this.log(p, "their lawyer submitted a fake document: loses £3,000 and 3 Sanity; the next application will be refused for deception.", "bad");
     this.pay(p, 3, "crook", "law"); this.sanity(p, -3); p.deception = true;
   } else {
-    this.log(p, `their lawyer took ${this.fmt(l.loss)} and never submitted anything. The wait for ${this.stageOf(p).name} starts again.`, "bad");
-    this.pay(p, l.loss, "crook", "law"); p.waited = 0; p.pending = null; p.idle = 0;
+    const applying = !!(p.applying || p.pending);
+    this.log(p, `their lawyer took ${this.fmt(l.loss)} and never submitted anything.${applying ? " The application was never made: they can apply again next year." : ""}`, "bad");
+    this.pay(p, l.loss, "crook", "law"); if (applying) { p.pending = null; p.waited = Math.max(p.waited, this.waitNeeded(p)); }
   }
   this.hireLawyer(p, "Cheap");
   this.log(p, "finds a new lawyer from the Cheap pile (unrevealed).");
@@ -533,6 +537,7 @@ G.main = function* () {
       if (h) yield { type: "show", p: h, card: this.variant(h, rc), deck: "Rule", shared: true };
       yield* this.rule(rc);
       if (rc.id !== "rule_earned" && rc.id !== "rule_earned2") this.discard("rules", rc);
+      for (const q of this.players) if (!q.ai && q.out && q.outRound === this.round && !q.seenOut) { q.seenOut = true; yield { type: "turnEnd", p: q }; }
     }
     for (const p of this.players) {
       if (this.over) break;
@@ -580,7 +585,7 @@ G.turnBody = function* (p) {
   }
   const asks0 = p.stats.asks || 0;
   yield { type: "turnStart", p };
-  if (p.revealed && !p.route.legalAid) {
+  if (p.revealed && !p.route.legalAid && this.round > 1) {
     const bot = isBot(p);
     const ch = yield* this.ask(p, "changeLawyer", bot ? "Start of your year: keep the chatbot or hire a lawyer?" : "Start of your year: keep your lawyer or change?", [
       { v: "keep", label: bot ? "Keep the chatbot" : "Keep your lawyer", detail: bot ? "Free, and confident." : `Your lawyer is ${p.lawyer.type} (${p.lawyer.pile}).` },
@@ -601,14 +606,14 @@ G.turnBody = function* (p) {
   const lv = this.variant(p, lc);
   this.log(p, `draws Life: ${lv.title}.`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
   yield { type: "show", p, card: lv, deck: "Life" };
-  yield* this.life(p, lc, lv.alt);
+  yield* this.life(p, lc, lv.alt, lv);
   this.fxDone();
   if (p.out || this.over) return;
   yield* this.applyStep(p);
   if (p.sponsorDue != null && (p.won || p.stage > this.settleIdx(p))) p.sponsorDue = null;
   if (p.sponsorDue != null && !p.out && p.sponsorDue <= this.round) {
     if (p.money >= 1) { this.pay(p, 1, "finding a new sponsor"); p.noIncome += 1; this.log(p, "finds a new sponsor."); }
-    else { this.log(p, "cannot find a new sponsor in time: leave expires.", "bad"); this.expire(p); }
+    else { this.log(p, "cannot find a new sponsor in time: leave expires.", "bad"); yield* this.expire(p, "You could not afford to find a new sponsor in time."); }
     p.sponsorDue = null;
   }
   const idle = (p.stats.asks || 0) === asks1;
@@ -652,7 +657,7 @@ G.quietYear = function* (p) {
   }
   else if (!p.prepared && this.stageOf(p)) opts.push({ v: "prep", label: la || bot ? "Get your next application ready early" + (bot ? " (free)" : "") : `Get your next application ready early (${this.fmt(prepCost)})`, detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot prepares a bundle. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your next application is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", disabled: !la && p.money < prepCost });
   const citYear = this.citizenshipYear(p), lastYear = this.v.firstYear + this.v.years - 1;
-  if (this.round > this.earnedRound && (p.blocked || citYear > lastYear)) opts.push({ v: "ff", label: "Skip to the end", detail: p.blocked ? "You can never become British on this route. The game plays out the remaining years for you." : `At this rate you could not become British until ${citYear > 2100 ? "after 2100" : citYear}, after the game ends. The game plays out the remaining years for you.` });
+  if (this.round > this.earnedRound && (p.blocked || citYear > lastYear)) opts.push({ v: "ff", label: "Skip to the end", detail: p.blocked ? "You can never become British on this route. The game plays out the remaining years for you: wages, fees and events still happen." : `At this rate you could not become British until ${citYear > 2100 ? "after 2100" : citYear}, after the game ends. The game plays out the remaining years for you: wages, fees and events still happen.` });
   const ch = yield* this.ask(p, "quiet", `${this.year()}: how do you spend this year?`, opts);
   if (ch === "ff") { p.auto = true; this.log(p, "skips to the end of the game."); return; }
   if (ch === "shifts") { this.gain(p, shifts); p.stats.wages += shifts; this.sanity(p, -1); this.log(p, `works extra shifts: +${this.fmt(shifts)}, loses 1 Sanity.`); }
@@ -676,7 +681,7 @@ G.quietYear = function* (p) {
         const gv = this.variant(p, gc);
         this.log(p, `asks for help (rolled ${r}): ${gv.title}.`, "good");
         yield { type: "show", p, card: gv, deck: "Life" };
-        yield* this.life(p, gc, gv.alt);
+        yield* this.life(p, gc, gv.alt, gv);
       }
     }
   }
@@ -807,7 +812,7 @@ G.applyStep = function* (p) {
     if (strict) { p.addWait[p.stage] += 5; p.waited = 0; this.log(p, "missed the one chance at settlement: five more years.", "bad"); return; }
     if (s.cit) { this.log(p, "is settled and decides to wait before applying for citizenship."); return; }
     p.idle++;
-    if (p.idle >= 2) { this.log(p, "did not apply in time: leave expires.", "bad"); this.expire(p); }
+    if (p.idle >= 2) { this.log(p, "did not apply in time: leave expires.", "bad"); yield* this.expire(p, "You did not apply in time."); }
     else this.log(p, "decides not to apply yet.");
     return;
   }
@@ -862,12 +867,16 @@ G.convict = function (p) {
   p.convicted = true;
   if (si >= 0 && p.stage <= si && !p.convictBar) { p.addWait[si] += 99; p.convictBar = true; p.blocked = true; this.log(p, "has a conviction: under earned settlement they can never settle.", "bad"); this.sanity(p, -2); }
 };
-G.expire = function (p) {
+G.expire = function* (p, why) {
+  const from = this.stageOf(p).name;
   this.sanity(p, -3);
-  if (p.out) return;
-  if (p.stage > 0 && !this.stageOf(p).asylum) p.stage--;
-  p.waited = 0; p.idle = 0; p.refused = false; p.freeReapply = false; p.pending = null;
-  this.log(p, `goes back to ${this.stageOf(p).name}.`);
+  if (!p.out) {
+    if (p.stage > 0 && !this.stageOf(p).asylum) p.stage--;
+    p.waited = 0; p.idle = 0; p.refused = false; p.freeReapply = false; p.pending = null; p.lapsed = true;
+    this.log(p, `goes back to ${this.stageOf(p).name}.`);
+  }
+  if (!p.ai) { const t = `${why} Your leave has expired, so for now you are an overstayer.${p.out ? "" : ` You lose 3 Sanity and go back to ${this.stageOf(p).name === from ? "the start of " + from : this.stageOf(p).name}.`}`;
+    yield { type: "show", p, card: { kind: "Bad", id: "leave_expired", title: "Your leave expires", text: t, line: t, eff: "−3 Sanity · back a stage" } }; }
 };
 // How often a decision goes against the applicant before lawyers and kept cards act. Home Office immigration system
 // statistics, year ending September 2026 (published 26 November 2026): extensions granted 98% (work), 99% (study),
@@ -884,6 +893,10 @@ G.refuseP = function (p) {
 // The tribunal allows about 40% of asylum appeals, so asylum appeals need a 5.
 G.appealNeed = function (p) { return p.routeKey === "asylum" ? 5 : 4; };
 G.decide = function* (p, pri) {
+  p.applying = true;
+  try { return yield* this.decide1(p, pri); } finally { p.applying = false; }
+};
+G.decide1 = function* (p, pri) {
   const pr = this.refuseP(p);
   let refuse = this.rand() < pr;
   for (let guard = 0; guard < 200; guard++) {
@@ -918,7 +931,7 @@ G.decide = function* (p, pri) {
       if (p.lawyer.type === "Overworked" && !p.overworkedHit) { p.overworkedHit = true; this.log(p, "nobody at the lawyer’s office answers emails: loses 1 extra Sanity.", "bad"); this.sanity(p, -1); }
       if (c.rfe && !p.revealed && !isBot(p)) { p.crookJust = null; yield* this.reveal(p); if (yield* this.crookStops(p, c)) return; } // the card says to reveal them, so the player sees why
       if (p.out) return;
-      if (c.rfe && (p.lawyer.type === "Overworked" || p.lawyer.type === "Incompetent")) { this.log(p, "the request for evidence goes unanswered: Refused.", "bad");
+      if (c.rfe && (p.lawyer.type === "Overworked" || p.lawyer.type === "Incompetent")) { c.res = ["REFUSED", "#c8102e", `Your lawyer is ${p.lawyer.type}. Nobody answered the request for evidence.`]; this.log(p, "the request for evidence goes unanswered: Refused.", "bad");
         yield* this.refused(p, { title: "Refused: no reply to the request for evidence", text: "" }); return;
       }
       if (c.money) this.pay(p, -c.money, "delay");
@@ -945,6 +958,7 @@ G.decide = function* (p, pri) {
   }
 };
 G.grant = function (p, c) {
+  p.lapsed = false;
   if (p.out) return;
   const s = this.stageOf(p);
   p.passport = false;
@@ -1172,7 +1186,8 @@ G.reverse = function (c) {
   }
 };
 
-G.life = function* (p, c, alt) {
+G.life = function* (p, c, alt, shown) {
+  shown = shown || {};
   if (alt) {
     this.discard("life", c);
     if (c.id === "bad_funeral" || c.id === "bad_rent") { const d = c.id === "bad_funeral" ? -3 : -1; this.log(p, `loses ${-d} Sanity.`, "bad"); this.sanity(p, d); }
@@ -1183,7 +1198,7 @@ G.life = function* (p, c, alt) {
   if (c.keep) { p.kept.push(c); if (c.sanity) this.sanity(p, c.sanity); return; }
   this.discard("life", c);
   if (c.money > 0) this.gain(p, c.money);
-  if (c.money < 0) this.pay(p, -c.money, c.title.toLowerCase());
+  if (c.money < 0) this.pay(p, -c.money, c.title.replace(/^(The|A|An|Your) /, "").replace(/^./, x => /[A-Z]{2}/.test(c.title.replace(/^(The|A|An|Your) /, "").slice(0, 2)) ? x : x.toLowerCase()));
   if (c.sanity) this.sanity(p, c.sanity);
   if (c.noIncome) p.noIncome += c.noIncome;
   switch (c.id) {
@@ -1194,8 +1209,8 @@ G.life = function* (p, c, alt) {
       else { this.sanity(p, -1); this.log(p, "watches the riots on the news: loses 1 Sanity."); }
       break;
     }
-    case "bad_agent": { const t = yield* this.reveal(p); if (t !== "Crook") { this.log(p, "false alarm: loses 1 Sanity."); this.sanity(p, -1); } break; }
-    case "bad_anygood": { const t = yield* this.reveal(p); if (t === "Incompetent" || t === "Overworked") { if (!p.route.legalAid) this.pay(p, 1, "sorting out the mess"); this.sanity(p, -2); } break; }
+    case "bad_agent": { const t = yield* this.reveal(p); if (t !== "Crook") { shown.note = `Your lawyer is ${t}. A false alarm, but a stressful one.`; this.log(p, "false alarm: loses 1 Sanity."); this.sanity(p, -1); } else shown.note = "It was your lawyer. See the lawyer card."; break; }
+    case "bad_anygood": { const t = yield* this.reveal(p); if (t === "Incompetent" || t === "Overworked") { shown.note = `Your lawyer is ${t}. Sorting out the mess costs you.`; if (!p.route.legalAid) this.pay(p, 1, "sorting out the mess"); this.sanity(p, -2); } else shown.note = t === "Crook" ? "Worse: your lawyer is a Crook. See the lawyer card." : `Your lawyer is ${t}. You misread an email.`; break; }
     case "bad_closes": this.hireLawyer(p, "Cheap"); this.log(p, "finds a new Cheap lawyer (unrevealed)."); break;
     case "bad_portal": this.pay(p, 1, "payment portal"); p.refunds.push({ round: this.round + 2, amt: 1 }); break;
     case "bad_priority": p.noPriority = true; break;
@@ -1223,7 +1238,7 @@ G.life = function* (p, c, alt) {
       const ch = yield* this.ask(p, "ets", "Accused of cheating on your English test. What do you do?", [
         { v: "appeal", label: `Make a human rights claim and appeal (${this.fmt(cost)})`, detail: "Two years of your life. Roll 4 or more and the judge believes you; your lawyer counts. Lose, and you are removed.", disabled: p.money < cost },
         { v: "leave", label: "Leave the UK", detail: "The game ends. You never see the evidence." }]);
-      if (ch !== "appeal") { this.remove(p, "accused of cheating on an English test, leaves the UK."); break; }
+      if (ch !== "appeal") { this.leaveUK(p, "accused of cheating on an English test, leaves the UK rather than fight it.", "leftAccused"); break; }
       this.pay(p, cost - TRIBUNAL, "lawyer", "law"); this.pay(p, TRIBUNAL, "tribunal fee", "ho");
       const t = yield* this.reveal(p); if (p.out) break;
       const mod = t === "Excellent" ? 1 : (t === "Incompetent" || t === "Chatbot") ? -1 : 0, r = this.d6(), ok = r + mod >= 4;
@@ -1232,7 +1247,7 @@ G.life = function* (p, c, alt) {
       else this.remove(p, `loses the appeal (rolled ${r}) and is removed from the UK.`);
       break;
     }
-    case "bad_referred": { const t = yield* this.reveal(p); if (t === "Incompetent") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, "it is their firm: new Cheap lawyer, −1 Sanity.", "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
+    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Incompetent" ? "It is your lawyer’s firm. You find a new Cheap lawyer." : t === "Crook" ? "Not this firm. Your lawyer has other problems: see the lawyer card." : `Not your lawyer’s firm (yours is ${t}). Relief.`; if (t === "Incompetent") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, "it is their firm: new Cheap lawyer, −1 Sanity.", "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
     case "bad_nrpf": if (p.routeKey === "asylum" && p.stage === 0) this.sanity(p, -1); else { this.pay(p, 3, "lost job"); this.sanity(p, -1); } break;
     case "bad_legalaid": if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); this.log(p, "gets a new legal aid lawyer (unrevealed)."); } else this.pay(p, 0.5, "fee rise"); break;
     case "good_payrise": if (this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) { p.addWait[this.settleIdx(p)] -= p.earnedAdd; p.earnedAdd = 0; this.log(p, "now earns over £50,271: back on the five-year route.", "good"); } else if (p.routeKey === "student" && p.studentEarned) { p.studentEarned = false; } else this.gain(p, 3); break;
@@ -1243,6 +1258,7 @@ G.life = function* (p, c, alt) {
     if (c.id === "ch_ai_lawyer" && p.route.legalAid) { opts[0].label = "Let them (legal aid pays them the same either way)"; opts[0].detail = opts[0].detail.replace("Gain £1,000. ", ""); }
     const ch = +(yield* this.ask(p, "life:" + c.id, c.title, opts));
     this.log(p, `chooses: ${opts[ch].label}.`);
+    if (shown && !shown.note) shown.note = "You chose: " + opts[ch].label.replace(/\s*\([^)]*\)$/, "") + ".";
     switch (c.id + ":" + ch) {
       case "ch_ai_lawyer:0": if (!p.route.legalAid) this.gain(p, 1); p.aiGrounds = true; break;
       case "ch_chatbot:0": p.chatbot = true; break;
@@ -1334,7 +1350,7 @@ G.advance = function (answer) {
 
 const D_TITLE = {};
 // Short card wording (approved 16 December 2026): one line plus effect labels, shown in place of the full text.
-const SHORT = {"g_quick": ["Nobody can explain why this one was quick.", "+1 Sanity"], "g_plain1": ["A normal grant. Read it twice anyway.", "Move to your next stage"], "g_misspelt": ["Your name is misspelt on your status.", "−£500 · −1 Sanity"], "g_eventually": ["After eleven months.", "−1 Sanity"], "g_someone": ["Addressed to another person. The grant is yours.", ""], "g_shorter": ["For less time than you paid for.", "+1 wait year before your next stage"], "g_mp": ["The next day, your MP is told it is being considered.", ""], "g_nrpf": ["No recourse to public funds. You weren’t planning to claim any.", ""], "g_biometrics": ["Your biometrics were “reused”. Nobody says what that means.", ""], "g_ai_lowrisk": ["A triage tool says you are “low risk”. Nobody knows why.", ""], "r_evidence": ["The evidence is on page 3 of your bundle.", ""], "r_wrongrules": ["The caseworker used the Rules from two years ago.", ""], "r_question": ["You didn’t answer a question that isn’t on the form.", ""], "r_format": ["The caseworker couldn’t open your PDF.", ""], "r_identity": ["The letter gives someone else’s name and nationality.", ""], "r_genuine": ["Partners: you met online, so it is “not genuine”. Everyone else: your reasons are “not credible”.", ""], "r_nhs": ["An NHS invoice you were never sent.", ""], "r_stamp": ["Your online bank statements had no bank stamp on every page. The caseworker could have asked for them. They didn’t.", ""], "r_ai_summary": ["Asylum: an AI summary gave the wrong country. Nobody read the transcript. Everyone else: an AI summary misread your bank statements. Nobody read them.", ""], "d_straight": ["Your application “is not straightforward”.", "−1 Sanity · decision next year"], "d_security": ["Nobody will say which ones.", "−1 Sanity · decision next year"], "d_passport": ["And they are keeping it.", "−1 Sanity · decision next year · no funeral abroad until decided"], "d_biometrics": ["The system was down at your appointment.", "−£300 · −1 Sanity · decision next year"], "d_standard": ["“We aim to decide within 8 weeks.”", "Decision in two years"], "d_rfe": ["Sent to an old email address.", "Decision next year · Overworked or Incompetent lawyer: Refused instead"], "d_newsystem": ["Your case is moving to a new AI-assisted platform.", "Decision in two years"], "l_examined": ["So, who prepared it?", "Reveal your lawyer · Excellent: Granted · anyone else: draw again"], "l_interview": ["Your lawyer comes too.", "Reveal your lawyer · Excellent or Overworked: Granted · Incompetent: Refused · Crook: their card"], "l_citations": ["Are the cases real?", "Reveal your lawyer · Incompetent or Crook: a case doesn’t exist, Refused, lawyer reported · Excellent or Overworked: Granted"], "good_guardian": ["Your lawyer knows one.", "Keep: re-roll one challenge"], "good_mail": ["Your lawyer knows one. Even better.", "Keep: cancel one Refused card, you are Granted"], "good_mp": ["Four months later: your application is being considered.", "+1 Sanity: someone listened"], "bad_riot": ["A mob attacks migrants’ homes, as in Ballymena in 2025.", "Roll · caught up (1–3 if seeking or granted asylum, else 1): −£2,000 · −3 Sanity · otherwise −1 Sanity"], "bad_riot_lawyer": ["A list of lawyers’ offices to attack circulates online, as in 2024.", "−1 Sanity"], "good_probono": ["Brilliant, and free.", "Keep: next appeal or judicial review free of lawyer’s fees · +2"], "good_guidance": ["The Home Office’s own guidance contradicts your refusal.", "Keep: +2 to one challenge"], "good_fm": ["It describes your exact problem.", "+1 Sanity · Keep: +1 to one roll"], "good_pal": ["Sometimes the threat is enough.", "Keep: after a refusal, pay £1,000 and roll 3+: Granted"], "good_promotion": ["Well deserved. Your sponsor is delighted.", "+£5,000"], "good_fundraise": ["Bake sales, a crowdfunder, a whip-round at the mosque, church or temple.", "+£3,000 · +1 Sanity"], "good_quiet": ["Nothing happens. Enjoy it while it lasts.", "+1 Sanity"], "good_employer": ["A rare and generous employer.", "Keep · Skilled Worker, switched Student, Global Talent: next fee and surcharge paid · everyone else: +£1,000"], "good_charity": ["Not the surcharge, though.", "Keep: next Home Office fee paid"], "good_payrise": ["Enough to count. For now.", "Skilled Workers and switched Students: earned settlement years removed · everyone else: +£3,000"], "good_lifetest": ["You now know the height of a building you will never visit.", "+1 Sanity"], "good_neighbours": ["Forty letters saying what a good neighbour you are.", "Keep: +1 to one challenge"], "bad_gp": ["To register. It doesn’t have to.", "−1 Sanity"], "bad_dvla": ["A status check went wrong.", "−£500 · −1 Sanity"], "bad_agent": ["…sent in a fake document without telling you?", "Reveal your lawyer · Crook: their card now · anyone else: false alarm, −1 Sanity"], "bad_anygood": ["Something has gone wrong with your file.", "Reveal your lawyer · Incompetent or Overworked: −£1,000 · −2 Sanity · Excellent: you misread an email"], "bad_closes": ["Your file is in a skip.", "Lose your lawyer unseen · draw a new Cheap one"], "bad_portal": ["It took your money twice.", "−£1,000 now · refunded the year after next"], "bad_biometrics": ["The nearest slot is 200 miles away.", "−£300 · −1 Sanity"], "bad_priority": ["At 9:04am.", "No Priority on your next application"], "bad_sponsor": ["Find a new sponsor, fast.", "Skilled Workers: miss next income and pay £1,000, or leave expires · everyone else: −1 Sanity"], "bad_rent": ["Your landlord won’t renew.", "−£2,000 · −1 Sanity"], "bad_bank": ["After an immigration status check.", "−1 Sanity · miss your next income"], "bad_3c": ["Your leave carried on while you waited. Your employer sacked you anyway.", "Miss your next income"], "bad_evisa": ["At the airport.", "−2 Sanity"], "bad_evisa_photo": ["Your right to work check shows another person’s photo.", "−1 Sanity · miss your next income"], "bad_funeral": ["Do you go?", "Go: −£1,500, roll 1: too long abroad, +2 years · Stay: −3 Sanity"], "bad_oldaddress": ["The Home Office wrote to where you lived three years ago.", "Next application +£1,000"], "bad_ets": ["Voice software says someone else sat your English test. You can’t see the evidence.", "Leave the UK, or make a human rights claim and appeal"], "bad_col": ["Everything costs more. Your visa costs much more.", "−£2,000"], "bad_referred": ["A tribunal finds AI-invented cases and reports a firm.", "Reveal your lawyer · Incompetent: it’s yours, new Cheap lawyer, −1 Sanity · anyone else: +1 Sanity from relief"], "bad_nrpf": ["No recourse to public funds, so no Universal Credit.", "−£3,000 · −1 Sanity · asylum seekers: −1 Sanity only"], "bad_legalaid": ["Another firm gives up legal aid work.", "Asylum: new Cheap lawyer · everyone else: lawyer’s fees up, −£500"], "ch_ai_lawyer": ["Draft your grounds with AI, at a discount?", "You choose"], "ch_chatbot": ["It offers to fill in your next form for you.", "You choose"], "ch_overtime": ["Your manager asks who wants extra shifts.", "You choose"], "ch_agent": ["They guarantee a result. Nobody can guarantee a result.", "You choose"], "rule_earned": ["Five years becomes ten.", "Skilled Workers not yet settled: roll 5–6, you earn £50,271, one chance to apply · otherwise +5 years · game extended to 15 years"], "rule_earned2": ["Thirty years. Really.", "Refugees: 20 years to settle, 30 if they arrived irregularly · refugees in work may switch to Protection Work and Study and settle ten years after the switch · ever overstayed: 20 years · ten-year long residence closes · partners and Global Talent: no change"], "rule_character": ["Entered illegally? Citizenship will normally be refused.", "Asylum players who arrived irregularly: Citizenship refused"], "rule_ihs": ["As in 2024.", "Health surcharge +66% from now on"], "rule_fees": ["Because they can.", "Every Home Office fee +10%"], "rule_finreq": ["As in 2024, when it went from £18,600 to £29,000.", "Partners need £10,000 in hand, not £5,000"], "rule_english": ["Made in March 2026, for applications from 26 March 2027.", "Not yet settled (except refugees): −£300 · −1 Sanity · roll a 1 and you fail: +1 year before Settlement"], "rule_sponsor": ["The inspectors are out.", "Skilled Workers roll · 1–2: sponsor loses licence: miss next income and pay £1,000, or leave expires"], "rule_deleted": ["As transit visitors were in March 2026. Back next year.", "Roll for a route: nobody on it can apply this year"], "rule_soc": ["Thursday afternoon, 400 pages. Lawyers lose Sanity too, but don’t count.", "Everyone −1 Sanity"], "rule_reshuffle": ["New minister, new priorities.", "Roll · 1–3: the last rule change is reversed · 4–6: it happens again"], "rule_concession": ["For applications made before last Tuesday.", "Nobody qualifies"], "rule_consult": ["Is the system fair and firm? Response in eight months.", "Nothing yet"], "rule_whitepaper": ["It promises to restore order and control.", "Everyone −1 Sanity"], "rule_tough": ["On the radio.", "Nothing happens"], "rule_typo": ["It fixes last time’s mistakes and makes three new ones.", "Nothing happens"], "g_plain2": ["A normal grant. Read it twice anyway.", "Move to your next stage"]};
+const SHORT = {"g_quick": ["Nobody can explain why this one was quick.", "+1 Sanity"], "g_plain1": ["A normal grant. Read it twice anyway.", "Move to your next stage"], "g_misspelt": ["Your name is misspelt on your status.", "−£500 · −1 Sanity"], "g_eventually": ["After eleven months.", "−1 Sanity"], "g_someone": ["Addressed to another person. The grant is yours.", ""], "g_shorter": ["For less time than you paid for.", "+1 wait year before your next stage"], "g_mp": ["The next day, your MP is told it is being considered.", ""], "g_nrpf": ["No recourse to public funds. You weren’t planning to claim any.", ""], "g_biometrics": ["Your biometrics were “reused”. Nobody says what that means.", ""], "g_ai_lowrisk": ["A triage tool says you are “low risk”. Nobody knows why.", ""], "r_evidence": ["The evidence is on page 3 of your bundle.", ""], "r_wrongrules": ["The caseworker used the Rules from two years ago.", ""], "r_question": ["You didn’t answer a question that isn’t on the form.", ""], "r_format": ["The caseworker couldn’t open your PDF.", ""], "r_identity": ["The letter gives someone else’s name and nationality.", ""], "r_genuine": ["Partners: you met online, so it is “not genuine”. Everyone else: your reasons are “not credible”.", ""], "r_nhs": ["An NHS invoice you were never sent.", ""], "r_stamp": ["Your online bank statements had no bank stamp on every page. The caseworker could have asked for them. They didn’t.", ""], "r_ai_summary": ["Asylum: an AI summary gave the wrong country. Nobody read the transcript. Everyone else: an AI summary misread your bank statements. Nobody read them.", ""], "d_straight": ["Your application “is not straightforward”.", "−1 Sanity · decision next year"], "d_security": ["Nobody will say which ones.", "−1 Sanity · decision next year"], "d_passport": ["And they are keeping it.", "−1 Sanity · decision next year · no funeral abroad until decided"], "d_biometrics": ["The system was down at your appointment.", "−£300 · −1 Sanity · decision next year"], "d_standard": ["“We aim to decide within 8 weeks.”", "Decision in two years"], "d_rfe": ["Sent to an old email address.", "Decision next year · Overworked or Incompetent lawyer: Refused instead"], "d_newsystem": ["Your case is moving to a new AI-assisted platform.", "Decision in two years"], "l_examined": ["So, who prepared it?", "Reveal your lawyer · Excellent: Granted · anyone else: draw again"], "l_interview": ["Your lawyer comes too.", "Reveal your lawyer · Excellent or Overworked: Granted · Incompetent: Refused · Crook: their card"], "l_citations": ["Are the cases real?", "Reveal your lawyer · Incompetent or Crook: a case doesn’t exist, Refused, lawyer reported · Excellent or Overworked: Granted"], "good_guardian": ["Your lawyer knows one.", "Keep: re-roll one challenge"], "good_mail": ["Your lawyer knows one. Even better.", "Keep: cancel one Refused card, you are Granted"], "good_mp": ["Four months later: your application is being considered.", "+1 Sanity: someone listened"], "bad_riot": ["A mob attacks migrants’ homes, as in Ballymena in 2025.", "Roll · caught up (1–3 if seeking or granted asylum, else 1): −£2,000 · −3 Sanity · otherwise −1 Sanity"], "bad_riot_lawyer": ["A list of lawyers’ offices to attack circulates online, as in 2024.", "−1 Sanity"], "good_probono": ["Brilliant, and free.", "Keep: next appeal or judicial review free of lawyer’s fees · +2 to that roll"], "good_guidance": ["The Home Office’s own guidance contradicts your refusal.", "Keep: +2 to one challenge"], "good_fm": ["It describes your exact problem.", "+1 Sanity · Keep: +1 to one roll"], "good_pal": ["Sometimes the threat is enough.", "Keep: after a refusal, pay £1,000 and roll 3+: Granted"], "good_promotion": ["Well deserved. Your sponsor is delighted.", "+£5,000"], "good_fundraise": ["Bake sales, a crowdfunder, a whip-round at the mosque, church or temple.", "+£3,000 · +1 Sanity"], "good_quiet": ["Nothing happens. Enjoy it while it lasts.", "+1 Sanity"], "good_employer": ["A rare and generous employer.", "Keep · Skilled Worker, switched Student, Global Talent: next fee and surcharge paid · everyone else: +£1,000"], "good_charity": ["Not the surcharge, though.", "Keep: next Home Office fee paid"], "good_payrise": ["Enough to count. For now.", "Skilled Workers and switched Students: earned settlement years removed · everyone else: +£3,000"], "good_lifetest": ["You now know the height of a building you will never visit.", "+1 Sanity"], "good_neighbours": ["Forty letters saying what a good neighbour you are.", "Keep: +1 to one challenge"], "bad_gp": ["To register. It doesn’t have to.", "−1 Sanity"], "bad_dvla": ["A status check went wrong.", "−£500 · −1 Sanity"], "bad_agent": ["…sent in a fake document without telling you?", "Reveal your lawyer · Crook: their card now · anyone else: false alarm, −1 Sanity"], "bad_anygood": ["Something has gone wrong with your file.", "Reveal your lawyer · Incompetent or Overworked: −£1,000 · −2 Sanity · Excellent: you misread an email"], "bad_closes": ["Your file is in a skip.", "Lose your lawyer unseen · draw a new Cheap one"], "bad_portal": ["It took your money twice.", "−£1,000 now · refunded the year after next"], "bad_biometrics": ["The nearest slot is 200 miles away.", "−£300 · −1 Sanity"], "bad_priority": ["At 9:04am.", "No Priority on your next application"], "bad_sponsor": ["Find a new sponsor, fast.", "Skilled Workers: miss next income and pay £1,000, or leave expires · everyone else: −1 Sanity"], "bad_rent": ["Your landlord won’t renew.", "−£2,000 · −1 Sanity"], "bad_bank": ["After an immigration status check.", "−1 Sanity · miss your next income"], "bad_3c": ["Your leave carried on while you waited. Your employer sacked you anyway.", "Miss your next income"], "bad_evisa": ["At the airport.", "−2 Sanity"], "bad_evisa_photo": ["Your right to work check shows another person’s photo.", "−1 Sanity · miss your next income"], "bad_funeral": ["Do you go?", "Go: −£1,500, roll 1: too long abroad, +2 years · Stay: −3 Sanity"], "bad_oldaddress": ["The Home Office wrote to where you lived three years ago.", "Next application +£1,000"], "bad_ets": ["Voice software says someone else sat your English test. You can’t see the evidence.", "Leave the UK, or make a human rights claim and appeal"], "bad_col": ["Everything costs more. Your visa costs much more.", "−£2,000"], "bad_referred": ["A tribunal finds AI-invented cases and reports a firm.", "Reveal your lawyer · Incompetent: it’s yours, new Cheap lawyer, −1 Sanity · anyone else: +1 Sanity from relief"], "bad_nrpf": ["No recourse to public funds, so no Universal Credit.", "−£3,000 · −1 Sanity · asylum seekers: −1 Sanity only"], "bad_legalaid": ["Another firm gives up legal aid work.", "Asylum: new Cheap lawyer · everyone else: lawyer’s fees up, −£500"], "ch_ai_lawyer": ["Draft your grounds with AI, at a discount?", "You choose"], "ch_chatbot": ["It offers to fill in your next form for you.", "You choose"], "ch_overtime": ["Your manager asks who wants extra shifts.", "You choose"], "ch_agent": ["They guarantee a result. Nobody can guarantee a result.", "You choose"], "rule_earned": ["Five years becomes ten.", "Skilled Workers not yet settled: roll 5–6, you earn £50,271, one chance to apply · otherwise +5 years · game extended to 15 years"], "rule_earned2": ["Thirty years. Really.", "Refugees: 20 years to settle, 30 if they arrived irregularly · refugees in work may switch to Protection Work and Study and settle ten years after the switch · ever overstayed: 20 years · ten-year long residence closes · partners and Global Talent: no change"], "rule_character": ["Entered illegally? Citizenship will normally be refused.", "Asylum players who arrived irregularly: Citizenship refused"], "rule_ihs": ["As in 2024.", "Health surcharge +66% from now on"], "rule_fees": ["Because they can.", "Every Home Office fee +10%"], "rule_finreq": ["As in 2024, when it went from £18,600 to £29,000.", "Partners need £10,000 in hand, not £5,000"], "rule_english": ["Made in March 2026, for applications from 26 March 2027.", "Not yet settled (except refugees): −£300 · −1 Sanity · roll a 1 and you fail: +1 year before Settlement"], "rule_sponsor": ["The inspectors are out.", "Skilled Workers roll · 1–2: sponsor loses licence: miss next income and pay £1,000, or leave expires"], "rule_deleted": ["As transit visitors were in March 2026. Back next year.", "Roll for a route: nobody on it can apply this year"], "rule_soc": ["Thursday afternoon, 400 pages. Lawyers lose Sanity too, but don’t count.", "Everyone −1 Sanity"], "rule_reshuffle": ["New minister, new priorities.", "Roll · 1–3: the last rule change is reversed · 4–6: it happens again"], "rule_concession": ["For applications made before last Tuesday.", "Nobody qualifies"], "rule_consult": ["Is the system fair and firm? Response in eight months.", "Nothing yet"], "rule_whitepaper": ["It promises to restore order and control.", "Everyone −1 Sanity"], "rule_tough": ["On the radio.", "Nothing happens"], "rule_typo": ["It fixes last time’s mistakes and makes three new ones.", "Nothing happens"], "g_plain2": ["A normal grant. Read it twice anyway.", "Move to your next stage"]};
 const SHORT_H = {"The judge has read the bundle": ["All of it.", "+2 to your roll"], "The presenting officer didn’t turn up": ["Nobody defends the refusal letter.", "+1 to your roll"], "Your appeal is listed in 14 months": ["Bring a book.", "+1 year"], "The interpreter speaks another dialect": ["Your evidence comes out differently.", "−1 to your roll"], "Withdrawn the day before the hearing": ["The Home Office will decide again.", "−1 Sanity · new Home Office decision"], "The presenting officer concedes": ["They read the file at the door.", "You win without rolling"], "The video link fails": ["Twice. Adjourned.", "+1 year · −1 Sanity"], "The judge decides a point nobody argued": ["You find out from the decision.", "−2 to your roll"], "The Home Office appeals": ["If you win, they take it to the Upper Tribunal.", "+1 year · they win on 1–2"], "An ordinary hearing": ["The judge listens.", "Roll as normal"], "Administrative review queue": ["Reviews take over 12 months.", "+1 year"], "The reviewer sits next to the caseworker": ["They agree with each other.", "−1 to your roll"], "Decision maintained": ["The reviewer ticks the box.", "You lose without rolling"], "The mistake is obvious": ["Even to the Home Office.", "+2 to your roll"], "A review": ["Someone reads it.", "Roll as normal"], "The Home Office settles": ["The day before its deadline.", "Reapply free next year"], "An irritated judge": ["Not with you, for once.", "+1 to your roll"], "“Totally without merit”": ["The judge doesn’t think much of your grounds.", "−2 to your roll"], "The court is backlogged": ["Of course it is.", "+1 year"], "Listed for hearing": ["At last.", "Roll as normal"]};
 for (const c of [...HOME_OFFICE, ...LIFE, ...RULES]) if (SHORT[c.id]) { if (c.title && D_TITLE[c.id]) c.title = D_TITLE[c.id]; c.line = SHORT[c.id][0]; c.eff = SHORT[c.id][1]; }
 for (const k in HEARINGS) for (const c of HEARINGS[k]) if (SHORT_H[c.title]) { c.line = SHORT_H[c.title][0]; c.eff = SHORT_H[c.title][1]; }

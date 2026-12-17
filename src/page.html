@@ -144,6 +144,13 @@ dialog .in{padding:22px 24px;max-height:min(80vh,680px);overflow:auto}
 button.spin{background:#ffd166;color:#1a1a1a;font-weight:800;font-size:17px;border-radius:10px;box-shadow:0 3px 0 #b8901f;padding:8px 22px;white-space:nowrap}
 button.spin:disabled{opacity:.6}
 [hidden]{display:none!important}
+.card .over.note{border-left-color:#37474f;background:#f0f0f0;color:#1d1d1d}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+.card details.more{margin:8px 12px 12px;font:13px/1.35 system-ui,sans-serif;color:#3d3326}.card details.more summary{cursor:pointer;color:#2e5f8a;font:600 13px/1.3 system-ui,sans-serif;display:block}.card details.more summary::before{content:"▸ "}.card details.more[open] summary::before{content:"▾ "}.card details.more p{margin:6px 0}.card details.more .eff{padding:0}
+details.news{background:rgba(0,0,0,.22);border-radius:8px;padding:7px 12px;margin:0 0 10px;font-size:14px}details.news summary{cursor:pointer;list-style:none}details.news summary::before{content:"▸ ";opacity:.7}details.news[open] summary::before{content:"▾ "}details.news .nk{font-size:12px;opacity:.75;margin-right:4px}details.news em{font-style:normal;opacity:.75;font-size:13px}details.news p{margin:6px 0 0;opacity:.9}
+.journey .jline{font-size:15px;line-height:1.45}.journey .jline em{font-style:normal;color:#ff9b9b;font-weight:700}.journey details.jfull{margin-top:6px}.journey details.jfull summary{cursor:pointer;font-size:13px;opacity:.85;list-style:none}.journey details.jfull summary::before{content:"▸ "}.journey details.jfull[open] summary::before{content:"▾ "}.journey details.jfull ol{margin-top:6px}
+.summary .outc{margin:0 0 4px;font-weight:800;font-size:17px}.summary .money1{margin:0;font-size:16px}.summary .money1 .up{color:#1f7a3a;font-weight:700}.summary .money1 .down{color:#b0122a;font-weight:700}.summary details.log1{margin-top:6px}.summary details.log1 summary{cursor:pointer;color:#2e5f8a;font-weight:600;font-size:14px;list-style:none}.summary details.log1 summary::before{content:"▸ "}.summary details.log1[open] summary::before{content:"▾ "}
+.ask .cant{margin:0 0 8px;font-size:14px;opacity:.85}.ask .cant .why{display:block;font-size:13px;opacity:.85}
 .card .over{margin:8px 0 0;padding:6px 8px;border-left:3px solid #1f7a3a;background:#eef8f1;font:600 13px/1.35 system-ui,sans-serif;color:#1d3b26}
 .queue{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:linear-gradient(#f4f1ea,#f4f1ea) bottom/100% 6px no-repeat,#fbfaf6;border:1px solid var(--rule);border-radius:10px;padding:10px 10px 6px;overflow-x:auto}
 .qsign{flex-shrink:0;background:#012169;color:#fff;font:600 10px/1.25 system-ui,sans-serif;letter-spacing:.06em;text-align:center;padding:5px 10px;border-radius:6px}
@@ -292,9 +299,15 @@ button.card.sealed{font:inherit;color:var(--ink);text-align:left;cursor:pointer;
 @keyframes coinin{0%{transform:translateY(-26px) scale(.6) rotateY(90deg);opacity:0}70%{transform:translateY(3px) scale(1.04) rotateY(0)}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.card.pay .paycoin{animation:none}}
 .chips2 .wage{background:#fff3c4;color:#4a3a00;font-weight:700}
-.fx{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px 0}.fx span{font:700 12.5px/1.2 system-ui,sans-serif;border-radius:11px;padding:2px 8px}
+.fx{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px 0}.card.mid .fx{padding:2px 12px 10px}.card.mid .fx.none{padding:2px 12px 10px}.fx span{font:700 12.5px/1.2 system-ui,sans-serif;border-radius:11px;padding:2px 8px}
 .fx .down{background:#fde4e7;color:#8f0b20}.fx .up{background:#e2f4e8;color:#145c2a}.fx.none{font:600 12px/1.2 system-ui,sans-serif;color:#6b6f72;padding:6px 12px 0}
 .card.mid:has(.stamp){padding-bottom:58px}
+/* every card on the table is the same shape: rows line up, and "How this card works" sits at the foot of each card */
+.tableau{align-items:stretch}.slot{display:flex;flex-direction:column}.slot>.card{flex:1 1 auto}
+.card.mid,.slot>button.card.sealed{min-height:300px}.card.mid details.more{margin-top:auto}
+.slot .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.slot .lbl{font-size:10.5px;letter-spacing:0}}
+@media(max-width:600px){.card.mid,.slot>button.card.sealed{min-height:270px}}
 #jump{position:fixed;left:50%;bottom:16px;z-index:50;transform:translate(-50%,140%);transition:transform .2s;background:#c8102e;color:#fff;border:0;border-radius:999px;white-space:nowrap;padding:10px 18px;font:800 15px/1 system-ui,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.4);cursor:pointer}
 #jump.show{transform:translate(-50%,0)}
 #minibar{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 10px;background:rgba(10,34,38,.96);color:#fff;font-size:13.5px;box-shadow:0 2px 10px rgba(0,0,0,.35);transform:translateY(-110%);transition:transform .2s}
@@ -725,12 +738,12 @@ function nextApply(p) {
   if (p.out) return p.removed ? "Removed" : outShort(p);
   const st = p.route.stages[p.stage];
   if (!st) return "";
-  if (p.skip) return "Next year goes on the case";
-  if (p.pending) return "Waiting for a decision";
+  if (p.skip) return `In the courts until ${G.year() + p.skip}`;
+  if (p.pending || (req && req.type === "show" && pausable(req) && LETTER.includes(req.card.kind))) return "Waiting for a decision";
   if (p.refused) return "Refused";
   if (st.asylum) return "Waiting for an asylum decision";
   const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0, left = Math.max(0, G.waitNeeded(p) - p.waited);
-  return left + after === 0 ? `You can apply for ${st.name}` : `Next: ${st.name}, ${G.year() + after + left}`;
+  return left > 50 ? `${st.name}: never` : left + after === 0 ? `You can apply for ${st.name}` : `Next: ${st.name}, ${G.year() + after + left}`;
 }
 function nowAction() {
   if (!req) return ["Game over", humans() > 1 ? "Scroll down to see how everyone did." : "Scroll down to see how you did, and how it compares with reality."];
@@ -759,9 +772,8 @@ function nowAction() {
   }
   if (req.type === "turnEnd") {
     const last = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won);
-    const nxt = last ? "Tap “See how it ended”" : humans() > 1 ? "Tap “Done” to pass the device on" : p.out || p.won ? "Tap Continue" : `Tap “On to ${G.year() + 1}”`;
+    const nxt = last ? "Tap “See how it ended”" : humans() > 1 ? "Tap “Done” to pass the device on" : p.out || p.won ? "Tap Continue" : G.round >= G.v.years && humans() < 2 ? "Tap “See how it ended”" : `Tap “On to ${G.year() + 1}”`;
     let y = "";
-    if (turnStart && turnStart.p === p) { const dm = p.money - turnStart.money, ds = p.sanity - turnStart.sanity; y = `This year: ${dm >= 0 ? "+" : "−"}${fmt(Math.abs(dm))}${ds ? `, ${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity` : ""}.`; }
     return [nxt, y];
   }
   return ["", ""];
@@ -780,7 +792,7 @@ function statusBar() {
   const p = req && req.p || G.players.find(q => !q.ai);
   const [act, why] = nowAction();
   let flash = "";
-  if (lastBar && lastBar.p === p && req) { const dm = p.money - lastBar.money, ds = p.sanity - lastBar.sanity; if (Math.abs(dm) > 0.0005) flash += `<em class="${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${fmt(Math.abs(dm))}</em>`; if (ds) flash += `<em class="${ds > 0 ? "up" : "down"}">${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity</em>`; }
+  if (lastBar && lastBar.p === p && req && req.type !== "turnEnd") { const dm = p.money - lastBar.money, ds = p.sanity - lastBar.sanity; if (Math.abs(dm) > 0.0005) flash += `<em class="${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${fmt(Math.abs(dm))}</em>`; if (ds) flash += `<em class="${ds > 0 ? "up" : "down"}">${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity</em>`; }
   lastBar = { p, money: p.money, sanity: p.sanity };
   const col = p.sanity > 6 ? "#5cc47a" : p.sanity > 3 ? "#ffb347" : "#ff6b6b";
   b.innerHTML = `<div class="sb1">${humans() > 1 && !G.over ? `<span class="sbwho">${esc(p.name)}</span>` : ""}<span><b>${G.over ? "Game over" : G.year()}</b>${G.over ? "" : ` · year ${G.round} of ${G.v.years}`}</span>${G.over && humans() > 1 ? "" : `<span>£<b>${fmt(p.money).replace("£", "")}</b></span><span>Sanity <b style="color:${col}">${p.sanity}</b>/10</span><span class="sbgoal">${esc(nextApply(p))}</span>`}${flash ? `<span class="flash">${flash}</span>` : ""}</div>
@@ -841,7 +853,7 @@ const COACH = [
   ["#statusbar", "This bar always tells you what is going on and what to tap next."],
   ["#desk .journey", "Your route to British citizenship. Each stop costs money and takes years. Rule changes push the years back."],
   ["#desk .hud", "Your savings and your Sanity. Run out of Sanity and you give up. Run out of money and you can’t apply."],
-  ["#desk .next button", "Anything you can tap glows yellow, or looks like a card you can pick up. When you have read your case file, this button at the bottom starts your year."],
+  ["#desk .next button", "Anything you can tap glows yellow, or looks like a card you can pick up. When you have read your case file, tap the red button at the bottom."],
 ];
 let coachI = -1;
 function coachDone() { try { return localStorage.getItem("mtg_coach1") === "1"; } catch (e) { return false; } }
@@ -881,6 +893,7 @@ function statusLine(p) {
   if (si >= 0 && p.stage > si) return ["Indefinite leave to remain", "ok"];
   if (p.routeKey === "asylum" && p.stage === 0) return [p.refused && !p.skip ? "Refused asylum seeker, on immigration bail" : "Asylum seeker, on immigration bail", "wait"];
   if (p.refused && !p.skip) return ["Refused: your status depends on what you do next", "bad"];
+  if (p.lapsed && !p.pending) return ["No permission to stay: your leave expired", "bad"];
   if (p.pending || p.skip) return ["Leave extended by section 3C while you wait", "wait"];
   const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0, left = Math.max(0, G.waitNeeded(p) - p.waited);
   if (p.routeKey === "asylum") return ["Refugee status: 30-month grants, each one reviewed", "ok"];
@@ -892,7 +905,7 @@ function fxHTML(c, meta) {
   const parts = [];
   if (f.money) parts.push([(f.money > 0 ? "+" : "−") + fmt(Math.abs(f.money)), f.money > 0]);
   if (f.sanity) parts.push([(f.sanity > 0 ? "+" : "−") + Math.abs(f.sanity) + " Sanity", f.sanity > 0]);
-  if (f.years) parts.push([(f.years > 0 ? "+" : "−") + Math.abs(f.years) + (Math.abs(f.years) === 1 ? " year" : " years"), f.years < 0]);
+  if (f.years) parts.push([(f.years > 0 ? "+" : "−") + Math.abs(f.years) + (Math.abs(f.years) === 1 ? " year" : " years") + " to wait", f.years < 0]);
   if (f.out) parts.push([meta.p && meta.p.removed ? "Removed" : "You leave the UK", false]);
   // cards whose effect lands later (a missed income, a dearer next fee) must not say "No change for you", unless the card is not for your route
   if (!parts.length && !c.alt && !/Not your route/.test(c.text || "")) return c.keep ? `<div class="fx none">Kept for later</div>` : "";
@@ -902,7 +915,7 @@ function fxHTML(c, meta) {
 // the card's own effect, as labels; once the card has acted, money, Sanity and year labels give way to what actually happened to you
 function effHTML(c, meta) {
   const f = meta && meta.fx, done = f && f.done, acted = done && (f.money || f.sanity || f.years || f.out);
-  const tags = String(c.eff || "").split("·").map(t => t.trim()).filter(t => t && !(acted && /^[+−-](£[\d,]+|\d+ Sanity|\d+ years?)$/.test(t)) && !(done && /^Nothing (happens|yet)$/.test(t)));
+  const tags = String(c.eff || "").split("·").map(t => t.trim()).filter(t => t && !(acted && /^[+−-](£[\d,]+|\d+ Sanity|\d+ years?( to wait)?)$/.test(t)) && !(done && /^Nothing (happens|yet)$/.test(t)));
   return tags.length ? `<div class="eff">${tags.map(t => `<span>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</span>`).join("")}</div>` : "";
 }
 function coinSVG(amt) {
@@ -911,13 +924,22 @@ function coinSVG(amt) {
 }
 function cardHTML(c, big, mid, meta) {
   if (c.kind === "Pay") return `<div class="card pay${c.amt > 0 ? "" : " nopay"}${mid ? " mid" : ""}"><div class="band" style="background:${c.amt > 0 ? "#8a6d00" : "#555"}">Wages · this year</div><div class="dieWrap">${coinSVG(c.amt)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div></div>`;
-  if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">Dice</div>${fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${rfTag(cardFact(c))}</div>`; }
+  if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">Dice</div>${mid ? "" : fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${mid ? fxHTML(c, meta) : ""}${mid ? (cardFact(c) ? `<details class="more"><summary>Where the odds come from</summary>${rfTag(cardFact(c))}</details>` : "") : rfTag(cardFact(c))}</div>`; }
   let [col, kick] = BAND[c.kind] || ["#333", ""];
   if (c.kind === "Rule" && meta && meta.year) kick = `Statement of Changes HC ${hcNo(meta.year)}`;
+  if (c.kind === "LawyerCheap" && meta && meta.p && meta.p.route.legalAid) kick = "Your legal aid lawyer";
   const brk = c.id === "rule_earned";
   if (brk) { col = "#c8102e"; kick = "Breaking · Statement of Changes"; }
   const st = c.skipped ? ["SKIPPED", "#6b6f72"] : c.overruled ? ["WITHDRAWN", "#6b6f72"] : c.res ? [c.res[0], c.res[1]] : STAMP[c.kind];
-  return `<div class="card${brk ? " breaking" : ""}${big ? " big" : ""}${mid ? " mid" : ""}"><div class="band" style="background:${col}">${esc(kick)}</div>${fxHTML(c, meta)}<div class="t">${esc(c.title)}</div><div class="x">${esc(c.line || c.text)}</div>${c.overruled ? `<div class="over">${esc(c.overruled)}</div>` : c.res && c.res[2] ? `<div class="over" style="border-left-color:${c.res[1]};background:${c.res[1] === "#1f7a3a" ? "#eef8f1" : c.res[1] === "#c8102e" ? "#fbeeee" : "#f0f0f0"}">${esc(c.res[2])}</div>` : ""}${c.line ? effHTML(c, meta) : c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ""}${big || mid ? rfTag(cardFact(c)) : ""}${st && (big || mid) ? `<div class="stamp" style="color:${st[1]}">${st[0]}${meta && meta.year ? `<small>${stampDate(c.id, meta.year, meta.seq)}</small>` : ""}</div>` : ""}</div>`;
+  const f = meta && meta.fx, acted = !!(f && f.done && (f.money || f.sanity || f.years || f.out));
+  const out = c.overruled ? `<div class="over">${esc(c.overruled)}</div>` : c.res && c.res[2] ? `<div class="over" style="border-left-color:${c.res[1]};background:${c.res[1] === "#1f7a3a" ? "#eef8f1" : c.res[1] === "#c8102e" ? "#fbeeee" : "#f0f0f0"}">${esc(c.res[2])}</div>` : c.note ? `<div class="over note">${esc(c.note)}</div>` : "";
+  // on the table a card says what happened to you; its rules only show when nothing else explains it
+  const fxPart = fxHTML(c, meta), quiet = /class="fx none"/.test(fxPart);
+  const showEff = !mid || (!acted && !out && !quiet);
+  const effPart = c.line ? (showEff ? effHTML(c, meta) : "") : c.sub && !c.note ? `<div class="sub">${esc(c.sub)}</div>` : "";
+  const fullText = c.line && c.text && c.text !== c.line ? c.text : "", hiddenEff = c.line && !showEff ? effHTML(c, null) : "", fact = cardFact(c);
+  const more = mid ? (fullText || hiddenEff || fact ? `<details class="more"><summary>How it works</summary>${fullText ? `<p>${esc(fullText)}</p>` : ""}${hiddenEff}${rfTag(fact)}</details>` : "") : big ? rfTag(fact) : "";
+  return `<div class="card${brk ? " breaking" : ""}${big ? " big" : ""}${mid ? " mid" : ""}"><div class="band" style="background:${col}">${esc(kick)}</div>${mid ? "" : fxPart}<div class="t">${esc(c.title)}</div><div class="x">${esc(c.line || c.text)}</div>${mid ? fxPart : ""}${out}${effPart}${more}${st && (big || mid) ? `<div class="stamp" style="color:${st[1]}">${st[0]}${meta && meta.year ? `<small>${stampDate(c.id, meta.year, meta.seq)}</small>` : ""}</div>` : ""}</div>`;
 }
 // opening fan of sample cards
 const fanCards = [LTR.HOME_OFFICE.find(c => c.id === "r_identity"), LTR.RULES.find(c => c.id === "rule_tough"), LTR.HOME_OFFICE.find(c => c.id === "g_someone")];
@@ -1025,7 +1047,7 @@ function feed(a) {
   if (req && req.type === "turnEnd") { table = []; turnStart = null; newTurn = true; }
   S.answers.push(a === undefined ? null : a);
   req = G.advance(a === null ? undefined : a);
-  if (req && req.p && !turnStart) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: req.p.stats.paidHO + req.p.stats.paidIHS, law: req.p.stats.paidLaw, wages: req.p.stats.wages || 0, sanity: req.p.sanity, logFrom: G.logLines.length };
+  if (req && req.p && !turnStart) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: req.p.stats.paidHO + req.p.stats.paidIHS, law: req.p.stats.paidLaw, wages: req.p.stats.wages || 0, paid: req.p.stats.paid, sanity: req.p.sanity, logFrom: G.logLines.length };
   if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), fx: req.fx, p: req.p });
 }
 function settle() { // move through anything that needs no decision; stop at a roll or a decision letter for a person to tap
@@ -1073,7 +1095,7 @@ function jumpPill() {
   setTimeout(updateJump, 700); updateJump();
 }
 const jumpTarget = () => { const d = $("desk"); return req ? ($("reveal") || d.querySelector(".ask") || d.querySelector(".next")) : null; };
-function updateJump() { const j = $("jump"), t = jumpTarget(); if (!j) return; const r = t && t.getBoundingClientRect(); j.classList.toggle("show", !!r && r.top > innerHeight - 30); }
+function updateJump() { const j = $("jump"), t = jumpTarget(); if (!j) return; const r = t && t.getBoundingClientRect(); j.classList.toggle("show", !!r && r.top > innerHeight + 40); }
 let justOpened = -1;
 function followNewest() {
   if ($("reveal") && justOpened < 0) return;
@@ -1180,7 +1202,7 @@ function render() {
   $("round").textContent = G.over ? "Game over" : "Year " + G.round + " of " + end;
   $("track").style.setProperty("--n", end);
   $("track").innerHTML = Array.from({ length: end }, (_, i) => { const n = i + 1; return `<div class="${n < G.round ? "past" : n === G.round ? "now" : ""}${n === end ? " end" : ""}${n > 10 ? " added" + (G.round === G.earnedRound ? " fresh" : "") : ""}">${v.firstYear + i}<small>${n === end ? "last year" : "year " + n}</small></div>`; }).join("");
-  $("ruleNow").textContent = `${G.feeIdx > 1.001 ? "Fees are now " + Math.round((G.feeIdx - 1) * 100) + "% above 2026 levels" : "Fees are at 2026 levels"}${G.ihsIdx > 1 ? "; the health surcharge is up two thirds" : ""}${G.finreq > 5 ? "; partners must hold £10,000" : ""}${G.deletedRoute ? "; the " + G.routes[G.deletedRoute].name + " route is deleted this year" : ""}.`;
+  $("ruleNow").textContent = `${G.feeIdx > 1.001 ? "Fees are now " + Math.round((G.feeIdx - 1) * 100) + "% above 2026 levels" : "Fees are at 2026 levels"}${G.ihsIdx > 1 ? "; the health surcharge is up two thirds" : ""}${G.finreq > 5 && G.players.some(q => !q.ai && q.routeKey === "spouse") ? "; partners must hold £10,000" : ""}${G.deletedRoute ? "; the " + G.routes[G.deletedRoute].name + " route is deleted this year" : ""}.`;
   const cur = req && req.p;
   $("files").innerHTML = G.players.length > 1 ? G.players.map(p => fileHTML(p, cur === p)).join("") : "";
   $("logBody").innerHTML = G.logLines.slice(-90).reverse().map(l => `<p class="${l.cls}"><span class="r">${G.v.firstYear + l.round - 1}</span>${l.who ? `<b>${esc(l.who)}:</b> ` : ""}${esc(l.msg)}</p>`).join("");
@@ -1211,7 +1233,7 @@ function journeyHTML(p) {
     else if (i === p.stage) { const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0; const left = p.refused || p.pending || p.skip ? 0 : Math.max(0, G.waitNeeded(p) - p.waited); y = G.year() + after + left + (p.skip ? p.skip : 0); yrs.push(y); }
     else { y = y + 1 + s.wait + p.addWait[i]; yrs.push(y); }
   });
-  const yr = v => v > 2100 ? "not in your lifetime" : v;
+  const yr = v => v > 2100 ? "never" : v;
   const rows = [`<li class="done"><i></i><b>Arrived in the UK</b><span>${G.v.firstYear}</span></li>`];
   st.forEach((s, i) => {
     const done = i < p.stage || p.won, now = !done && i === p.stage, add = p.addWait[i];
@@ -1222,17 +1244,24 @@ function journeyHTML(p) {
     else if (now && p.skip) what = `In the courts: back in ${yrs[i]}`;
     else if (now && p.refused) what = "Refused: decide what to do next";
     else if (now && s.asylum) what = "Waiting for a decision";
-    else if (now) what = req && req.type === "ask" && req.key === "apply" && req.p === p ? "You can apply now" : `You can apply in ${yr(yrs[i])}`;
+    else if (now) what = req && req.type === "ask" && req.key === "apply" && req.p === p ? "You can apply now" : yrs[i] > 2100 ? "Never" : yrs[i] > G.v.firstYear + G.v.years - 1 ? `${yrs[i]}: after the game ends` : `You can apply in ${yrs[i]}`;
     else if (s.cit && p.noCitizenship) what = "Barred: “normally refused”";
-    else what = yrs[i] > G.v.firstYear + G.v.years - 1 && yrs[i] <= 2100 ? `About ${yrs[i]}: after the game ends` : `About ${yr(yrs[i])}`;
-    const extra = add && !done ? `<em>+${add > 50 ? "∞" : add} ${add === 1 ? "year" : "years"} added by rule changes</em>` : "";
+    else what = yrs[i] > 2100 ? "Never" : yrs[i] > G.v.firstYear + G.v.years - 1 ? `About ${yrs[i]}: after the game ends` : `About ${yrs[i]}`;
+    const extra = add && !done ? `<em>${add > 50 ? "Barred" : `+${add} ${add === 1 ? "year" : "years"} added to your wait`}</em>` : "";
     rows.push(`<li class="${done ? "done" : now ? (p.out ? "lost" : "now") : ""}"><i></i><b>${esc(s.name)}</b><span>${what}${extra}</span></li>`);
   });
-  return `<div class="journey"><div class="jt">Your route to citizenship <small>Years assume every application is granted first time</small></div><ol>${rows.join("")}</ol></div>`;
+  const si = st.findIndex(s => s.settle), ci = st.findIndex(s => s.cit), cur = Math.min(p.stage, st.length - 1);
+  const said = i => rows[i + 1].replace(/^.*?<span>|<\/span><\/li>$/g, "").replace(/<em>.*<\/em>/, "");
+  const bits = [];
+  if (!p.won) bits.push(`<b>${esc(st[cur].name)}:</b> ${said(cur)}`);
+  if (!p.won && si > cur) bits.push(`<b>Settlement:</b> ${said(si)}`);
+  if (ci >= 0 && ci > cur && !p.won) bits.push(`<b>Citizenship:</b> ${said(ci)}`);
+  const added = p.won ? 0 : st.reduce((a, s, i) => a + (i >= p.stage ? Math.min(p.addWait[i], 50) : 0), 0), never = st.some((s, i) => i >= p.stage && p.addWait[i] > 50);
+  return `<div class="journey"><div class="jline">${p.won ? "<b>British citizen.</b>" : bits.join('<span class="sep"> · </span>')}${never ? "" : added ? ` <em>Delays and rule changes have added ${added} year${added === 1 ? "" : "s"} to your wait.</em>` : ""}</div><details class="jfull"><summary>Your whole route</summary><div class="jt"><small>Years assume every application is granted first time</small></div><ol>${rows.join("")}</ol></details></div>`;
 }
 function deckLabel(t) {
   const k = t.card.kind;
-  if (k === "Rule") return "Statement of Changes";
+  if (k === "Rule") return "Rule change";
   if (k === "Roll") return "You roll";
   if (k === "Hearing") return t.deck.charAt(0).toUpperCase() + t.deck.slice(1);
   if (k === "LawyerCheap" || k === "LawyerExpensive") return "Your lawyer";
@@ -1241,11 +1270,13 @@ function deckLabel(t) {
   if (["Good", "Bad", "Choice"].includes(k)) return "Life";
   return "Home Office";
 }
+const isNews = t => t.card.kind === "Rule" && t.card.id !== "rule_earned" && !t.sealed && t.fx && t.fx.done && !(t.fx.money || t.fx.sanity || t.fx.years || t.fx.out) && (t.card.alt || /Not your route/.test(t.card.text || ""));
 function tableHTML() {
   if (!table.length) return "";
   let n = 0;
   let seq = 0; table.forEach(t => { if (STAMP[t.card.kind]) t.seq = seq++; });
-  return `<div class="tableau">${table.map((t, ti) => { const f = t.fresh; const d = f ? n++ : 0; return `<div class="slot${f ? " deal" : ""}" data-ti="${ti}" style="--d:${d * 140}ms"><div class="lbl">${esc(t.sealed && LETTER.includes(t.card.kind) ? "Home Office" : deckLabel(t))}</div>${t.sealed ? sealedHTML(t) : cardHTML(t.card, false, true, t)}</div>`; }).join("")}</div>`;
+  const news = table.filter(isNews).map(t => `<details class="news"><summary><span class="nk">Statement of Changes HC ${hcNo(t.year)}</span> <b>${esc(t.card.title)}</b> <em>Not your route, this time</em></summary><p>${esc(String(t.card.text || "").replace(/\s*Not your route, this time\.?/, ""))}</p></details>`).join("");
+  return `${news}<div class="tableau">${table.map((t, ti) => { if (isNews(t)) return ""; const f = t.fresh; const d = f ? n++ : 0; return `<div class="slot${f ? " deal" : ""}" data-ti="${ti}" style="--d:${d * 140}ms"><div class="lbl">${esc(t.sealed && LETTER.includes(t.card.kind) ? "Home Office" : deckLabel(t))}</div>${t.sealed ? sealedHTML(t) : cardHTML(t.card, false, true, t)}</div>`; }).join("")}</div>`;
 }
 function headHTML(p) {
   const shown = p.revealed && !lawyerSealed(p), law = p.lawyer ? (shown ? p.lawyer.type : "?") : "–", lawSub = p.lawyer ? (p.lawyer.pile === "AI" ? "No lawyer" : (p.route.legalAid ? "Legal aid" : p.lawyer.pile) + " lawyer") : "lawyer";
@@ -1300,8 +1331,14 @@ function yearSummary(p) {
   const dm = p.money - (turnStart ? turnStart.money : p.money);
   const spentHO = p.stats.paidHO + p.stats.paidIHS - (turnStart ? turnStart.ho : 0), spentLaw = p.stats.paidLaw - (turnStart ? turnStart.law : 0);
   const wages = (p.stats.wages || 0) - (turnStart ? turnStart.wages || 0 : 0);
-  return `<div class="summary"><div class="chips2">${wages > 0 ? `<span class="wage">Wages saved +${fmt(wages)}</span>` : ""}<span>Overall ${dm >= 0 ? "+" : "−"}${fmt(Math.abs(dm))}</span>${spentHO > 0 ? `<span>To the Home Office ${fmt(spentHO)}</span>` : ""}${spentLaw > 0 ? `<span>To lawyers ${fmt(spentLaw)}</span>` : ""}</div>
-  <ul>${lines.slice(-8).map(l => `<li class="${l.cls}">${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul></div>`;
+  const paid = p.stats.paid - (turnStart ? turnStart.paid || 0 : 0), got = dm + paid, ds = p.sanity - (turnStart ? turnStart.sanity : p.sanity);
+  const spend = {}; G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i).forEach(l => { const m = l.msg.match(/^pays (£[\d,]+) \((.+?)\)\.?$/); if (m) { const k = m[2].replace(/^the /, ""); spend[k] = (spend[k] || 0) + Number(m[1].replace(/[£,]/g, "")) / 1000; } });
+  const where = Object.entries(spend).map(([k, v], i) => `${i ? k : k.charAt(0).toUpperCase() + k.slice(1)} ${fmt(v)}`).join(", ");
+  const parts = [got > 0.0005 ? `<span class="up">+${fmt(got)} in</span>` : "", paid > 0.0005 ? `<span class="down">−${fmt(paid)} out${where ? ` (${where})` : ""}</span>` : "", ds ? `<span class="${ds > 0 ? "up" : "down"}">${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity</span>` : ""].filter(Boolean);
+  const ts = turnStart && turnStart.p === p ? turnStart : null, stl = p.route.stages;
+  const outcome = !ts ? "" : p.won && !ts.won ? "Granted: British citizenship." : p.stage > ts.stage ? `Granted: ${stl.slice(ts.stage, p.stage).map(winLabel).join(", ")}.` : p.refused ? `Refused: ${stl[p.stage].name}.` : p.pending ? `Applied for ${stl[p.stage].name}: waiting for a decision.` : p.skip ? `In the courts until ${G.year() + p.skip}.` : p.lapsed && ts.stage > p.stage ? "Your leave expired." : "";
+  return `<div class="summary">${outcome ? `<p class="outc">${esc(outcome)}</p>` : ""}<p class="money1"><b>This year:</b> ${parts.length ? parts.join(" · ") : "no money in or out"}. <b>Savings now ${fmt(p.money)}.</b></p>
+  ${lines.length ? `<details class="log1"><summary>What happened this year</summary><ul>${lines.slice(-8).map(l => `<li class="${l.cls}">${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul></details>` : ""}</div>`;
 }
 function fileHTML(p, isCur) {
   const st = p.route.stages;
@@ -1337,29 +1374,37 @@ function deskHTML() {
     <div class="next"><button class="red" data-a="">${r.legalAid ? "Start " + G.v.firstYear : "Choose a lawyer"}</button></div>`;
   }
   if (req.type === "turnStart") return `${headHTML(p)}<p class="prompt">${esc(p.name)}, it is your turn.</p><p>Pass the device to ${esc(p.name)}.</p><div class="next"><button class="red" data-a="">Start my year</button></div>`;
-  if (req.type === "ask") return `${headHTML(p)}${tableHTML()}<div class="ask"><p class="prompt">${esc(req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p><div class="opts">${req.options.map(optHTML).join("")}</div></div>`;
+  if (req.type === "ask") {
+    const can = req.options.filter(o => !o.disabled), cant = req.options.filter(o => o.disabled);
+    const why = o => { const det = o.detail || "", m = o.label.match(/\((£[\d,]*\d)/), d = det.match(/You are (£[\d,]+) short/), na = det.match(/Not available: ([^.]+)/), full = /Sanity is full/.test(det);
+      const cost = m ? Number(m[1].replace(/[£,]/g, "")) / 1000 : 0, poor = m && cost > p.money + 1e-9;
+      const r = d ? `you are ${d[1]} short` : na ? na[1] : full ? "your Sanity is full" : o.v === "jr" && p.jrUsed ? "you have used your one judicial review" : poor ? `${m[1]}: you are ${fmt(cost - p.money)} short` : !m && det && det.length < 90 ? det.replace(/\.$/, "").replace(/^./, x => x.toLowerCase()) : "";
+      return esc(o.label.replace(/\s*\(.*\)\s*$/, "")) + (r ? ` (${esc(r)})` : ""); };
+    const cantLine = cant.length ? `<p class="cant">Not possible this year: ${cant.map(why).join(" · ")}.</p>` : "";
+    return `${headHTML(p)}${tableHTML()}<div class="ask"><p class="prompt">${esc(req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cantLine}<div class="opts${can.length === 1 ? " one" : ""}">${can.map(optHTML).join("")}</div></div>`;
+  }
   if (req.type === "turnEnd") {
     const next = G.players.filter(q => !q.ai && !q.out && !q.won);
-    const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
-    return `${headHTML(p)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML()}${yearSummary(p)}<div class="next"><button class="red" data-a="">${label}</button></div>`;
+    const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
+    return `${headHTML(p)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML()}${yearSummary(p)}<div class="next"><button class="red" data-a="">${label}</button></div>`;
   }
   if (req.type === "show" && pausable(req)) return `${headHTML(p)}${tableHTML()}<p class="autobox"><label><input type="checkbox" id="autoReveal"> Roll dice and turn cards over for me</label></p>`;
   if (req.type === "show") return `${headHTML(p)}${tableHTML()}<div class="next"><button class="red" data-a="">Continue</button></div>`;
   return "";
 }
 // An asylum seeker or refugee who runs out of Sanity does not "leave the UK": they drop out of the system.
-const dropped = p => p.routeKey === "asylum" && !p.removed;
+const dropped = p => p.routeKey === "asylum" && !p.removed && !p.leftAccused;
 const outShort = p => p.removed ? "Removed from the UK" : p.wentHome ? "Graduated and went home" : p.gradExpired ? "Graduate visa ended" : dropped(p) ? "Dropped out" : "Left the UK";
 function endHTML() {
   const hs = G.players.filter(p => !p.ai), me = hs[0];
   const made = G.players.filter(p => p.won).sort((a, b) => a.wonRound - b.wonRound);
   let head;
-  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? "Nobody would sponsor you before your Graduate visa ran out, so you left the UK." : me.out ? (dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
+  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? "Nobody would sponsor you before your Graduate visa ran out, so you left the UK." : me.out ? (me.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
   else head = made.length > 1 ? `${made.map(p => p.name).join(", ")} made it. ${made[0].name} got there first.` : made.length ? `${made[0].name} made it.` : "Nobody made it.";
   const yrs = me.won ? me.wonRound : me.hist.length;
   const tiles = [["Years", yrs], ["Home Office fees", fmt(me.stats.paidHO)], ["Health surcharge", fmt(me.stats.paidIHS)], ["Lawyers and costs", fmt(me.stats.paidLaw)], ["Refusals", me.stats.refusals]];
   const paidAll = me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw, rf = me.stats.refusals;
-  const share = `Moving the Goalposts: I spent ${yrs} years ${paidAll > 0 ? `and ${fmt(paidAll)} ` : ""}on the ${me.route.name} route${me.hh > 1 ? " with my family" : ""}, ${rf ? `got refused ${rf === 1 ? "once" : rf === 2 ? "twice" : rf + " times"}, ` : ""}${paidAll > 0 ? "" : `ended with Sanity ${me.sanity}/10, `}and ${me.won ? "became British" : me.removed ? "was removed from the UK" : me.wentHome ? "graduated and went home" : me.gradExpired ? "left the UK when my Graduate visa ran out" : me.out ? (dropped(me) ? "dropped out of the system" : "gave up and left the UK") : me.convictBar ? "can never settle, because of a minor driving conviction" : "was still waiting at the end" + (G.yearsToSettle(me, true) ? `, with settlement possible in ${G.year() + G.yearsToSettle(me, true)}` : "")}.`;
+  const share = `Moving the Goalposts: I spent ${yrs} years ${paidAll > 0 ? `and ${fmt(paidAll)} ` : ""}on the ${me.route.name} route${me.hh > 1 ? " with my family" : ""}, ${rf ? `got refused ${rf === 1 ? "once" : rf === 2 ? "twice" : rf + " times"}, ` : ""}${paidAll > 0 ? "" : `ended with Sanity ${me.sanity}/10, `}and ${me.won ? "became British" : me.removed ? "was removed from the UK" : me.wentHome ? "graduated and went home" : me.gradExpired ? "left the UK when my Graduate visa ran out" : me.out ? (me.leftAccused ? "left the UK after being accused of cheating on an English test" : dropped(me) ? "dropped out of the system" : "gave up and left the UK") : me.convictBar ? "can never settle, because of a minor driving conviction" : "was still waiting at the end" + (G.yearsToSettle(me, true) ? `, with settlement possible in ${G.year() + G.yearsToSettle(me, true)}` : "")}.`;
   const tot = fmt(me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw), yEnd = G.v.firstYear + yrs - 1;
   let doc;
   if (me.won) doc = `<div class="doc invite"><div class="dk">Invitation</div><p class="dt">Citizenship ceremony</p><p>Applicant: <b>${esc(me.name)}</b> · ${esc(caseRef(me))}</p><p>You are invited to swear or affirm your allegiance and pledge your loyalty. You have already paid for the ceremony. Please bring photo ID and nothing else you would mind losing.</p><p class="small">Total paid to get here: <b>${tot}</b> over ${yrs} years.</p></div>`;
@@ -1367,7 +1412,7 @@ function endHTML() {
   else if (me.out && dropped(me)) doc = `<div class="doc letter"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", G.v.firstYear + (me.won ? me.wonRound : me.hist.length) - 1)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>We have been unable to contact you. Your case has been closed.</p><p class="small">You spent ${tot} over ${yrs} years before you ran out of Sanity.</p></div>`;
   else if (me.wentHome) doc = `<div class="doc cert"><div class="dk">Certificate of award</div><p class="dt">Master of Science</p><p>This is to certify that <b>${esc(me.name)}</b> has been awarded the degree of Master of Science.</p><p class="small">You came to study, and you did.${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? ` You paid ${tot} to the Home Office and lawyers along the way.` : ""} Most international students go home after their course.</p></div>`;
   else if (me.gradExpired) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>Home</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">A UK degree, a Graduate visa and ${tot} spent. Nobody would sponsor you in time.</p></div>`;
-  else if (me.out) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">You spent ${tot} over ${yrs} years before you ran out of Sanity.</p></div>`;
+  else if (me.out) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">You spent ${tot} over ${yrs} years${me.leftAccused ? " before you were accused of cheating on an English test and left rather than fight it" : " before you ran out of Sanity"}.</p></div>`;
   else doc = `<div class="doc letter"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}.` : ""}</p>${me.routeKey === "asylum" ? `<p>${me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;
   return `<div class="end"><h2>${esc(head)}</h2>${hs.length === 1 ? doc : ""}<p>The Home Office thanks you for your contribution.</p>
   ${hs.length > 1 ? "" : `<div class="tiles">${tiles.map(t => `<div><span>${t[0]}</span><b>${t[1]}</b></div>`).join("")}</div>`}
