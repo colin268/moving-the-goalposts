@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving the Goalposts: can you become British before the rules change?</title>
+<meta name="claude:search" content="A satirical online card game about the UK immigration system. Players choose a lawyer, decide when to apply, and respond to refusals, delays and rule changes while trying to reach British citizenship before time runs out. Fees are real Home Office figures and rise every year; the rules change every year. Play alone, against computer applicants, or pass one device round a table. Looks like a case file on a desk, with Home Office cards stamped Granted or Refused.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --desk:light-dark(#0f3a40,#0a2328);--desk2:light-dark(#165059,#12343a);
+ --paper:light-dark(#fffdf7,#f3efe4);--ink:#15181a;--soft:#5b6266;--rule:#d9d3c3;
+ --on:light-dark(#f4f1e8,#e9e5da);--red:#c8102e;--grant:#1f7a3a;--amber:#b85c00;--rulec:#1d1d1d;
+ --cheap:#7a5c00;--exp:#5b2a86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--on);font:16px/1.5 "Public Sans",Arial,sans-serif;overflow-x:clip}
+button,select,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:0;padding:8px 14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:800}
+h1 small{font-size:15px;font-weight:400;opacity:.75;margin-left:8px}
+header nav{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:transparent;color:var(--on);border:1px solid color-mix(in srgb,var(--on) 45%,transparent)}
+.solid{background:var(--paper);color:var(--ink);font-weight:600}
+.red{background:var(--red);color:#fff;font-weight:600}
+.note{font-size:13px;opacity:.8;margin:0}
+main{padding:0 max(4vw,16px) 32px;max-width:1240px;margin:0 auto}
+/* setup */
+#setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:start}#setup .wide{grid-column:1/-1;max-width:80ch}
+@media(max-width:820px){#setup{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--paper);color:var(--ink);border-radius:10px;padding:22px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.form h2{margin:0 0 6px;font-size:24px}
+fieldset{border:0;padding:0;margin:14px 0}
+legend{font-weight:700;margin-bottom:6px}
+.modes{display:grid;gap:8px}
+.modes label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;cursor:pointer}
+.modes label:has(input:checked){border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.modes input{margin-top:5px}
+.modes b{display:block}
+.modes span{font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row label{font-size:15px}
+input[type=text],select{font-size:16px;padding:9px 10px;border:1px solid #b9b2a0;border-radius:6px;background:#fff;color:var(--ink);min-height:44px}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pitch h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:6px 0 12px}
+.pitch p{max-width:60ch}
+.pitch ul{padding-left:20px}
+.disc{border-left:3px solid color-mix(in srgb,var(--on) 50%,transparent);padding-left:12px;font-size:14px;opacity:.85}
+.fan{display:flex;justify-content:center;padding:8px 14px 18px;margin:0 0 8px;overflow:hidden}
+.fan .card{flex:0 1 180px;margin:0 -10px;min-height:0;padding-bottom:8px}.fan .card .t{font-size:16px}.fan .card .x{font-size:13px}
+.fan .card:nth-child(1){transform:rotate(-5deg) translateY(10px)}.fan .card:nth-child(2){transform:rotate(1deg);z-index:1}.fan .card:nth-child(3){transform:rotate(6deg) translateY(14px)}
+@media(max-width:600px){.fan .card{flex-basis:33%;margin:0 -5px}.tok b{font-size:14px}.tok span{font-size:11px}.tok{gap:6px}.coin{width:26px;height:26px}.fan .card .t{font-size:14px}.fan .card .x{font-size:12px;line-height:1.35}.fan .card .band{font-size:10px;padding:4px 8px}.fan .card .t,.fan .card .x{padding-left:8px;padding-right:8px}h1 small{display:block;margin:4px 0 0}.pitch h2{font-size:26px}}
+/* game */
+#game{display:none}
+.trackwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.track{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:4px;flex:1 1 420px}
+.track div{border:1px solid color-mix(in srgb,var(--on) 35%,transparent);border-radius:4px;text-align:center;padding:4px 0;font-weight:700;font-size:15px}
+.track div small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.track .past{background:color-mix(in srgb,var(--on) 12%,transparent);opacity:.6}
+.track .now{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.card.breaking{box-shadow:0 0 0 4px #c8102e,0 10px 26px rgba(200,16,46,.35);animation:jolt .6s ease 1}@keyframes jolt{0%,100%{transform:none}20%{transform:rotate(-3deg) scale(1.04)}40%{transform:rotate(2deg)}60%{transform:rotate(-1deg)}}
+.breakbar{background:#c8102e;color:#fff;padding:10px 14px;border-radius:8px;margin:0 0 12px;font-size:17px;animation:slidein .5s ease}@keyframes slidein{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+.track .fresh{animation:pop 1.2s ease}@keyframes pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+.track .end{border-color:var(--red);color:#ff8a8a}.track .added{border-style:dashed;border-color:#ff8a8a}
+.round{font-weight:700;white-space:nowrap}
+.table{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:860px;margin:0 auto}
+@media(max-width:900px){.table{grid-template-columns:minmax(0,1fr)}}
+.desk{background:var(--desk2);border-radius:12px;padding:18px;min-height:360px}
+#desk,#desk *{scroll-margin-top:calc(var(--sbh,0px) + 10px)}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
+.file{background:#e6d3a3;color:var(--ink);border-radius:4px 10px 6px 6px;padding:12px 12px 10px;position:relative;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.file::before{content:"";position:absolute;top:-9px;left:0;width:42%;height:10px;background:#e6d3a3;border-radius:6px 6px 0 0}
+.file.me{outline:3px solid #ffd166}
+.file.out{filter:grayscale(1);opacity:.7}
+.file.won{background:#d6e8cf}.file.won::before{background:#d6e8cf}
+.file h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:6px}
+.file .rt{font-size:13px;color:#4b4433;margin-bottom:6px}
+.stages{display:flex;gap:3px;margin:6px 0}
+.stages i{flex:1;height:9px;border-radius:3px;background:#c4b083;font-style:normal}
+.stages i.done{background:var(--grant)}.stages i.cur{background:var(--ink)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
+.kv b{font-weight:600}
+.pips{display:flex;gap:2px;align-items:center}
+.pips i{width:9px;height:12px;border-radius:2px;background:#b03a2e}
+.pips i.off{background:#cdbf9b}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chips span{font-size:12px;background:#fffdf7;border:1px solid #bfae80;border-radius:10px;padding:1px 8px}
+.status{font-size:13px;margin-top:6px;color:#3b3526}
+/* cards */
+.card{background:var(--paper);color:var(--ink);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card .band{color:#fff;font-size:12px;font-weight:700;padding:6px 12px;letter-spacing:.02em}
+.card .t{font-weight:800;font-size:20px;line-height:1.15;padding:10px 12px 4px}
+.card .x{font-family:"Special Elite","Courier New",monospace;padding:0 12px 10px;font-size:15px;line-height:1.45}
+.card .sub{font-size:13px;color:var(--soft);padding:0 12px 12px}
+.card .eff{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 12px}.card .eff span{font:600 12.5px/1.3 system-ui,sans-serif;background:#f1e7d0;color:#3d3326;border:1px solid #e0d3b4;border-radius:6px;padding:2px 8px}
+.fan .card .eff{display:none}
+.card .new{font-size:12px;background:#ffd166;color:#3a2a00;padding:3px 12px}
+.stamp{position:absolute;right:12px;bottom:14px;transform:rotate(-12deg);border:3px solid currentColor;border-radius:6px;padding:2px 10px;font-weight:800;font-size:22px;letter-spacing:.04em;opacity:.85}
+.big{max-width:420px;min-height:250px;margin:0 auto}
+.big .t{font-size:26px}.big .x{font-size:17px}
+.prompt{font-size:20px;font-weight:700;margin:0 0 10px}
+.who{font-size:14px;opacity:.85;margin:0 0 4px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:block;text-align:left;background:var(--paper);color:var(--ink);padding:10px 14px;border-left:6px solid var(--red)}
+.opt b{display:block;font-size:17px}
+.opt span{font-size:14px;color:var(--soft)}
+.opt:disabled{opacity:.45;cursor:not-allowed;border-left-color:#999}
+.next{margin-top:16px;display:flex;justify-content:center}
+.log{background:rgba(0,0,0,.22);border-radius:12px;padding:12px 14px;max-height:620px;overflow:auto;font-size:14px}
+.log h2{font-size:16px;margin:0 0 8px}
+.log p{margin:0 0 5px;padding-left:8px;border-left:3px solid transparent}
+.log .good{border-color:#5cc47a}.log .bad{border-color:#ff6b6b}.log .warn{border-color:#ffb347}.log .rule{border-color:#fff}.log .fee{opacity:.8;font-style:italic}.log .win{border-color:#ffd166;font-weight:700}.log .out{border-color:#999;font-weight:700}
+.log .r{opacity:.6;font-size:12px;margin-right:6px}
+.end h2{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 10px}
+.end table{width:100%;border-collapse:collapse;background:var(--paper);color:var(--ink);border-radius:8px;overflow:hidden;font-size:15px}
+.end td,.end th{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table.stack thead{display:none}table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:auto}table.stack tr{border-bottom:2px solid var(--rule);padding:6px 0}table.stack td{display:flex;justify-content:space-between;gap:12px;border:0!important;padding:3px 12px!important}table.stack td::before{content:attr(data-l);font-weight:600;opacity:.65}}
+dialog{max-width:760px;width:calc(100% - 32px);border:0;border-radius:12px;padding:0;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog .in{padding:22px 24px;max-height:min(80vh,680px);overflow:auto}
+.drum{position:relative;height:220px;max-width:340px;margin:4px auto 0;border-radius:14px;overflow:hidden;background:#fffdf7;border:1px solid var(--rule);box-shadow:inset 0 10px 18px rgba(0,0,0,.18),inset 0 -10px 18px rgba(0,0,0,.18)}
+.drum{touch-action:none;cursor:grab}.drum.grab{cursor:grabbing}
+.drum ul{list-style:none;margin:0;padding:88px 0;height:100%;box-sizing:border-box;overflow:hidden;scrollbar-width:none;outline:none;perspective:500px}
+.drum ul::-webkit-scrollbar{display:none}
+.drum ul.free{scroll-snap-type:none}
+.drum li{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-weight:800;font-size:20px;color:#1a1a1a;cursor:pointer;user-select:none;white-space:nowrap;will-change:transform}
+.drum li[aria-selected=true]{color:#c8102e}
+.drum .dsel{position:absolute;left:10px;right:10px;top:88px;height:44px;border-top:2px solid #c8102e;border-bottom:2px solid #c8102e;background:rgba(255,209,102,.22);pointer-events:none}
+.drum::before,.drum::after{content:"";position:absolute;left:0;right:0;height:70px;pointer-events:none;z-index:1}
+.drum::before{top:0;background:linear-gradient(#fffdf7,rgba(255,253,247,0))}.drum::after{bottom:0;background:linear-gradient(rgba(255,253,247,0),#fffdf7)}
+.drum ul:focus-visible+.dsel{outline:3px solid #1d4f7a;outline-offset:2px}
+.drumInfo{max-width:340px;margin:8px auto 0;font-size:14px;color:var(--soft);text-align:center;min-height:3em}
+.spinrow{margin:6px auto 0;max-width:340px;text-align:center;font-size:14px;font-weight:600;color:#1d4f7a}
+button.spin{background:#ffd166;color:#1a1a1a;font-weight:800;font-size:17px;border-radius:10px;box-shadow:0 3px 0 #b8901f;padding:8px 22px;white-space:nowrap}
+button.spin:disabled{opacity:.6}
+[hidden]{display:none!important}
+.card .over{margin:8px 0 0;padding:6px 8px;border-left:3px solid #1f7a3a;background:#eef8f1;font:600 13px/1.35 system-ui,sans-serif;color:#1d3b26}
+.queue{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:linear-gradient(#f4f1ea,#f4f1ea) bottom/100% 6px no-repeat,#fbfaf6;border:1px solid var(--rule);border-radius:10px;padding:10px 10px 6px;overflow-x:auto}
+.qsign{flex-shrink:0;background:#012169;color:#fff;font:600 10px/1.25 system-ui,sans-serif;letter-spacing:.06em;text-align:center;padding:5px 10px;border-radius:6px}
+.qsign b{font-size:12px;color:#ffd24a}
+.qfigs{display:flex;align-items:flex-end;gap:6px;min-height:78px}.qfigs.many{gap:3px}.qfigs.many svg{height:40px;width:auto}.qfigs.many .qp{width:44px}.qfigs.many .qp small{font-size:10px}
+.qp{display:inline-flex;flex-direction:column;align-items:center;width:62px;font:700 11px/1.2 system-ui,sans-serif;color:var(--ink);}.qp.new{animation:qin .35s ease-out}
+.qp.me small{color:#c8102e}.qp small{display:block;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qp .tk{font:700 9px/1 ui-monospace,monospace;background:#fff;border:1px dashed #9a927e;border-radius:3px;padding:2px 3px;margin-bottom:3px;color:#5a5446}
+@keyframes qin{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.qp{animation:none}}
+.qctl{display:flex;align-items:center;gap:12px;margin-top:8px}
+.qctl span{flex:1;text-align:center;font-weight:700}
+.qbtn{width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1;padding:0;background:#fff;border:2px solid var(--ink);color:var(--ink)}
+.qbtn:disabled{opacity:.35;cursor:not-allowed}
+.qkind{display:flex;gap:6px;margin-top:8px}
+.qkind button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--rule);background:#fff;color:var(--ink);font-size:14px;padding:6px 8px}
+.qkind button[aria-checked=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);font-weight:700}
+.qnote{color:var(--soft);margin-top:6px}
+.youfig.brit{color:#012169}
+.famrow{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}.youfig{display:inline-flex;flex-direction:column;align-items:center;font:700 12px/1.2 system-ui,sans-serif;color:#c8102e}
+.figs{display:inline-flex;align-items:flex-end;gap:2px}.figs svg{display:block}
+.famadd{display:flex;align-items:flex-end;gap:10px;background:#fff;border:2px dashed #b9b2a0;border-radius:12px;padding:6px 12px;color:var(--ink);text-align:left;min-height:0}
+.famadd[aria-pressed=true]{border:2px solid #1f7a3a;background:#eef8f1}
+.famadd:disabled{opacity:.45;cursor:not-allowed}
+.famlbl{font-size:14px;font-weight:700;max-width:150px;line-height:1.3}
+.famadd[aria-pressed=false] .figs svg{opacity:.35}
+@media(prefers-reduced-motion:no-preference){.famadd[aria-pressed=true] .figs svg{animation:figpop .35s cubic-bezier(.2,1.6,.4,1) backwards}.famadd[aria-pressed=true] .figs svg:nth-child(2){animation-delay:.08s}.famadd[aria-pressed=true] .figs svg:nth-child(3){animation-delay:.16s}@keyframes figpop{from{transform:scale(.3) translateY(10px);opacity:0}}}
+.famcost{margin:10px 0 0;font-size:14.5px;line-height:1.45}.famcost b{font-size:16px}.famcost .on{background:#fff3c4;border-radius:4px;padding:0 4px}
+#setupForm{position:relative}
+.recv{position:absolute;left:50%;bottom:70px;transform:translateX(-50%) rotate(-8deg);border:5px double #c8102e;color:#c8102e;border-radius:10px;padding:8px 18px;text-align:center;background:rgba(255,253,247,.92);font-family:"Special Elite","Courier New",monospace;pointer-events:none;z-index:3}
+.recv b{display:block;font-size:40px;letter-spacing:.12em;line-height:1}.recv small{display:block;font:700 13px/1.3 system-ui,sans-serif;margin-top:4px}
+@media(prefers-reduced-motion:no-preference){.recv:not([hidden]){animation:recvin .35s cubic-bezier(.2,1.5,.4,1)}@keyframes recvin{from{transform:translateX(-50%) rotate(-20deg) scale(2.4);opacity:0}}}
+details.more{border-top:1px solid var(--rule);padding:8px 0}details.more>summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0;color:#1d4f7a}details.more[open]>summary{margin-bottom:6px}
+.routes{display:grid;gap:10px}.routes section{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:#fff}.routes h4{margin:0 0 4px;font-size:16px}.routes p{margin:0 0 6px;font-size:14px;color:#3c4246}.routes ul{margin:0;padding-left:18px;font-size:14px}
+.feet{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.feet th,.feet td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:right}.feet th:first-child,.feet td:first-child{text-align:left}
+dialog h2{margin:0 0 6px}dialog h3{margin:16px 0 4px;font-size:17px}
+dialog .close{position:sticky;bottom:0;background:var(--paper);padding:12px 24px;border-top:1px solid var(--rule);display:flex;justify-content:flex-end}
+@media(max-width:600px){.track{gap:2px;flex-basis:100%}.track div{font-size:0;padding:0;height:8px;border-radius:2px}.track div small{display:none}.track .now{background:#ffd166;border-color:#ffd166}.table{gap:12px}}
+@media(prefers-reduced-motion:no-preference){.card.big{animation:deal .25s ease-out}@keyframes deal{from{transform:translateY(12px);opacity:0}}}
+
+
+.deskhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-size:15px;margin-bottom:8px}
+.deskhead .nums{display:flex;flex-wrap:wrap;gap:4px 16px}
+.deskhead .san{display:inline-flex;gap:6px;align-items:center}
+.journey{background:rgba(0,0,0,.18);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.journey .jt{font-weight:800;font-size:14px;margin-bottom:6px}.journey .jt small{font-weight:400;opacity:.75;font-size:12px;margin-left:6px}
+.journey ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px}
+.journey li{position:relative;display:grid;align-content:start;grid-template-columns:16px 1fr;column-gap:8px;font-size:14px;line-height:1.25}
+.journey li i{grid-row:1/3;width:14px;height:14px;margin-top:2px;border-radius:50%;border:2px solid var(--on)}
+.journey li span{font-size:12px;opacity:.85}.journey li em{display:block;font-style:normal;color:#ff9b9b;font-weight:700}
+.journey li.done i{background:#5cc47a;border-color:#5cc47a}.journey li.now i{background:#ffd166;border-color:#ffd166;box-shadow:0 0 0 4px rgba(255,209,102,.3)}.journey li.now b,.journey li.now span{color:#ffd166;opacity:1}.journey li.lost i{background:#999;border-color:#999}
+@media(max-width:600px){.journey ol{grid-template-columns:1fr}.journey .jt small{display:block;margin:2px 0 0}}
+.tableau{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 14px}
+.slot{width:min(196px,calc(50% - 6px))}
+.slot .lbl{font-size:12px;opacity:.75;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.card.mid{min-height:180px;padding-bottom:34px}.card.mid .t{font-size:17px}.card.mid .x{font-size:14px}.card.mid .stamp{font-size:17px;right:8px;bottom:8px}
+@media(prefers-reduced-motion:no-preference){.slot.deal{animation:deal2 .35s ease-out both;animation-delay:var(--d)}@keyframes deal2{from{transform:translateY(-18px) rotate(-4deg);opacity:0}}}
+.ask{background:rgba(0,0,0,.16);border-radius:10px;padding:12px}
+.intro{background:var(--paper);color:var(--ink);border-radius:10px;padding:14px 16px}.intro .prompt{margin-top:0}.intro ul{padding-left:20px}.intro li{margin-bottom:6px}
+.winbox{background:#fffdf7;color:#1a1a1a;border-radius:12px;padding:14px;margin:0 0 14px;text-align:center;border:3px solid #1f7a3a}
+.winbox.big{background:radial-gradient(circle at 50% 0,#fff6d6,#fffdf7 70%);border-color:#c9a227}
+.winbox .wk{font:800 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6d00}.winbox h3{font-size:28px;margin:6px 0 4px}.winbox p{margin:0 0 10px}
+.wins{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.winstamp{display:inline-flex;flex-direction:column;align-items:center;font:900 26px/1 "Special Elite","Courier New",monospace;letter-spacing:.08em;color:#1f7a3a;border:4px double #1f7a3a;border-radius:8px;padding:6px 14px;transform:rotate(-4deg)}
+.winstamp small{font:700 13px/1.2 system-ui,sans-serif;letter-spacing:0;margin-top:4px}
+@media(prefers-reduced-motion:no-preference){.winstamp{animation:winin .5s cubic-bezier(.2,1.5,.4,1)}@keyframes winin{from{transform:scale(2) rotate(-12deg);opacity:0}}}
+.summary{background:var(--paper);color:var(--ink);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.summary ul{margin:8px 0 0;padding-left:18px;font-size:15px}.summary li.good{color:#1f7a3a}.summary li.bad{color:#b0122a}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 span{background:#efe9da;border-radius:12px;padding:2px 10px;font-size:14px;font-weight:600}
+.whatif{background:rgba(0,0,0,.2);border-radius:10px;padding:12px;margin-bottom:12px}
+.whatif h3{margin:0 0 8px;font-size:16px}
+.mini{display:flex;flex-wrap:wrap;gap:10px}.mini .card{width:min(190px,calc(50% - 5px));min-height:150px;opacity:.95;padding-bottom:34px}
+.comp{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 6px}.comp.big2{height:22px}
+.complbl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:0}.complbl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.note2{font-size:13px;opacity:.85;margin:6px 0 0}
+.bestcase{margin:4px 0 14px;padding:10px 14px;border-left:4px solid #b8860b;background:#fffaf0;color:#1a1a1a;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.tiles div{background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 12px}.tiles span{display:block;font-size:13px;color:var(--soft)}.tiles b{font-size:24px}
+.chartbox{background:var(--paper);color:var(--ink);border-radius:10px;padding:12px 14px;margin:12px 0}.chartbox h3{margin:0 0 6px;font-size:16px}.chartbox .note2{opacity:1;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:4px}.legend i,.tip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.tip{position:absolute;background:#15181a;color:#fff;border-radius:6px;padding:6px 10px;font-size:13px;width:180px;pointer-events:none}
+.sharebox{background:rgba(0,0,0,.2);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.sharebox p{margin:0;max-width:60ch}
+
+/* game feel */
+.desk{background:radial-gradient(ellipse at 50% 0%,#1d6470 0%,var(--desk2) 60%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 20px 40px rgba(0,0,0,.25)}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:10px}
+.who2{flex:1 1 180px;display:flex;flex-direction:column;justify-content:center}.who2 b{font-size:20px}.who2 span{font-size:13px;opacity:.8}
+.tok{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.22);border-radius:12px;padding:6px 12px 6px 8px}
+.tok b{display:block;font-size:17px;line-height:1.1}.tok span{font-size:12px;opacity:.75}
+.tok.law{min-width:0}.tok.law>div{min-width:0}
+@media(max-width:600px){.tok.law b{font-size:13px}.tok.law .lawcard{width:22px;height:30px;font-size:13px}.tok.law{padding:6px 6px}.tok.law{gap:5px}}
+.evisa{display:inline-flex;align-items:center;gap:6px;margin-top:5px;align-self:flex-start;font-size:12.5px!important;opacity:1!important;font-weight:700;background:#e9f6ee;color:#145c2a;border-radius:11px;padding:2px 10px 2px 3px;max-width:100%}
+.evisa i{flex-shrink:0;font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:#145c2a;color:#fff;border-radius:8px;padding:1px 7px}
+.evisa.wait{background:#fff1dc;color:#7a3e00}.evisa.wait i{background:#b85c00}.evisa.bad{background:#fde4e7;color:#8f0b20}.evisa.bad i{background:#c8102e}
+.stamp small{display:block;font-size:.42em;letter-spacing:.08em;text-align:center;margin-top:1px;border-top:2px solid currentColor;padding-top:1px}
+.opt .cost.gain{background:#1f7a3a;transform:rotate(-3deg)}
+.doc{max-width:560px;margin:14px 0 16px;background:#fbf8ef;color:var(--ink);border-radius:6px;padding:16px 18px;box-shadow:0 10px 24px rgba(0,0,0,.3);font-size:15px;line-height:1.45;position:relative}
+.doc p{margin:6px 0}.doc .small{font-size:13px;opacity:.8}
+.doc .dk{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;opacity:.75;margin-bottom:6px}
+.doc.invite{border:3px double #8a6d1f;background:#fdf6e0}.doc.invite .dt{font-family:Georgia,serif;font-size:26px;font-weight:700;color:#5c4a12;margin:0 0 8px}
+.doc.pass{border-left:10px solid #c8102e;background:#fff;background-image:radial-gradient(circle at 100% 50%,transparent 14px,#fff 15px)}
+.doc.pass .bp{display:flex;align-items:center;gap:16px;margin:4px 0 8px}.doc.pass .bp span{display:flex;flex-direction:column}.doc.pass .bp small{font-size:11px;opacity:.6;text-transform:uppercase}.doc.pass .bp b{font-size:30px;letter-spacing:.04em}.doc.pass .pl{font-size:26px;color:#c8102e}
+.doc.letter{font-family:Georgia,serif;border-top:6px solid #15181a}
+@media(prefers-reduced-motion:no-preference){.doc{animation:docin .5s ease-out both}@keyframes docin{from{transform:translateY(14px) rotate(-1.5deg);opacity:0}}}
+.coin{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe28a,#d9a520);color:#6b4a00;display:grid;place-items:center;font-weight:800;box-shadow:0 2px 0 #9c7408}
+.sanbox{flex:1;min-width:0}.sanbox .meter{width:100%;max-width:90px;height:8px;margin:3px 0 2px}.meter{width:56px;height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}.meter i{display:block;height:100%;transition:width .4s}
+.lawcard{width:26px;height:36px;border-radius:5px;display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid rgba(255,255,255,.7);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.ribbon{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:20px;padding:4px 18px 4px 14px;margin:4px 0 12px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%);letter-spacing:.04em}.ribbon.bad{background:#555}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:10px}
+.opt{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--paper);color:var(--ink);padding:14px 14px 14px;border:0;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.25),0 10px 20px rgba(0,0,0,.25);transition:transform .12s,box-shadow .12s;min-height:120px}
+.opt:hover:not(:disabled){transform:translateY(-4px) rotate(-.6deg);box-shadow:0 10px 0 rgba(0,0,0,.22),0 16px 26px rgba(0,0,0,.3)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.opt b{font-size:18px;line-height:1.2;padding-right:70px}.opt .d{font-size:13px;color:var(--soft)}
+.opt .cost{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-weight:800;font-size:14px;padding:3px 9px;border-radius:14px;transform:rotate(4deg)}
+.opt:disabled{background:#cfc9bb;box-shadow:none;cursor:not-allowed;opacity:.7}.opt:disabled .cost{background:#888}
+.opt .no{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b6b6b}
+.opt.pile{padding-top:62px}.opt .back{position:absolute;top:10px;left:12px;width:44px;height:44px;border-radius:8px;background:var(--pc);color:#fff;display:grid;place-items:center;font-weight:800;border:3px solid #fff;box-shadow:0 0 0 2px var(--pc)}
+.ask{background:transparent;padding:0}
+.card.roll .dieWrap{display:grid;place-items:center;padding:12px 0 2px}.die{width:64px;height:64px}
+button.card.sealed{font:inherit;color:var(--ink);text-align:left;cursor:pointer;border:0;width:100%;display:block}
+.card.sealed:focus-visible{outline:4px solid #ffd166;outline-offset:3px}
+.rollme{background:#fffdf7}.rollme .need{font-size:14px;line-height:1.35;color:#3a3f42;margin-top:4px}
+.rollme .die{animation:none!important}.rollme .dieWrap{display:grid;place-items:center;padding:14px 0 6px}.rollme .die{width:78px;height:78px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.sealed .tap{display:block;text-align:center;font-weight:800;font-size:15px;letter-spacing:.02em;margin:2px 0 8px;color:#c8102e}
+.rollme.won .tap{color:#1f7a3a}.rollme.lost .tap{color:#c8102e}
+@media(prefers-reduced-motion:no-preference){.rollme:not(.rolling):not(.won):not(.lost) .die3{display:inline-block;animation:wobble 1.6s ease-in-out infinite}@keyframes wobble{0%,70%,100%{transform:none}78%{transform:rotate(-12deg)}86%{transform:rotate(10deg)}94%{transform:rotate(-5deg)}}
+.rollme.rolling .die3{display:inline-block;animation:tumble .18s linear infinite}@keyframes tumble{from{transform:rotate(0) translateY(-6px)}50%{transform:rotate(180deg) translateY(4px)}to{transform:rotate(360deg) translateY(-6px)}}
+.rollme.won .die3,.rollme.lost .die3{display:inline-block;animation:land .35s cubic-bezier(.2,1.6,.4,1)}@keyframes land{from{transform:scale(1.5)}to{transform:none}}}
+.envelope{position:relative;background:#d9c08a!important;min-height:200px;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.envelope .flap{position:absolute;left:0;right:0;top:0;height:42%;background:#c9ab6c;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;z-index:2;border-bottom:1px solid rgba(0,0,0,.08)}
+.env-front{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:200px;padding:0 10px 14px;text-align:center}
+.env-front b{font-size:18px;letter-spacing:.04em;text-transform:uppercase}.env-front span{font-size:13.5px}
+.envelope .franked{position:absolute;top:8px;right:8px;z-index:3;font-size:10px!important;font-family:ui-monospace,monospace;border:1.5px solid #8a1020;color:#8a1020;padding:1px 5px;transform:rotate(4deg)}
+@media(prefers-reduced-motion:no-preference){.envelope:not(.opening){animation:nudge 2.4s ease-in-out infinite}@keyframes nudge{0%,80%,100%{transform:none}86%{transform:translateY(-4px) rotate(-1deg)}92%{transform:translateY(0) rotate(1deg)}}
+.envelope.opening .flap{animation:flap .45s ease-in forwards}@keyframes flap{to{transform:rotateX(180deg) translateY(-40%);opacity:.4}}
+.envelope.opening .env-front{animation:pull .6s ease-in forwards}@keyframes pull{to{transform:translateY(-30px);opacity:0}}}
+.lawback{background:var(--pc)!important;color:#fff!important;min-height:200px;display:grid!important;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.35);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 8px,transparent 8px 16px)!important}
+.lb-in{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:16px 14px;margin:12px}
+.lb-sym{font-size:34px;font-weight:800;letter-spacing:.04em}.lb-in b{font-size:17px}.lb-in span{font-size:13px}.lawback .tap{color:#ffd166!important}
+.court{background:#eef0ee!important;min-height:200px;text-align:center!important;display:flex!important;flex-direction:column;align-items:center;gap:4px;padding-bottom:12px!important}
+.court .band{align-self:stretch;text-align:left}.court .gavel{font-size:46px;line-height:1;margin:14px 0 4px;color:#37474f}.court b{font-size:19px}.court span{font-size:13.5px;padding:0 10px}
+@media(prefers-reduced-motion:no-preference){.lawback:not(.flipping){animation:nudge 2.4s ease-in-out infinite}.lawback.flipping{animation:flipy .42s ease-in forwards}@keyframes flipy{to{transform:perspective(600px) rotateY(90deg)}}
+.court:not(.banging) .gavel{display:inline-block;animation:sway 2.2s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}.court.banging .gavel{animation:bang .3s ease-in 2}@keyframes bang{50%{transform:translateY(8px) scale(1.15)}}}
+.doc.cert{background:linear-gradient(180deg,#fffdf4,#f7f0dc);border:6px double #8a6d00;text-align:center}.doc.cert .dt{font:700 26px/1.2 Georgia,serif;margin:6px 0 10px}
+.card.pay{background:linear-gradient(180deg,#fffaf0,#fff6d8)}.card.pay .paycoin{width:84px;height:84px;display:block;margin:4px auto 0;animation:coinin .7s ease-out both}.card.pay.nopay{background:#f3f3f3}
+@keyframes coinin{0%{transform:translateY(-26px) scale(.6) rotateY(90deg);opacity:0}70%{transform:translateY(3px) scale(1.04) rotateY(0)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card.pay .paycoin{animation:none}}
+.chips2 .wage{background:#fff3c4;color:#4a3a00;font-weight:700}
+.fx{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px 0}.fx span{font:700 12.5px/1.2 system-ui,sans-serif;border-radius:11px;padding:2px 8px}
+.fx .down{background:#fde4e7;color:#8f0b20}.fx .up{background:#e2f4e8;color:#145c2a}.fx.none{font:600 12px/1.2 system-ui,sans-serif;color:#6b6f72;padding:6px 12px 0}
+.card.mid:has(.stamp){padding-bottom:58px}
+#jump{position:fixed;left:50%;bottom:16px;z-index:50;transform:translate(-50%,140%);transition:transform .2s;background:#c8102e;color:#fff;border:0;border-radius:999px;white-space:nowrap;padding:10px 18px;font:800 15px/1 system-ui,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.4);cursor:pointer}
+#jump.show{transform:translate(-50%,0)}
+#minibar{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 10px;background:rgba(10,34,38,.96);color:#fff;font-size:13.5px;box-shadow:0 2px 10px rgba(0,0,0,.35);transform:translateY(-110%);transition:transform .2s}
+#minibar.show{transform:none}#minibar b{font-weight:800}#minibar .flash{display:flex;gap:4px}#minibar em{font-style:normal;font-weight:800;font-size:12px;border-radius:10px;padding:1px 7px}#minibar em.down{background:#c8102e}#minibar em.up{background:#1f7a3a}
+@media(prefers-reduced-motion:no-preference){#minibar em{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(1.6)}}}
+.autobox{margin:10px 0 0;font-size:13px;opacity:.8}.autobox input{vertical-align:-2px;margin-right:4px}
+@media(prefers-reduced-motion:no-preference){.slot.deal .die{animation:roll .7s ease-out both;animation-delay:var(--d)}@keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}70%{transform:rotate(15deg) scale(1.08)}100%{transform:none}}
+.slot.deal .stamp{animation:thump .35s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--d) + .35s)}@keyframes thump{0%{transform:rotate(-12deg) scale(2.4);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:.85}}}
+.casefile{background:#e6d3a3;position:relative;border-radius:4px 12px 8px 8px;box-shadow:0 10px 24px rgba(0,0,0,.35);margin-top:10px}
+.casefile::before{content:"";position:absolute;top:-12px;left:0;width:40%;height:14px;background:#e6d3a3;border-radius:8px 8px 0 0}
+.cfhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-family:"Special Elite","Courier New",monospace;font-size:13px;border-bottom:1px dashed #9c8b5e;padding-bottom:6px;margin-bottom:10px}
+.cfstamp{position:absolute;right:14px;top:44px;transform:rotate(8deg);border:3px solid #b85c00;color:#b85c00;font-weight:800;padding:2px 8px;font-size:13px;letter-spacing:.06em;opacity:.8}
+.casefile .prompt{padding-right:120px}
+@media(max-width:600px){.cfstamp{position:static;display:inline-block;margin-bottom:6px}.casefile .prompt{padding-right:0}.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:0}.tok{flex:1 1 30%;padding:6px 8px}.who2{flex-basis:100%}}
+.rf{display:inline-flex;align-items:center;gap:4px;margin:8px 12px 10px;padding:3px 10px 3px 8px;border:1px solid #1d4f7a;border-radius:12px;background:#eef5fb;color:#1d4f7a;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;letter-spacing:0;cursor:pointer;align-self:flex-start;box-shadow:none;min-height:0;width:auto}
+.rf::before{content:"";width:11px;height:11px;flex:none;background:linear-gradient(#1d4f7a,#1d4f7a) 2px 6px/2px 5px no-repeat,linear-gradient(#1d4f7a,#1d4f7a) 5px 3px/2px 8px no-repeat,linear-gradient(#1d4f7a,#1d4f7a) 8px 0/2px 11px no-repeat}
+.rf:hover,.rf:focus-visible{background:#1d4f7a;color:#fff;outline:none}.rf:hover::before,.rf:focus-visible::before{filter:brightness(0) invert(1)}
+.prompt .rf{margin:0 0 0 8px;vertical-align:middle}
+.rfpop{position:fixed;z-index:50;background:#fff;color:#1a1a1a;border:1px solid #1d4f7a;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:12px 14px;font-size:14px;line-height:1.4}
+.rfpop p{margin:6px 0}.rfpop .srcs a{color:#1d4f7a}
+.rbtn{background:#1d4f7a;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}.rbtn:hover{background:#163d5f}
+.linkish{background:none;border:0;padding:0;color:#1d4f7a;font-family:inherit;font-size:inherit;font-weight:600;min-height:0;box-shadow:none;text-decoration:underline;cursor:pointer}
+.est{display:inline-block;font-size:11px;font-weight:600;background:#ffd166;color:#3a2a00;border-radius:4px;padding:1px 6px;vertical-align:middle}
+.mem{font-size:11px;color:#5b6266;border:1px solid #c9c2b3;border-radius:4px;padding:0 4px}
+.fnav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:14px}.fnav a{color:#1d4f7a}
+.fact{border-top:1px solid var(--rule);padding:8px 0;scroll-margin-top:8px}.fact h4{margin:4px 0;font-size:15px}.fact p{margin:4px 0;font-size:14px}.fact .srcs{font-size:13px;color:#5b6266}.fact .srcs a{color:#1d4f7a}
+.fact.hl{background:#fffaf0;box-shadow:-12px 0 0 #fffaf0,12px 0 0 #fffaf0;border-left:4px solid #b8860b;padding-left:8px}
+.realbox{margin:14px 0;padding:12px 16px;border:1px solid #1d4f7a;border-radius:10px;background:#eef5fb;color:#1a1a1a}.realbox h3{margin:0 0 6px;font-size:17px}.realbox ul{margin:0 0 10px;padding-left:20px}.realbox li{margin:4px 0;font-size:15px}
+body.ingame{padding-top:var(--sbh,62px)}
+#statusbar{position:fixed;top:0;left:0;right:0;z-index:55;background:#0b2226;color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.45);padding:6px 12px 8px;font-size:14px;line-height:1.3}
+#statusbar .sb1{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:1040px;margin:0 auto}
+#statusbar .sb1 b{font-weight:800}#statusbar .sbgoal{color:#ffd166;font-weight:600}
+#statusbar .flash{display:flex;gap:4px;flex:none}#statusbar em{font-style:normal;font-weight:800;font-size:12px;border-radius:10px;padding:1px 7px}#statusbar em.down{background:#c8102e}#statusbar em.up{background:#1f7a3a}
+#statusbar .sb2{max-width:1040px;margin:5px auto 0;display:flex;gap:3px 10px;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center}
+#statusbar .sbwho{background:#fff;color:#0b2226;font-weight:800;border-radius:10px;padding:0 8px}
+#statusbar .act{border:0;min-height:0;line-height:1.25;font-family:inherit;cursor:pointer;background:#ffd166;color:#1a1a1a;border-radius:14px;padding:3px 12px;font-size:15px;font-weight:800}
+#statusbar .sb2 span{font-size:13.5px;opacity:.9}
+@media(max-width:600px){#statusbar{font-size:13px;padding:5px 8px 7px}#statusbar .act{font-size:14px}#statusbar .sb2 span{font-size:12.5px}}
+@media(prefers-reduced-motion:no-preference){#statusbar em{animation:sbpop .6s ease-out}@keyframes sbpop{from{transform:scale(1.25);filter:brightness(1.4)}}}
+#minibar{display:none!important}
+.tapme{outline:3px solid #ffd166!important;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){.tapme{animation:tapglow 1.6s ease-in-out infinite}@keyframes tapglow{0%,100%{outline-color:#ffd166;outline-offset:4px}50%{outline-color:rgba(255,209,102,.35);outline-offset:9px}}}
+.opt .choose{align-self:flex-end;margin-top:auto;padding:2px 10px;border-radius:10px;background:#ffd166;color:#3a2a00;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.opt:hover:not(:disabled) .choose{background:#1a1a1a;color:#ffd166}
+div.card{cursor:default}
+details.log>summary{cursor:pointer}
+dialog.bk{max-width:560px;padding:0;background:#8f0b1f;color:#fff;text-align:center;border-radius:14px;overflow:hidden}
+dialog.bk::backdrop{background:rgba(110,0,10,.6)}
+@media(prefers-reduced-motion:no-preference){dialog.bk[open]{animation:bkin .45s cubic-bezier(.2,1.4,.4,1)}@keyframes bkin{from{transform:scale(.6) rotate(-4deg);opacity:0}}dialog.bk[open]::backdrop{animation:bkflash .3s 3 alternate}@keyframes bkflash{to{background:rgba(200,16,46,.75)}}}
+.bk-top{background:#c8102e;font-weight:800;letter-spacing:.08em;padding:9px;font-size:13px;text-transform:uppercase}
+.siren{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:8px;vertical-align:middle}
+@media(prefers-reduced-motion:no-preference){.siren{animation:siren .5s infinite alternate}@keyframes siren{to{background:#ffd166;box-shadow:0 0 10px #ffd166}}}
+#breakIn h2{font-size:30px;line-height:1.1;margin:16px 16px 2px;color:#fff}
+.gp{width:100%;max-width:440px;margin:6px auto 0;display:block}
+@media(prefers-reduced-motion:no-preference){.gp .post{animation:slidepost 2s .5s cubic-bezier(.6,0,.2,1) both}@keyframes slidepost{from{transform:translateX(var(--from,0))}to{transform:none}}.gp .post.wob{animation:wob .8s .3s ease-in-out 3;transform-origin:160px 80px}@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}}
+.bk-you{font-size:19px;font-weight:700;margin:10px 22px 6px}.bk-all{font-size:15px;margin:4px 22px 14px;opacity:.92}
+.ticker{background:#000;color:#ffd166;font-weight:800;font-size:12px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;padding:7px 0}
+.ticker span{display:inline-block;padding-left:100%}
+@media(prefers-reduced-motion:no-preference){.ticker span{animation:tick 22s linear infinite}@keyframes tick{to{transform:translateX(-100%)}}}
+.bkb{padding:14px}#breakBtn{background:#fff;color:#c8102e;font-weight:800;font-size:17px;padding:12px 22px;border-radius:999px;white-space:nowrap}
+#coach{position:fixed;inset:0;z-index:70;pointer-events:none}
+#coach .ring{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);outline:3px solid #ffd166;transition:all .25s}
+#coach .tipbox{position:fixed;pointer-events:auto;background:#fff;color:#1a1a1a;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:16px;line-height:1.4}
+#coach .tipbox p{margin:0 0 10px}#coach .cb{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Moving the Goalposts<small>The UK immigration game</small></h1>
+  <nav><button class="ghost" id="rulesBtn" type="button">How to play</button><button class="ghost" id="factsBtn" type="button">Real figures</button><button class="ghost" id="newBtn" type="button">New game</button></nav>
+</header>
+<main>
+<section id="setup">
+  <div class="pitch">
+    <h2>Get to British citizenship within 10 years. The rules will change while you try.</h2>
+    <div class="fan" id="fan"></div>
+    <p>Pick a lawyer without knowing whether they are any good. Decide when to apply, whether to pay for Priority, and whether to appeal, reapply or go to court. Then see what the Home Office does with it.</p>
+    <p>Each round is a year from 2027. Fees start at the real April 2026 Home Office figures and rise every April, and every year a new Statement of Changes may move the goalposts. A game takes about ten minutes.</p>
+  </div>
+  <form class="form" id="setupForm">
+    <h2>Start a game</h2>
+    <fieldset><legend>Who is in the queue?</legend>
+      <div hidden style="display:none"><input type="radio" name="mode" value="solo" checked><input type="radio" name="mode" value="computer"><input type="radio" name="mode" value="table"></div>
+      <select id="nAI" hidden><option>1</option><option selected>2</option><option>3</option></select>
+      <select id="nTable" hidden><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+      <div class="queue"><div class="qsign" aria-hidden="true">HOME OFFICE · <b>NEXT PLEASE</b></div><div class="qfigs" id="qFigs" aria-hidden="true"></div></div>
+      <div class="qctl"><button type="button" id="qMinus" class="qbtn" aria-label="Take someone out of the queue">−</button><span id="qLbl" aria-live="polite">Just you</span><button type="button" id="qPlus" class="qbtn" aria-label="Add someone to the queue">+</button></div>
+      <div class="qkind" id="qKind" role="radiogroup" aria-label="Who are the others?" hidden>
+        <button type="button" role="radio" data-k="computer" aria-checked="true">Computer applicants</button><button type="button" role="radio" data-k="table" aria-checked="false">Friends on this device</button></div>
+      <p class="note qnote" id="qTableNote" hidden>Player 1 gets the route on the drum below. Everyone else is dealt a route at random.</p>
+      <p class="note qnote" id="qNote">Tap + to add other applicants. Computer applicants play their own routes beside you; friends pass the phone round.</p>
+    </fieldset>
+    <fieldset id="fsName"><legend>Your name</legend><input type="text" id="me" value="You" maxlength="20"></fieldset>
+    <fieldset id="fsAI" hidden></fieldset>
+    <fieldset id="fsTable" hidden><legend>Names</legend><div id="names"></div></fieldset>
+    <fieldset><legend>Route</legend>
+      <select id="route" hidden><option value="">Deal me one at random</option></select>
+      <div class="drum" id="drum"><ul id="drumList" role="listbox" tabindex="0" aria-label="Route: flick up or down to choose"></ul><div class="dsel" aria-hidden="true"></div></div>
+      <p id="drumInfo" class="drumInfo" aria-live="polite"></p>
+      <p class="spinrow">Drag the drum to choose. Flick it hard to spin it and let fate decide.</p>
+</fieldset>
+    <fieldset><legend>Who comes with you?</legend>
+      <select id="hh" hidden><option value="1">On my own</option><option value="4">With my partner and two children</option></select>
+      <div class="famrow"><span class="youfig"><span class="figs" id="figYou" aria-hidden="true"></span><small>You</small></span><span class="youfig brit" id="partnerFig" hidden><span class="figs" id="figBrit" aria-hidden="true"></span><small>British partner</small></span><button type="button" id="famBtn" class="famadd" aria-pressed="false"><span class="figs" id="figFam" aria-hidden="true"></span><span class="famlbl" id="famLbl">Tap to bring your partner and two children</span></button></div>
+      <p id="famCost" class="famcost" aria-live="polite"></p>
+      <p class="note" id="famNote" style="color:var(--soft);margin-top:4px"></p></fieldset>
+    <button class="red" type="submit" id="submitApp" style="width:100%;font-size:18px">Submit application</button>
+    <div id="recvStamp" class="recv" hidden aria-hidden="true"><b>RECEIVED</b><small>Home Office · 4 January 2027</small></div>
+  </form>
+  <p class="disc wide">This is satire. Home Office fees and the health surcharge are the real figures from April 2026; lawyers’ fees and legal costs are estimates; routes, waiting times and outcomes are simplified and do not describe the Immigration Rules. No card refers to any real person or firm.</p>
+</section>
+<section id="game">
+  <div class="trackwrap"><div class="round" id="round"></div><div class="track" id="track"></div></div>
+  <p class="note" id="ruleNow" style="margin:-6px 0 12px"></p>
+  <div class="table">
+    <div>
+      <div class="desk" id="desk"></div>
+      <div class="files" id="files"></div>
+    </div>
+    <details class="log" id="log"><summary><h2 style="display:inline">Full case history</h2></summary><div id="logBody"></div></details>
+  </div>
+</section>
+</main>
+<dialog id="rules"><div class="in">
+  <h2 tabindex="-1">How to play</h2>
+  <p>You are applying to stay in the UK. Each round is one year, from 2027. Reach <b>British citizenship</b> within <b>10 years</b>. The Rules will change while you play. If your <b>Sanity</b> reaches 0, you give up.</p>
+  <h3>Each year</h3>
+  <ol class="basics"><li><b>The Rules change.</b> Fees rise and a Statement of Changes card is drawn.</li>
+  <li><b>Payday.</b> You add what you managed to save.</li>
+  <li><b>You choose</b> how to spend the year.</li>
+  <li><b>Life</b> happens to you.</li>
+  <li><b>Apply or wait.</b> When your wait is over, you apply and pay. A card from the Home Office deck decides: granted, refused or delayed.</li></ol>
+  <p>If you are refused, reapply or <b>challenge</b> the decision (an administrative review, an appeal or a judicial review). A challenge costs money and a year, and you roll a die.</p>
+  <p>Tap anything that glows yellow. The yellow instruction at the top of the screen always says what to do next.</p>
+  <details class="more"><summary>Each year, in full</summary><ol><li><b>April.</b> Home Office fees rise by 6.5%, and a <b>Statement of Changes</b> card is drawn. It affects everyone it applies to: longer routes, higher fees, harder tests, or nothing at all.</li>
+  <li><b>Payday.</b> You add what your household managed to save that year.</li>
+  <li><b>Your choice.</b> Decide how to spend the year: extra shifts (money, but −1 Sanity), rest (roll 4 or more for +1 Sanity), get your next application ready early, or ask for help (roll 5 or 6 for a good Life card). If you cannot work: look for a job or volunteer instead. While you wait for a decision you can ask your MP to chase, or send one pre-action letter per application.</li>
+  <li><b>Life.</b> A Life card happens to you. Some ask you to choose.</li>
+  <li><b>Wait or apply.</b> Each stage of your route has a waiting period. When it is over, you may apply. You pay the Home Office fee (per person), the immigration health surcharge for the years of leave (per person), and your lawyer. <b>Priority</b> costs £500 more and ignores Delay cards. Once you can apply you must do so within 2 years, or your leave expires: you lose 3 Sanity and go back a stage.</li></ol><p>If you cannot pay a bill in full you pay what you have and lose 1 Sanity for every £1,000 you are short (3 at most).</p></details>
+  <details class="more"><summary>Lawyers and their fees</summary>
+  <p>At the start you choose a <b>Cheap</b> or an <b>Expensive</b> lawyer. You pay them every time they act for you. You do not know what they are like until a card reveals them. Excellent lawyers add 1 to challenge rolls and quietly fix paperwork refusals. Incompetent ones subtract 1. Crooks cost you money and worse. The Expensive pile has more Excellent lawyers, but they are not all Excellent. You can change lawyer at the start of a year once yours has been revealed. Or skip the fees and use a <b>chatbot</b>: free, but at a hearing you have no representative (−1), and it sometimes answers a question about someone else or cites a case that does not exist. Asylum seekers have a legal aid lawyer and pay nothing for the claim or an appeal.</p>
+  <div id="feeTable" class="scroll"></div>
+  </details>
+  <details class="more"><summary>Refusals and challenges, in full</summary>
+  <p>A <b>challenge</b> means an administrative review, an appeal or a judicial review. Some cards add to or take away from your challenge roll.</p>
+  <ul><li><b>Reapply</b> in a later year: pay everything again and lose 1 Sanity.</li>
+  <li><b>Administrative review</b> (Skilled Worker, Student, Global Talent): £80 plus your lawyer, takes a year, roll 6 to win.</li>
+  <li><b>Appeal</b> (other routes): £144 tribunal fee plus your lawyer, takes a year, roll 4 or more to win (asylum: 5 or more). Asylum seekers do not pay the tribunal fee, but legal aid for an appeal needs your lawyer to think it has more than a 45% chance: roll 3 or more, or appeal on your own with −2, or pay a lawyer if you can. After a final refusal an asylum seeker cannot simply reapply: a fresh claim needs new evidence (each year roll a 6, then another 6), takes at least a year to decide, and if it is refused you can appeal only if it is accepted as a fresh claim (roll 3 or more); otherwise judicial review is the only challenge. Once recognised as a refugee you cannot drop out: there is nowhere to go back to.</li>
+  <li><b>Judicial review</b> (once per game): a £179 court fee plus your lawyer, and £897 more if it goes to a full hearing. A judicial review cannot succeed unless a judge first gives permission. 1–3 permission refused, and you pay the Home Office’s costs of £1,000; 4–5 permission granted, then the Home Office withdraws its decision and you reapply free (this is how many succeed); 6 you win at the full hearing.</li>
+  <li><b>Court of Appeal</b> (once per game, after losing an appeal or judicial review): takes two years, 5–6 to win, and if you lose you pay the Home Office’s costs of £25,000.</li></ul>
+  <p>Every review, appeal, judicial review or Court of Appeal case draws a <b>hearing card</b> first: an adjournment, a judge who has read the bundle, an interpreter who speaks another dialect, and so on.</p>
+  <p>Cards you keep (a journalist, a pro bono barrister, and so on) are used automatically at the moment they help.</p>
+  </details>
+  <details class="more"><summary>The routes</summary>
+  <div id="routeTable"></div></details>
+  <details class="more"><summary>Where the numbers come from</summary>
+  <p style="font-size:14px">Every number, set beside the real one with its source, is on the <button type="button" class="linkish" data-more="">Real figures</button> page. Look for the <b>Real figure</b> label on cards and dice during the game.</p>
+  <p style="font-size:14px">Home Office fees: the official table of 8 October 2026 (applications made in the UK). Citizenship includes the £130 ceremony fee. Health surcharge: £1,035 a year, or £776 for students, since 6 February 2024. Tribunal fee £144 with a hearing; administrative review £80; priority £500. Lawyers’ fees are game estimates, including VAT, set from the prices firms publish (they must publish them for immigration applications and appeals) and the 2025 guideline hourly rates for solicitors (£139 to £566 an hour). Court fees: £179 to apply for a judicial review and £897 for a full hearing; £663 for permission to go to the Court of Appeal and £1,504 for the appeal. The Home Office’s costs are estimates. The Statement of Changes cards are based on changes made or announced in 2024 to 2026, simplified. How often the Home Office refuses: asylum claims are granted about 40% of the time at first decision and asylum appeals succeed about 40% of the time, so the game uses those figures. Routine applications are rarely refused: in the year to September 2026 the Home Office granted 98% of work extensions, 99% of study extensions, 98% of family extensions and 86% of family and private life extensions, and refused about 2% of settlement and 5% of citizenship applications (Home Office immigration system statistics, 26 November 2026). The game follows those figures; most extra refusals in the game come from bad lawyers, and most of the damage comes from fees, delays and rule changes.</p>
+</details>
+</div><div class="close"><button class="red" type="button" id="closeRules">Close</button></div></dialog>
+<dialog id="facts" aria-label="The real figures"><div class="in" id="factsIn"></div><div class="close"><button class="red" type="button" id="closeFacts">Close</button></div></dialog>
+<div id="rfPop" class="rfpop" role="dialog" aria-label="Real figure" hidden></div>
+<dialog id="breakDlg" class="bk" aria-label="Breaking news"><div id="breakIn"></div><div class="bkb"><button type="button" id="breakBtn">OK</button></div></dialog>
+
+<script>
+/*ENGINE*/
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const BAND = { Court: ["#37474f", "The courts"], Granted: ["#1f7a3a", "Home Office"], Refused: ["#c8102e", "Home Office"], Delay: ["#b85c00", "Home Office"], Lawyer: ["#37474f", "Home Office"], Rule: ["#1d1d1d", "Statement of Changes · affects everyone"],
+  Good: ["#00695c", "Life · good"], Bad: ["#6d4c41", "Life · bad"], Choice: ["#2e5f8a", "Life · your choice"], LawyerCheap: ["#7a5c00", "Your lawyer · Cheap pile"], LawyerExpensive: ["#5b2a86", "Your lawyer · Expensive pile"], LawyerAI: ["#455a64", "No lawyer · a chatbot"], Pay: ["#8a6d00", "Wages"], Hearing: ["#3e4a89", "At the hearing"] };
+const STAMP = { Granted: ["GRANTED", "#1f7a3a"], Refused: ["REFUSED", "#c8102e"], Delay: ["DELAYED", "#b85c00"] };
+const AINAMES = ["Amira", "Tomasz", "Grace"];
+// ---- The real figures: one list feeds the markers on cards, the facts page and the end-of-game box ----
+const SRC = {
+  fees: ["Home Office immigration and nationality fees, 8 October 2026 (gov.uk)", "https://www.gov.uk/government/publications/visa-regulations-revised-table"],
+  fmFees26: ["Home Office fees going up from 8 April 2026 (Free Movement)", "https://freemovement.org.uk/fees-up-from-8-april-2026-child-citizenship-down/", 1],
+  ihs: ["Pay for UK healthcare as part of your immigration application (gov.uk)", "https://www.gov.uk/healthcare-immigration-application/how-much-pay"],
+  fmIhs: ["Immigration health surcharge increases from 6 February 2024 (Free Movement)", "https://freemovement.org.uk/immigration-health-surcharges-increases-with-effect-from-6-february-2024/"],
+  trib: ["Appeal to the First-tier Tribunal (Immigration and Asylum Chamber) (gov.uk)", "https://www.gov.uk/immigration-asylum-tribunal"],
+  jrFees: ["Apply for a judicial review in an immigration or asylum case (gov.uk)", "https://www.gov.uk/guidance/apply-for-a-judicial-review-in-an-immigration-or-asylum-case"],
+  ex50a: ["Civil and family court fees, full list EX50A (gov.uk)", "https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-full-list-ex50a"],
+  hourly: ["Summary assessment and the guideline hourly rates (Free Movement course)", "https://freemovement.org.uk/module-6/summary-assessment/", 1],
+  costs: ["Litigant in person to pay thousands in costs (Free Movement)", "https://freemovement.org.uk/litigant-in-person-to-pay-thousands-in-costs-after-falling-foul-of-procedural-rules/", 1],
+  stats: ["Immigration system statistics, year ending September 2026 (gov.uk)", "https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026/summary-of-latest-statistics"],
+  tables: ["Immigration system statistics data tables (gov.uk)", "https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables"],
+  fmStats: ["Latest immigration statistics, 26 November 2026 (Free Movement)", "https://freemovement.org.uk/latest-immigration-statistics-net-migration/"],
+  tribStats: ["Tribunal statistics quarterly, July to September 2026 (gov.uk)", "https://www.gov.uk/government/statistics/tribunals-statistics-quarterly-july-to-september-2026/tribunal-statistics-quarterly-july-to-september-2026"],
+  mj: ["Migrant journey: 2025 report (gov.uk)", "https://www.gov.uk/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report"],
+  legalAid: ["Legal aid for immigration cases: what is in scope and how to apply (Free Movement)", "https://freemovement.org.uk/legal-aid-immigration-scope-and-how-to-apply/"],
+  unhcr: ["UNHCR report on the further submissions process (Free Movement)", "https://freemovement.org.uk/new-unhcr-report-recommends-changes-in-the-further-submissions-process/", 1],
+  freshGuide: ["A guide to making fresh asylum and human rights claims (Free Movement)", "https://freemovement.org.uk/a-guide-to-fresh-claims/", 1],
+  earned: ["Home Secretary’s statement on earned settlement, November 2026 (Free Movement)", "https://freemovement.org.uk/statement-details-about-earned-settlement/"],
+  hc791: ["Statement of changes HC 791: earned settlement for Skilled Workers (Free Movement)", "https://freemovement.org.uk/statement-of-changes-hc-791-earned-settlement/"],
+  asylumChanges: ["Home Secretary’s written statement on asylum changes, March 2026 (Free Movement)", "https://freemovement.org.uk/home-secretary-makes-written-statement-on-coming-asylum-changes/"],
+  finreq: ["How to avoid the minimum income requirement for partners (Free Movement)", "https://freemovement.org.uk/how-to-avoid-the-minimum-income-requirement-for-partners-under-appendix-fm/"],
+  hc1691: ["Statement of changes HC 1691, including English at B2 for settlement (Free Movement)", "https://freemovement.org.uk/statement-of-changes-hc-1691/", 1],
+  character: ["Good character guidance amended to block refugees from naturalisation (Free Movement)", "https://freemovement.org.uk/good-character-guidance-amended-to-block-refugees-from-naturalisation/"],
+  characterLawful: ["Policy refusing citizenship to refugees who entered irregularly found lawful (Free Movement)", "https://freemovement.org.uk/home-office-policy-enter-uk-irregularly/", 1],
+  characterWithdrawn: ["Home Office withdraws refusals in good character challenges (Free Movement)", "https://freemovement.org.uk/withdraw-refusals-good-character-citizenship/", 1],
+  ets: ["The ETS English language testing saga is over (Free Movement)", "https://freemovement.org.uk/ets-english-language-saga/", 1],
+  riots24: ["Free Movement newsletter #31, August 2024", "https://freemovement.org.uk/free-movement-weekly-immigration-newsletter-31/"],
+  ballymena: ["Ballymena: a week of violent attacks (Irish Times)", "https://www.irishtimes.com/ireland/2025/06/13/week-of-violent-attacks-on-northern-irelands-small-immigrant-community-akin-to-1930s-germany"],
+  belfast: ["Free Movement newsletter #125, June 2026", "https://freemovement.org.uk/free-movement-weekly-immigration-newsletter-125/"],
+  aiHO: ["The Home Office’s use of AI in asylum decisions (Free Movement)", "https://freemovement.org.uk/cost-of-efficiency-ai-in-asylum-decisions/"],
+  hoxha: ["Free Movement: Upper Tribunal reaffirms Tanveer Ahmed as AI makes forged documents easier to produce (October 2026)", "https://freemovement.org.uk/tanveer-ahmed-ai-makes-forged-documents-easier/", 1],
+  toolkit: ["Free Movement: Free Movement Toolkit now available for immigration law research (June 2026)", "https://freemovement.org.uk/fm-toolkit-available-immigration-law-research/"],
+  budget26: ["2026 Budget brings lower salary thresholds and reprieve for some graduates (Free Movement, November 2026)", "https://freemovement.org.uk/2026-budget-salary-thresholds-graduates/", 1],
+  suitability: ["Suitability refusals: criminal convictions, public good, character, conduct and associations (Free Movement, June 2026)", "https://freemovement.org.uk/suitability-refusal-criminal-convictions-public-good-character-conduct-associations/"],
+  naturalisation: ["Applying for British citizenship by naturalisation (Free Movement, July 2026)", "https://freemovement.org.uk/naturalisation-as-a-british-citizen/"],
+  fakeCases: ["Free Movement newsletter #68: judge flags lawyers to regulators after fake cases cited", "https://freemovement.org.uk/free-movement-weekly-immigration-newsletter-68/"],
+};
+const FSEC = [["cost", "What it costs"], ["odds", "How often things go wrong"], ["time", "What happens to people over time"], ["rules", "The rule changes and events"], ["simple", "What the game simplifies"]];
+const FACTS = [
+  { id: "fees", sec: "cost", title: "Home Office fees",
+    game: "Skilled Worker extension £943, other leave to remain £1,407, settlement £3,226, citizenship £1,839 (including the £130 ceremony). Per person.",
+    real: "The same: the Home Office’s official fees table of 8 October 2026, for applications made in the UK.",
+    short: "These are the real Home Office fees, from the official table of 8 October 2026.", src: ["fees"] },
+  { id: "feerise", sec: "cost", title: "Fees going up every year", est: 1,
+    game: "Every fee rises 6.5% a year, and 10% more if the “Fees increase above inflation” card comes up.",
+    real: "In April 2026 most fees rose by 6 or 7%. That the rises carry on every year is the game’s assumption.",
+    short: "Most fees rose 6 or 7% in April 2026. The game assumes they keep rising.", src: ["fmFees26", "fees"] },
+  { id: "ihs", sec: "cost", title: "Immigration health surcharge",
+    game: "£1,035 per person for every year of leave, or £776 for students, paid up front with each application.",
+    real: "The same since 6 February 2024, when it rose from £624 (a rise of two thirds). It is paid on top of National Insurance and tax.",
+    short: "£1,035 a year per person since February 2024, up from £624.", src: ["ihs", "fmIhs"] },
+  { id: "trib", sec: "cost", title: "Tribunal and review fees",
+    game: "An appeal costs £144; an administrative review £80. Asylum seekers do not pay the tribunal fee.",
+    real: "£144 for an appeal with a hearing (£82 without). No fee if you get asylum support or legal aid, among other exemptions. Administrative review: £80.",
+    short: "Real: £144 for an appeal with a hearing, £80 for an administrative review.", src: ["trib", "fees"] },
+  { id: "court", sec: "cost", title: "Court fees",
+    game: "Judicial review £179, plus £897 if it goes to a full hearing. Court of Appeal £2,167.",
+    real: "The same: £179 to apply for judicial review in the Upper Tribunal and £897 for the full hearing; £663 for permission to appeal to the Court of Appeal and £1,504 for the appeal.",
+    short: "Real court fees: judicial review £179 plus £897 for a full hearing; Court of Appeal £2,167.", src: ["jrFees", "ex50a"] },
+  { id: "lawyers", sec: "cost", title: "Lawyers’ fees", est: 1,
+    game: L => `Cheap lawyers: ${L.Cheap.app} for an application, ${L.Cheap.appeal} for an appeal, ${L.Cheap.jr} for a judicial review, ${L.Cheap.coa} for the Court of Appeal. Expensive: ${L.Expensive.app}, ${L.Expensive.appeal}, ${L.Expensive.jr}, ${L.Expensive.coa}. Including VAT.`,
+    real: "Solicitors must publish their prices for most immigration applications and appeals, and the published prices sit in this range. The 2025 guideline hourly rates for solicitors run from £139 to £566 an hour. Complex cases cost much more.",
+    short: "Game estimates, set from firms’ published prices and the official guideline hourly rates.", src: ["hourly"] },
+  { id: "costs", sec: "cost", title: "Paying the Home Office’s legal costs", est: 1,
+    game: "£1,000 if a judicial review is refused permission; £25,000 if you lose in the Court of Appeal. Asylum seekers on legal aid are protected.",
+    real: "In judicial review and the Court of Appeal the loser usually pays the winner’s legal costs. When permission is refused, the Home Office usually asks for the cost of its acknowledgment of service. The game’s amounts are estimates.",
+    short: "If you lose in court you usually pay the Home Office’s legal costs. The amounts are game estimates.", src: ["costs", "legalAid"] },
+  { id: "routine", sec: "odds", title: "How often routine applications are refused",
+    game: "Across thousands of simulated games, 5% to 9% of extension, settlement and citizenship applications are refused (12% to 13% on Private Life). Most of those refusals come from bad lawyers and paperwork cards.",
+    real: "In the year to September 2026 the Home Office granted 98% of work extensions, 99% of study extensions, 98% of family extensions and 86% of family and private life extensions. About 2% of settlement and 5% of citizenship applications were refused. The game refuses a little more often than that.",
+    short: "Real: 98% of work and family extensions granted, 86% of private life ones (year to September 2026).", src: ["stats", "fmStats", "tables"] },
+  { id: "asylum", sec: "odds", title: "Asylum decisions",
+    game: "38% of claims are granted at the first decision. About three in four asylum players are recognised as refugees in the end, some only after an appeal or a fresh claim.",
+    real: "38% of claims were granted at the first decision in the year to September 2026. Of claims made from 2014 to 2018 that have been decided, between 58% and 72% were granted in the end, many after an appeal.",
+    short: "Real: 38% granted at first decision. Of decided claims from 2014 to 2018, 58% to 72% were granted in the end.", src: ["fmStats", "tables"] },
+  { id: "appeals", sec: "odds", title: "Appeals",
+    game: "An asylum appeal needs a 5 or 6: about 39% win once lawyers and cards are counted. Other appeals need a 4 or more, about half. Each takes a year.",
+    real: "From July to September 2026 the tribunal allowed 38% of the asylum and protection appeals it decided and 40% of human rights appeals. Appeals took 71 weeks on average for asylum and 72 for human rights. Other appeals are a little easier in the game than in reality.",
+    short: "Real: 38% of asylum appeals and 40% of human rights appeals allowed. They take about 71 weeks.", src: ["tribStats"] },
+  { id: "legalaid", sec: "odds", title: "Legal aid for an appeal", est: 1,
+    game: "Your legal aid lawyer turns down the appeal on a 1 or 2 (one time in three).",
+    real: "Legal aid for an appeal needs the lawyer to rate the chance of winning at 45% or more. How often it is refused is not published; the one-in-three is the game’s estimate.",
+    short: "Legal aid needs at least a 45% chance of winning. How often it is refused is a game estimate.", src: ["legalAid"] },
+  { id: "review", sec: "odds", title: "Administrative review", est: 1,
+    game: "Roll a 6 to win (one time in six). It takes a year.",
+    real: "The odds are the game’s estimate. An administrative review only checks for caseworker errors, and new evidence is generally not considered.",
+    short: "Game estimate.", src: [] },
+  { id: "jr", sec: "odds", title: "Judicial review",
+    game: "One roll: 1 to 3, permission is refused; 4 or 5, permission is granted and then the Home Office withdraws its decision; 6, you win at the full hearing.",
+    real: "From July to September 2026, 14% of immigration judicial reviews decided on the papers got permission to go ahead. Of all the cases closed, 48% were withdrawn or never served: that includes cases settled when the Home Office backs down, and cases the applicant abandons. Of the 25 decided at a full hearing, 48% were won. The game is kinder than the permission figure, because the statistics do not show how many withdrawals went the applicant’s way.",
+    short: "Real: 14% of judicial reviews decided on the papers got permission. Many end when the Home Office withdraws its decision.", src: ["tribStats", "characterWithdrawn"] },
+  { id: "fresh", sec: "odds", title: "Fresh asylum claims", est: 1,
+    game: "After a final refusal you need new evidence (a 6, then another 6, each year). The claim then takes a year and is decided like a first claim.",
+    real: "The Home Office does not publish statistics on further submissions. People made 5,917 in 2022 and 6,699 in 2023 (figures UNHCR obtained). In a UNHCR audit of 40 decided cases, 20 led to a grant. Over 14,000 grants followed fresh claims from 2015 to 2021.",
+    short: "No official statistics. A UNHCR audit found half of 40 decided cases led to a grant.", src: ["unhcr", "freshGuide"] },
+  { id: "journey", sec: "time", title: "Who stays, who settles",
+    game: "In solo games played by the computer, these become citizens within the game: Skilled Worker 80%, partner 91%, student 44% (of students who try to stay), Global Talent 99%, Private Life 30%, asylum 5% (most refugees are still waiting).",
+    real: "Of people who came on work visas in 2020, 58% still had permission to be in the UK five years later and 30% had settled. On family visas, 86% still had permission after five years and 79% had settled after ten. Of those given protection in 2015, 94% had settled by 2025. 45% of all 2020 arrivals’ leave had expired; the Home Office assumes they left.",
+    short: "Official figures follow each group of arrivals for years. See the real figures page.", src: ["mj"] },
+  { id: "students", sec: "time", title: "Students: most go home",
+    game: "At the end of a one-year master’s you choose: go home, take an 18-month Graduate visa (£937 plus surcharge), or switch straight to Skilled Worker if an employer will sponsor you now. On the Graduate visa you have two chances to find a sponsor.",
+    real: "Of people who began studying in the UK in 2020, 41% still had permission five years later: 26% had moved to a work route and fewer than 1% had settled. Of those who began between 2011 and 2018, about a third still had permission after three years. The Graduate visa falls from two years to 18 months for applications from 1 January 2027 (HC 1333), though the November 2026 Budget promised two years for graduates of some universities. Under earned settlement, Student and Graduate years will not count towards settlement.",
+    est: "The chances of finding a sponsor are the game’s own estimate.",
+    short: "Real: of 2020’s new students, 41% still had permission five years on; under 1% had settled.", src: ["mj", "fees", "earned", "budget26"] },
+  { id: "conviction", sec: "rules", title: "A minor conviction",
+    game: "Once earned settlement has arrived, you may get a summons for a minor driving offence. Plead guilty by post and you can never settle on your route; plead not guilty and a lawyer might get you acquitted.",
+    real: "The earned settlement statement of November 2026 requires a ‘spotless’ criminal record: Free Movement reads this as meaning even an absolute discharge or a court-imposed fine will see settlement refused, presumably forever. Under the current rules a fine is already a discretionary ground for refusal (paragraph SUI 5.3(b) of Part Suitability), though fixed penalty notices do not count. For citizenship, the Home Office weighs a minor conviction in deciding whether you are of good character.",
+    est: "The fines and the odds in court are the game’s own estimates.",
+    short: "Real: earned settlement requires a ‘spotless’ record; even a fine would bar settlement.", src: ["earned", "suitability", "naturalisation"] },
+  { id: "dropout", sec: "time", title: "Dropping out",
+    game: "Asylum seekers who run out of Sanity drop out of the system: about 3% of asylum games.",
+    real: "The official figures follow people only while they hold permission; once it expires the Home Office assumes they have left. Nobody knows all the reasons people drop out.",
+    short: "The official figures stop when someone’s permission expires.", src: ["mj"] },
+  { id: "work", sec: "time", title: "Refugees finding work", est: 1,
+    game: "Refugees start with no job and roll each year to find one. About four in five are working by the end.",
+    real: "Refugee employment rates are low. Trauma, poor mental health, English, qualifications that are not recognised and insecure status all play a part. The game’s odds are an estimate.",
+    short: "Refugee employment rates are low. The game’s odds are an estimate.", src: [] },
+  { id: "earned", sec: "rules", title: "Earned settlement",
+    game: "Arrives without warning a few years in. Skilled Workers need ten years unless they earn £50,271. Refugees wait 20 years, or 30 if they arrived irregularly, unless they switch to Protection Work and Study.",
+    real: "Statement of changes HC 791 makes Skilled Workers wait ten years unless they earn £50,271, from 27 January 2027. The Home Secretary’s statement of November 2026 sets out 20 years for most refugees, 30 for those who arrived illegally, and ten years off for those who switch to Protection Work and Study.",
+    short: "Real: HC 791 (December 2026) and the Home Secretary’s statement of November 2026.", src: ["hc791", "earned"] },
+  { id: "refugeeleave", sec: "rules", title: "Refugee leave and safe return reviews",
+    game: "Refugees get 30 months’ leave and face a safe return review each time.",
+    real: "For claims made from 2 March 2026, refugees get 30 months’ leave, with a review of whether they can safely return when they apply to extend.",
+    short: "Real: 30 months’ leave and a safe return review, for claims made from 2 March 2026.", src: ["asylumChanges"] },
+  { id: "finreq", sec: "rules", title: "The partner income requirement",
+    game: "Partners must have £5,000 in hand when they apply, or £10,000 after the rule change card.",
+    real: "The minimum income for a partner rose from £18,600 to £29,000 in spring 2024. The game uses cash in hand as a stand-in.",
+    short: "Real: the minimum income went from £18,600 to £29,000 in 2024.", src: ["finreq"] },
+  { id: "ihsrise", sec: "rules", title: "The health surcharge rise",
+    game: "The surcharge rises by two thirds.",
+    real: "It did, on 6 February 2024: from £624 to £1,035 a year.",
+    short: "It happened in February 2024: £624 to £1,035.", src: ["fmIhs"] },
+  { id: "english", sec: "rules", title: "English at B2 for settlement",
+    game: "Everyone not yet settled, except refugees, must pass a harder English test.",
+    real: "Statement of changes HC 1691 (March 2026) raises the English level for settlement from B1 to B2 for almost everyone.",
+    short: "Real: HC 1691, March 2026.", src: ["hc1691"] },
+  { id: "character", sec: "rules", title: "Good character and illegal entry",
+    game: "Refugees who arrived irregularly are refused citizenship.",
+    real: "Guidance changed in February 2025 so that people who entered illegally will normally be refused citizenship. The policy was found lawful in July 2026, though the Home Office withdrew refusals in some challenges.",
+    short: "Real: guidance changed in February 2025.", src: ["character", "characterLawful", "characterWithdrawn"] },
+  { id: "ets", sec: "rules", title: "Accused of cheating",
+    game: "Your leave is cancelled for deception on the word of a test provider. Leave, or appeal.",
+    real: "After a 2014 BBC Panorama investigation, the Home Office took action against more than 40,000 people on the strength of one test provider’s voice analysis, often without showing them the evidence.",
+    short: "Real: more than 40,000 people after 2014.", src: ["ets"] },
+  { id: "riots", sec: "rules", title: "Racist riots",
+    game: "Mobs attack migrants’ homes. Asylum seekers and refugees are caught up more often.",
+    real: "Hotels housing asylum seekers were attacked in England in August 2024, and a list of targets included immigration lawyers. Families were driven from their homes in Ballymena in June 2025, and there were racist attacks in Belfast in June 2026.",
+    short: "Real: England in 2024, Ballymena in 2025, Belfast in 2026.", src: ["riots24", "ballymena", "belfast"] },
+  { id: "ai", sec: "rules", title: "AI going wrong",
+    game: "Lawyers’ AI invents cases; the Home Office uses AI summaries; you can use a chatbot instead of a lawyer.",
+    real: "Judges have referred lawyers to their regulators for citing cases that do not exist. The Home Office uses AI tools in asylum decision-making. People without lawyers are turning to AI too: in October 2026 the Upper Tribunal dealt with appeals whose grounds appeared to have been written by generative AI, and said it is not in itself wrong for an unrepresented appellant to use it.",
+    short: "Real: lawyers referred to regulators for fake cases; the Home Office uses AI in asylum decisions.", src: ["fakeCases", "aiHO", "hoxha", "toolkit"] },
+  { id: "deleted", sec: "rules", title: "A route deleted by mistake",
+    game: "A Statement of Changes deletes a route by accident; it comes back next year.",
+    real: "A Statement deleted the rules for transit visitors by mistake in March 2026; HC 791 puts them back.",
+    short: "Real: transit visitors, March 2026.", src: ["hc791"] },
+  { id: "s_roll", sec: "simple", title: "One roll a year",
+    game: "Each year is one turn, and chance is a die.", real: "Real cases turn on evidence, caseworkers and judges. The dice stand in for how arbitrary it feels.", src: [] },
+  { id: "s_jr", sec: "simple", title: "Winning a judicial review",
+    game: "Winning means you are granted.", real: "A judicial review win quashes the decision and the Home Office decides again. Usually that ends in a grant, but not always.", src: [] },
+  { id: "s_timing", sec: "simple", title: "When the rules change",
+    game: "Rule changes arrive at random.", real: "The real changes have set dates (earned settlement for Skilled Workers from 27 January 2027, for example). The game makes them a surprise, because for most people they are.", src: ["hc791"] },
+  { id: "s_family", sec: "simple", title: "Families and money",
+    game: "A family starts with 50% more savings and saves 40% more a year. Partners show cash in hand rather than an income.", real: "Real finances vary enormously. These are game simplifications.", src: [] },
+];
+const FACT = Object.fromEntries(FACTS.map(f => [f.id, f]));
+// which fact a card or dice roll points to
+const ROLL_FACT = { "Appeal": "appeals", "Judicial review": "jr", "Administrative review": "review", "Legal aid merits test": "legalaid", "Will they decide your claim?": "asylum", "Safe return review": "refugeeleave",
+  "Do you earn £50,271?": "earned", "Did you cheat?": "ets", "Are you caught up in it?": "riots", "Your AI-drafted grounds": "ai", "The chatbot’s form": "ai", "The chatbot’s grounds": "ai", "New evidence?": "fresh", "Is it really new?": "fresh", "Is it a fresh claim?": "fresh", "Looking for work": "work", "Will anyone sponsor you?": "students", "Not guilty?": "conviction", "Sponsored straight from your course?": "students" };
+const CARD_FACT = { rule_earned: "earned", rule_earned2: "earned", rule_ihs: "ihsrise", rule_fees: "feerise", rule_finreq: "finreq", rule_english: "english", rule_character: "character", rule_deleted: "deleted",
+  bad_ets: "ets", bad_riot: "riots", bad_riot_lawyer: "riots", bad_referred: "ai", ch_ai_lawyer: "ai", ch_chatbot: "ai", bad_legalaid: "legalaid", ch_court: "conviction" };
+const ASK_FACT = { studyEnd: "students", apply: "fees", refused: "appeals", ets: "ets", pws: "earned" };
+function cardFact(c) {
+  if (c.noRF) return null;
+  if (c.kind === "Roll") return ROLL_FACT[c.title] || null;
+  if (c.kind === "LawyerAI") return "ai";
+  if (CARD_FACT[c.id]) return CARD_FACT[c.id];
+  if (c.kind === "Granted" || c.kind === "Refused") { let p = null; try { p = req && req.p; } catch (e) {} const s = p && G.stageOf(p); return s && s.asylum ? "asylum" : "routine"; }
+  return null;
+}
+const rfTag = id => id && FACT[id] ? `<button type="button" class="rf" data-f="${id}" aria-label="Real figure: ${esc(FACT[id].title)}">Real figure</button>` : "";
+const srcHTML = k => { const s = SRC[k]; return s ? `<a href="${s[1]}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a>${s[2] ? ' <span class="mem">members</span>' : ""}` : ""; };
+function factsPage() {
+  const L = Object.fromEntries(Object.entries(LTR.LAWYER_FEES).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, b]) => [a, fmt(b)]))]));
+  return `<h2>The real figures</h2><p>What the game uses, beside what really happens, with sources. “Game estimate” marks numbers we had to estimate. Links marked “members” need a Free Movement membership. Figures checked December 2026.</p>
+  <nav class="fnav">${FSEC.map(([k, t]) => `<a href="#fs_${k}">${t}</a>`).join("")}</nav>
+  ${FSEC.map(([k, t]) => `<h3 id="fs_${k}">${t}</h3>${FACTS.filter(f => f.sec === k).map(f => `<div class="fact" id="f_${f.id}"><h4>${esc(f.title)}${f.est ? ' <span class="est">Game estimate</span>' : ""}</h4><p><b>In the game:</b> ${esc(typeof f.game === "function" ? f.game(L) : f.game)}</p><p><b>In reality:</b> ${esc(f.real)}</p>${f.src.length ? `<p class="srcs">Sources: ${f.src.map(srcHTML).join(" · ")}</p>` : ""}</div>`).join("")}`).join("")}`;
+}
+// open a pop-up beside what was tapped. Inside a frame as tall as the page (as some hosts show it), a centred pop-up lands mid-page.
+let lastTap = null;
+document.addEventListener("pointerdown", e => { lastTap = e.target; }, true);
+function showNear(d) {
+  d.showModal();
+  const a = lastTap && lastTap.isConnected && !d.contains(lastTap) ? lastTap : null;
+  if (!a) { d.style.cssText = ""; return; }
+  const ay = a.getBoundingClientRect().top + scrollY;
+  let top = Math.max(scrollY + 12, ay - 120);
+  top = Math.max(scrollY + 12, Math.min(top, scrollY + innerHeight - d.offsetHeight - 12));
+  d.style.cssText = `position:absolute;top:${Math.round(top)}px;bottom:auto;left:0;right:0;margin:0 auto`;
+}
+function openFacts(id) {
+  $("factsIn").innerHTML = factsPage(); hidePop();
+  showNear($("facts"));
+  const el = id && $("f_" + id);
+  if (el) { el.classList.add("hl"); el.scrollIntoView({ block: "start" }); } else { $("factsIn").scrollTop = 0; const h = $("factsIn").querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
+}
+let popBtn = null;
+function hidePop() { const p = $("rfPop"); if (p) p.hidden = true; popBtn = null; }
+function placePop() { if (!popBtn) return; if (!popBtn.isConnected) return hidePop(); const pop = $("rfPop"), r = popBtn.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return hidePop();
+  const w = Math.min(300, innerWidth - 16); pop.style.width = w + "px";
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  const h = pop.offsetHeight, below = r.bottom + 8; pop.style.top = (below + h < innerHeight - 8 ? below : Math.max(8, r.top - h - 8)) + "px"; }
+function showPop(btn) {
+  const f = FACT[btn.dataset.f], pop = $("rfPop"); if (!f) return;
+  pop.innerHTML = `<b>${esc(f.title)}</b>${f.est ? ' <span class="est">Game estimate</span>' : ""}<p>${esc(f.short || f.real)}</p>${f.src[0] ? `<p class="srcs">${srcHTML(f.src[0])}</p>` : ""}<button type="button" class="linkish" data-more="${f.id}">More, with sources</button>`;
+  pop.hidden = false; popBtn = btn; placePop();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".rf");
+  if (b) { e.preventDefault(); e.stopPropagation(); const pop = $("rfPop"); if (!pop.hidden && pop.dataset.f === b.dataset.f) hidePop(); else { pop.dataset.f = b.dataset.f; showPop(b); } return; }
+  const m = e.target.closest && e.target.closest("[data-more]");
+  if (m) { e.preventDefault(); e.stopPropagation(); openFacts(m.dataset.more); return; }
+  if (!(e.target.closest && e.target.closest("#rfPop"))) hidePop();
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") hidePop(); });
+addEventListener("scroll", placePop, { passive: true }); addEventListener("resize", placePop);
+new MutationObserver(() => { if (popBtn && !popBtn.isConnected) hidePop(); }).observe(document.body, { childList: true, subtree: true });
+// end-of-game comparison
+function realBoxHTML(me) {
+  const k = me.routeKey, lines = [];
+  if (me.stats.paidHO + me.stats.paidIHS > 0) lines.push(`You paid the real 2026 Home Office fees and health surcharge, raised as the game went on${G.feeIdx > 1.001 ? `: by the end, fees were ${Math.round((G.feeIdx - 1) * 100)}% higher than in 2026` : ""}. The yearly rises are the game’s assumption.`);
+  if (k === "sw" || k === "student" || k === "gt") lines.push("In reality the Home Office grants 98% of work extensions and 99% of study extensions. In the game, most refusals come from bad lawyers and paperwork.");
+  if (k === "sw" || k === "student") lines.push("Of people who came on work visas in 2020, 58% still had permission to be in the UK five years later, and 30% had settled.");
+  if (k === "spouse") lines.push("In reality 98% of family extensions are granted. Of people on family visas, 79% had settled after ten years.");
+  if (k === "private") lines.push("In reality 86% of family and private life extensions are granted, the lowest rate of any route in the game.");
+  if (k === "asylum") lines.push("In reality 38% of asylum claims are granted at the first decision and the tribunal allows 38% of asylum appeals, after an average wait of 71 weeks. Of claims made from 2014 to 2018 that have been decided, 58% to 72% were granted in the end.");
+  if (me.jrUsed) lines.push("Judicial review: only 14% of cases decided on the papers get permission, and many end when the Home Office withdraws its decision.");
+  return `<div class="realbox"><h3>How your game compares with reality</h3><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul><button type="button" class="rbtn" data-more="">See all the real figures and sources</button></div>`;
+}
+
+const fmt = n => "£" + Math.round(n * 1000).toLocaleString("en-GB");
+const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[26, 26], [50, 50], [74, 74]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]], 6: [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]] };
+const dieSVG = (n, col) => `<svg class="die" viewBox="0 0 100 100" aria-label="a ${n}"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fffdf7" stroke="${col}" stroke-width="5"/>${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${col}"/>`).join("")}</svg>`;
+// ---- Status bar: always says where you are and what to tap next ----
+let lastBar = null;
+function nextApply(p) {
+  if (p.won) return "British citizen";
+  if (G.over) return p.out ? (p.removed ? "Removed" : outShort(p)) : "Still waiting";
+  if (p.out) return p.removed ? "Removed" : outShort(p);
+  const st = p.route.stages[p.stage];
+  if (!st) return "";
+  if (p.skip) return "Next year goes on the case";
+  if (p.pending) return "Waiting for a decision";
+  if (p.refused) return "Refused";
+  if (st.asylum) return "Waiting for an asylum decision";
+  const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0, left = Math.max(0, G.waitNeeded(p) - p.waited);
+  return left + after === 0 ? `You can apply for ${st.name}` : `Next: ${st.name}, ${G.year() + after + left}`;
+}
+function nowAction() {
+  if (!req) return ["Game over", humans() > 1 ? "Scroll down to see how everyone did." : "Scroll down to see how you did, and how it compares with reality."];
+  const p = req.p;
+  if (req.type === "intro") return humans() > 1 ? [`Pass the device to ${p.name}`, `${p.name}: read your case file, then tap the red button.`] : ["Read your case file", `Then tap the red button at the bottom.`];
+  if (req.type === "turnStart") return [`Pass the device to ${p.name}`, "Then tap “Start my year”."];
+  if (req.type === "show" && pausable(req)) {
+    const k = req.card.kind;
+    if (k === "Roll") return ["Tap the die to roll", req.card.title];
+    if (k === "Hearing") return ["Tap to go into the hearing", "All rise."];
+    if (k === "LawyerCheap" || k === "LawyerExpensive") return ["Tap the card to see your lawyer", "Are they any good?"];
+    return ["Tap the envelope", "The Home Office has decided."];
+  }
+  if (req.type === "show") return ["Tap Continue", ""];
+  if (req.type === "ask") {
+    const k = String(req.key);
+    if (k === "studyEnd") return ["Your course is over: choose what next", "Go home, Graduate visa, or straight to Skilled Worker."];
+    if (k === "lawyer0") return ["Choose a lawyer", "Cheap, Expensive, or a free chatbot. You won’t know if a lawyer is any good."];
+    if (k === "changeLawyer") return ["Keep or change your lawyer", "A new year begins."];
+    if (k === "apply") return ["Choose: apply now, or wait", `You can apply for ${G.stageOf(p).name}.`];
+    if (k === "refused") return ["You’ve been refused. Choose what to do", "Fight it, or try again."];
+    if (k === "quiet") return ["Choose how to spend this year", "Then the year’s cards are dealt."];
+    if (k === "ets") return ["Choose: fight it, or leave", "You’re accused of cheating."];
+    if (k === "pws") return ["Choose: switch routes, or stay", "A shorter wait, maybe."];
+    return ["Choose one of the cards below", ""];
+  }
+  if (req.type === "turnEnd") {
+    const last = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won);
+    const nxt = last ? "Tap “See how it ended”" : humans() > 1 ? "Tap “Done” to pass the device on" : p.out || p.won ? "Tap Continue" : `Tap “On to ${G.year() + 1}”`;
+    let y = "";
+    if (turnStart && turnStart.p === p) { const dm = p.money - turnStart.money, ds = p.sanity - turnStart.sanity; y = `This year: ${dm >= 0 ? "+" : "−"}${fmt(Math.abs(dm))}${ds ? `, ${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity` : ""}.`; }
+    return [nxt, y];
+  }
+  return ["", ""];
+}
+// the yellow instruction is also a button: it takes you to the thing it tells you to tap
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest("#sbGo")) return;
+  const t = !req ? document.querySelector(".end") : document.querySelector("#reveal") || document.querySelector("#desk .ask .opt:not([disabled]), #desk .ask button:not([disabled])") || document.querySelector("#desk .next button");
+  if (t) t.scrollIntoView({ block: req ? "center" : "start", behavior: "smooth" });
+});
+function statusBar() {
+  let b = $("statusbar");
+  if (!b) { b = document.createElement("div"); b.id = "statusbar"; b.setAttribute("role", "status"); b.setAttribute("aria-live", "polite"); document.body.appendChild(b); }
+  if (!G || $("game").style.display === "none") { b.hidden = true; document.body.classList.remove("ingame"); return; }
+  b.hidden = false; document.body.classList.add("ingame");
+  const p = req && req.p || G.players.find(q => !q.ai);
+  const [act, why] = nowAction();
+  let flash = "";
+  if (lastBar && lastBar.p === p && req) { const dm = p.money - lastBar.money, ds = p.sanity - lastBar.sanity; if (Math.abs(dm) > 0.0005) flash += `<em class="${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${fmt(Math.abs(dm))}</em>`; if (ds) flash += `<em class="${ds > 0 ? "up" : "down"}">${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity</em>`; }
+  lastBar = { p, money: p.money, sanity: p.sanity };
+  const col = p.sanity > 6 ? "#5cc47a" : p.sanity > 3 ? "#ffb347" : "#ff6b6b";
+  b.innerHTML = `<div class="sb1">${humans() > 1 && !G.over ? `<span class="sbwho">${esc(p.name)}</span>` : ""}<span><b>${G.over ? "Game over" : G.year()}</b>${G.over ? "" : ` · year ${G.round} of ${G.v.years}`}</span>${G.over && humans() > 1 ? "" : `<span>£<b>${fmt(p.money).replace("£", "")}</b></span><span>Sanity <b style="color:${col}">${p.sanity}</b>/10</span><span class="sbgoal">${esc(nextApply(p))}</span>`}${flash ? `<span class="flash">${flash}</span>` : ""}</div>
+  <div class="sb2">${act ? `<button type="button" class="act" id="sbGo">▶ ${esc(act)}</button>` : ""}${why ? `<span>${esc(why)}</span>` : ""}</div>`;
+  document.documentElement.style.setProperty("--sbh", b.offsetHeight + "px");
+}
+// the thing to tap next glows
+function markTarget() {
+  document.querySelectorAll(".tapme").forEach(e => e.classList.remove("tapme"));
+  if (!req) return;
+  const d = $("desk"), t = $("reveal") || (req.type !== "ask" ? d.querySelector(".next button") : null);
+  if (t) t.classList.add("tapme");
+}
+// ---- Earned settlement: a proper event ----
+const BREAK_TEXT = {
+  rule_earned: {
+    head: "The goalposts have moved",
+    you: p => (G.isSW(p) && G.settleIdx(p) >= p.stage) ? "Skilled Workers now need ten years to settle, not five, unless they earn £50,271. You roll for that next."
+      : p.routeKey === "student" && !p.switched ? "When you switch to work, you will need ten years to settle, unless you earn £50,271."
+      : p.routeKey === "asylum" ? "Refugees are next. The rest of the scheme is on its way."
+      : "Your route is spared. This time.",
+    all: () => `Ten years is no longer enough to play the game, so it now ends in ${G.v.firstYear + G.v.years - 1}, not ${G.v.firstYear + G.v.years - 1 - G.v.extendBy}.`,
+    btn: "But I followed the rules",
+  },
+  rule_earned2: {
+    head: "The goalposts have moved again",
+    you: p => p.routeKey === "asylum" ? (p.irregular ? "You arrived irregularly: 30 years to settle, unless you find work and switch to Protection Work and Study." : "Refugees now wait 20 years to settle, unless they find work and switch to Protection Work and Study.")
+      : p.overstayed ? "You once overstayed a visa. That now means 20 years." : "Refugees now wait 20 or 30 years to settle. Your route is spared. This time.",
+    all: () => "Time already spent as a refugee does not count. The game is not extended again: nobody has the patience to play for 30 years.",
+    btn: "Thirty years?",
+  },
+};
+function seenBreak(id) { try { return localStorage.getItem("mtg_break_" + S.seed + id) === "1"; } catch (e) { return false; } }
+function markBreak(id) { try { localStorage.setItem("mtg_break_" + S.seed + id, "1"); } catch (e) {} }
+function goalSVG(id) {
+  if (id !== "rule_earned") return `<svg viewBox="0 0 320 90" class="gp" aria-hidden="true"><g class="post wob"><path d="M140 80V20h40v60" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M140 20l-14-14M180 20l14-14" stroke="#fff" stroke-width="4"/></g></svg>`;
+  const a = G.v.firstYear, endOld = a + G.v.years - 1 - G.v.extendBy, endNew = a + G.v.years - 1, n = endNew - a, x = y => 24 + (y - a) * 268 / n;
+  let ticks = ""; for (let y = a; y <= endNew; y++) ticks += `<line x1="${x(y)}" x2="${x(y)}" y1="66" y2="${(y - a) % 5 ? 70 : 74}" stroke="#fff" stroke-width="2" opacity=".7"/>${(y - a) % 5 === 0 || y === endNew ? `<text x="${x(y)}" y="88" font-size="11" fill="#fff" text-anchor="middle">${y}</text>` : ""}`;
+  return `<svg viewBox="0 0 320 92" class="gp" aria-hidden="true"><line x1="24" x2="292" y1="66" y2="66" stroke="#fff" stroke-width="3"/>${ticks}
+  <g class="post" style="--from:${x(endOld) - x(endNew)}px"><g transform="translate(${x(endNew)},0)"><path d="M-14 64V22h28v42" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><path d="M-14 22l-9-9M14 22l9-9" stroke="#ffd166" stroke-width="3"/><text y="12" font-size="11" fill="#ffd166" text-anchor="middle" font-weight="800">END</text></g></g></svg>`;
+}
+function maybeBreak() {
+  const t = table.find(t => t.card && (t.card.id === "rule_earned" || t.card.id === "rule_earned2") && t.year === G.year());
+  if (!t || seenBreak(t.card.id) || $("breakDlg").open) return;
+  const p = G.players.find(q => !q.ai) || req.p, B = BREAK_TEXT[t.card.id];
+  markBreak(t.card.id);
+  // the second half of the scheme gets the full-screen treatment only if it hits you
+  if (t.card.id === "rule_earned2" && !(p.routeKey === "asylum" || (p.routeKey === "private" && p.overstayed))) return;
+  $("breakIn").innerHTML = `<div class="bk-top"><span class="siren" aria-hidden="true"></span>BREAKING · Statement of Changes HC ${hcNo(G.year())}</div>
+    <h2>${B.head}</h2>${goalSVG(t.card.id)}<p class="bk-you">${esc(B.you(p))}</p><p class="bk-all">${esc(B.all())}</p>
+    <div class="ticker" aria-hidden="true"><span>EARNED SETTLEMENT ANNOUNCED · CONSULTATION RESPONSE ARRIVES EIGHT MONTHS AFTER IT CLOSED · TRANSITIONAL PROVISIONS TO FOLLOW · MORE DETAILS LATER · </span></div>`;
+  $("breakBtn").textContent = B.btn;
+  showNear($("breakDlg"));
+  try { navigator.vibrate?.([60, 40, 60]); } catch (e) {}
+}
+// ---- First-game pointers ----
+const COACH = [
+  ["#statusbar", "This bar always tells you what is going on and what to tap next."],
+  ["#desk .journey", "Your route to British citizenship. Each stop costs money and takes years. Rule changes push the years back."],
+  ["#desk .hud", "Your savings and your Sanity. Run out of Sanity and you give up. Run out of money and you can’t apply."],
+  ["#desk .next button", "Anything you can tap glows yellow, or looks like a card you can pick up. When you have read your case file, this button at the bottom starts your year."],
+];
+let coachI = -1;
+function coachDone() { try { return localStorage.getItem("mtg_coach1") === "1"; } catch (e) { return false; } }
+function startCoach() { if (coachDone() || coachI >= 0 || !req || req.type !== "intro") return; coachI = 0; showCoach(); }
+function endCoach() { const was = coachI >= 0; coachI = -1; try { localStorage.setItem("mtg_coach1", "1"); } catch (e) {} const c = $("coach"); if (c) c.hidden = true; if (was && req && req.type === "intro") toTop(); }
+function toTop() { const d = $("desk"); if (d && $("game").style.display !== "none") d.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
+function showCoach() {
+  let c = $("coach");
+  if (!c) { c = document.createElement("div"); c.id = "coach"; c.innerHTML = `<div class="ring"></div><div class="tipbox" role="dialog" aria-label="How to play"><p></p><div class="cb"><button type="button" class="linkish" id="coachSkip">Skip</button><button type="button" class="rbtn" id="coachNext">Next</button></div></div>`; document.body.appendChild(c);
+    $("coachSkip").addEventListener("click", endCoach); $("coachNext").addEventListener("click", () => { coachI++; if (coachI >= COACH.length) endCoach(); else showCoach(); }); addEventListener("resize", () => { if (coachI >= 0) placeCoach(); }); addEventListener("scroll", () => { if (coachI >= 0) placeCoach(); }, { passive: true }); }
+  const [sel, txt] = COACH[coachI], el = document.querySelector(sel);
+  if (!el) { coachI++; if (coachI >= COACH.length) return endCoach(); return showCoach(); }
+  c.hidden = false; c.querySelector("p").textContent = txt; $("coachNext").textContent = coachI === COACH.length - 1 ? "Got it" : `Next (${coachI + 1} of ${COACH.length})`;
+  if (sel !== "#statusbar") el.scrollIntoView({ block: "center" });
+  setTimeout(placeCoach, 60); $("coachNext").focus({ preventScroll: true });
+}
+function placeCoach() {
+  const c = $("coach"), el = coachI >= 0 && document.querySelector(COACH[coachI][0]); if (!c || !el) return;
+  const r = el.getBoundingClientRect(), ring = c.querySelector(".ring"), tip = c.querySelector(".tipbox"), pad = 6;
+  Object.assign(ring.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+  const w = Math.min(320, innerWidth - 24); tip.style.width = w + "px"; tip.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
+  const h = tip.offsetHeight; tip.style.top = (r.bottom + pad + 10 + h < innerHeight ? r.bottom + pad + 10 : Math.max(12, r.top - pad - 10 - h)) + "px";
+}
+
+function breakingHTML() {
+  return `<div class="breakbar"><b>The goalposts have moved.</b> Ten years is no longer enough. The game now runs to ${G.v.firstYear + G.v.years - 1}.</div>`;
+}
+const hsh = str => { let h = 2166136261; for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const stampDate = (id, year, seq) => { const h = hsh(id + year); return `${1 + h % 28} ${MON[seq === undefined ? (h >>> 8) % 12 : Math.min(11, seq * 3 + (h >>> 8) % 3)]} ${year}`; };
+const hcNo = year => 100 + hsh("hc" + S.seed + year) % 1900;
+function caseRef(p) { const n = String(10000000 + (S.seed + p.i * 7919) % 89999999); return p.routeKey === "asylum" ? "HO ref " + p.route.name.charAt(0).toUpperCase() + n.slice(1) : "GWF0" + n.slice(0, 8); }
+function statusLine(p) {
+  const si = G.settleIdx(p), st = p.route.stages;
+  if (p.won) return ["British citizen", "ok"];
+  if (p.out) return [outShort(p), p.wentHome ? "ok" : "bad"];
+  if (si >= 0 && p.stage > si) return ["Indefinite leave to remain", "ok"];
+  if (p.routeKey === "asylum" && p.stage === 0) return [p.refused && !p.skip ? "Refused asylum seeker, on immigration bail" : "Asylum seeker, on immigration bail", "wait"];
+  if (p.refused && !p.skip) return ["Refused: your status depends on what you do next", "bad"];
+  if (p.pending || p.skip) return ["Leave extended by section 3C while you wait", "wait"];
+  const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0, left = Math.max(0, G.waitNeeded(p) - p.waited);
+  if (p.routeKey === "asylum") return ["Refugee status: 30-month grants, each one reviewed", "ok"];
+  if (left > 5) return ["Permission to stay, renewed as you go", "ok"];
+  return [`Permission to stay until ${G.year() + after + left}`, "ok"];
+}
+function fxHTML(c, meta) {
+  const f = meta && meta.fx; if (!f || !f.done) return "";
+  const parts = [];
+  if (f.money) parts.push([(f.money > 0 ? "+" : "−") + fmt(Math.abs(f.money)), f.money > 0]);
+  if (f.sanity) parts.push([(f.sanity > 0 ? "+" : "−") + Math.abs(f.sanity) + " Sanity", f.sanity > 0]);
+  if (f.years) parts.push([(f.years > 0 ? "+" : "−") + Math.abs(f.years) + (Math.abs(f.years) === 1 ? " year" : " years"), f.years < 0]);
+  if (f.out) parts.push([meta.p && meta.p.removed ? "Removed" : "You leave the UK", false]);
+  // cards whose effect lands later (a missed income, a dearer next fee) must not say "No change for you", unless the card is not for your route
+  if (!parts.length && !c.alt && !/Not your route/.test(c.text || "")) return c.keep ? `<div class="fx none">Kept for later</div>` : "";
+  if (!parts.length) return (c.kind === "Rule" || c.kind === "Good" || c.kind === "Bad") && !c.keep ? `<div class="fx none">No change for you</div>` : c.keep ? `<div class="fx none">Kept for later</div>` : "";
+  return `<div class="fx">${parts.map(([t, g]) => `<span class="${g ? "up" : "down"}">${esc(t)}</span>`).join("")}</div>`;
+}
+// the card's own effect, as labels; once the card has acted, money, Sanity and year labels give way to what actually happened to you
+function effHTML(c, meta) {
+  const f = meta && meta.fx, done = f && f.done, acted = done && (f.money || f.sanity || f.years || f.out);
+  const tags = String(c.eff || "").split("·").map(t => t.trim()).filter(t => t && !(acted && /^[+−-](£[\d,]+|\d+ Sanity|\d+ years?)$/.test(t)) && !(done && /^Nothing (happens|yet)$/.test(t)));
+  return tags.length ? `<div class="eff">${tags.map(t => `<span>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</span>`).join("")}</div>` : "";
+}
+function coinSVG(amt) {
+  const t = amt > 0 ? "+" + fmt(amt) : "£0";
+  return `<svg class="paycoin" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="${amt > 0 ? "#f2c94c" : "#d9d9d9"}" stroke="${amt > 0 ? "#8a6d00" : "#777"}" stroke-width="5"/><circle cx="60" cy="60" r="43" fill="none" stroke="${amt > 0 ? "#b8860b" : "#999"}" stroke-width="2" stroke-dasharray="3 4"/><text x="60" y="${amt > 0 ? 70 : 74}" text-anchor="middle" font-size="${t.length > 6 ? 22 : 30}" font-weight="800" fill="${amt > 0 ? "#4a3a00" : "#555"}">${t}</text></svg>`;
+}
+function cardHTML(c, big, mid, meta) {
+  if (c.kind === "Pay") return `<div class="card pay${c.amt > 0 ? "" : " nopay"}${mid ? " mid" : ""}"><div class="band" style="background:${c.amt > 0 ? "#8a6d00" : "#555"}">Wages · this year</div><div class="dieWrap">${coinSVG(c.amt)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div></div>`;
+  if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">Dice</div>${fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${rfTag(cardFact(c))}</div>`; }
+  let [col, kick] = BAND[c.kind] || ["#333", ""];
+  if (c.kind === "Rule" && meta && meta.year) kick = `Statement of Changes HC ${hcNo(meta.year)}`;
+  const brk = c.id === "rule_earned";
+  if (brk) { col = "#c8102e"; kick = "Breaking · Statement of Changes"; }
+  const st = c.skipped ? ["SKIPPED", "#6b6f72"] : c.overruled ? ["WITHDRAWN", "#6b6f72"] : c.res ? [c.res[0], c.res[1]] : STAMP[c.kind];
+  return `<div class="card${brk ? " breaking" : ""}${big ? " big" : ""}${mid ? " mid" : ""}"><div class="band" style="background:${col}">${esc(kick)}</div>${fxHTML(c, meta)}<div class="t">${esc(c.title)}</div><div class="x">${esc(c.line || c.text)}</div>${c.overruled ? `<div class="over">${esc(c.overruled)}</div>` : c.res && c.res[2] ? `<div class="over" style="border-left-color:${c.res[1]};background:${c.res[1] === "#1f7a3a" ? "#eef8f1" : c.res[1] === "#c8102e" ? "#fbeeee" : "#f0f0f0"}">${esc(c.res[2])}</div>` : ""}${c.line ? effHTML(c, meta) : c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ""}${big || mid ? rfTag(cardFact(c)) : ""}${st && (big || mid) ? `<div class="stamp" style="color:${st[1]}">${st[0]}${meta && meta.year ? `<small>${stampDate(c.id, meta.year, meta.seq)}</small>` : ""}</div>` : ""}</div>`;
+}
+// opening fan of sample cards
+const fanCards = [LTR.HOME_OFFICE.find(c => c.id === "r_identity"), LTR.RULES.find(c => c.id === "rule_tough"), LTR.HOME_OFFICE.find(c => c.id === "g_someone")];
+$("fan").innerHTML = fanCards.map(c => cardHTML(Object.assign({}, c, { noRF: 1 }), false)).join("");
+// route select and table
+const R4 = LTR.ROUTES;
+// the route drum: flick it like a date picker, or press Spin. Spinning uses an ordinary random number (the game's own seed is untouched).
+const DRUM_KEYS = Object.keys(R4), DRUM_COPIES = 15, ROW = 44;
+const drumList = $("drumList");
+drumList.innerHTML = Array.from({ length: DRUM_COPIES }, (_, c) => DRUM_KEYS.map((k, i) => `<li role="option" id="dr${c}_${i}" data-k="${k}" aria-selected="false">${esc(R4[k].name)}</li>`).join("")).join("");
+const drumItems = [...drumList.children];
+const drumIdx = () => Math.round(drumList.scrollTop / ROW);
+function drumPaint() {
+  const centre = drumList.scrollTop / ROW, from = Math.max(0, Math.floor(centre) - 4), to = Math.min(drumItems.length - 1, Math.ceil(centre) + 4);
+  for (let i = from; i <= to; i++) { const d = i - centre, a = Math.min(Math.abs(d), 3.5); drumItems[i].style.transform = `rotateX(${(-d * 20).toFixed(1)}deg) scale(${(1 - a * .07).toFixed(3)})`; drumItems[i].style.opacity = (1 - a * .22).toFixed(2); }
+}
+function drumSettle(quiet) {
+  let i = drumIdx(); const n = DRUM_KEYS.length, mid = Math.floor(DRUM_COPIES / 2) * n;
+  if (i < 2 * n || i >= (DRUM_COPIES - 2) * n) { i = mid + (i % n); drumList.scrollTop = i * ROW; } // keep well away from the ends, so it never runs out
+  const k = drumItems[i].dataset.k;
+  drumItems.forEach((li, j) => li.setAttribute("aria-selected", j === i ? "true" : "false"));
+  drumList.setAttribute("aria-activedescendant", drumItems[i].id);
+  $("route").value = k; $("drumInfo").textContent = R4[k].blurb; drumPaint(); if (typeof famPaint === "function") famPaint();
+  if (!quiet) try { navigator.vibrate?.(15); } catch (e) {}
+}
+// drag it, or flick it: a hard flick keeps spinning and slows down on its own
+let drumT = null, drumAnim = 0, drag = null;
+const DN = () => DRUM_KEYS.length;
+function drumWrap() { const i = drumList.scrollTop / ROW, n = DN(), shift = n * 5 * ROW; if (i < 2 * n) drumList.scrollTop += shift; else if (i > (DRUM_COPIES - 3) * n) drumList.scrollTop -= shift; }
+function drumStop() { cancelAnimationFrame(drumAnim); drumAnim = 0; }
+function drumSnap(toIdx) {
+  drumStop(); const start = drumList.scrollTop, end = (toIdx === undefined ? Math.round(start / ROW) : toIdx) * ROW, t0 = performance.now(), dur = Math.min(450, 120 + Math.abs(end - start) * 2);
+  (function f(t) { const x = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - x, 3); drumList.scrollTop = start + (end - start) * e; drumPaint(); if (x < 1) drumAnim = requestAnimationFrame(f); else { drumAnim = 0; drumSettle(); } })(t0);
+}
+function drumCoast(v) { // v in pixels per millisecond, positive = rows move up
+  drumStop(); let last = performance.now();
+  (function f(t) { const dt = Math.min(40, t - last); last = t; drumList.scrollTop += v * dt; v *= Math.pow(0.9972, dt); drumWrap(); drumPaint();
+    if (Math.abs(v) > 0.06) drumAnim = requestAnimationFrame(f); else drumSnap(); })(last);
+}
+const drumEl = $("drum");
+drumEl.addEventListener("pointerdown", e => { drumStop(); drag = { y: e.clientY, moved: 0, pts: [[performance.now(), e.clientY]] }; drumEl.classList.add("grab"); drumEl.setPointerCapture(e.pointerId); e.preventDefault(); });
+drumEl.addEventListener("pointermove", e => { if (!drag) return; const dy = e.clientY - drag.y; drag.y = e.clientY; drag.moved += Math.abs(dy); drumList.scrollTop -= dy; drumWrap(); drumPaint(); drag.pts.push([performance.now(), e.clientY]); if (drag.pts.length > 8) drag.pts.shift(); });
+function drumRelease(e) {
+  if (!drag) return; const d = drag; drag = null; drumEl.classList.remove("grab");
+  if (d.moved < 6) { const li = document.elementFromPoint(e.clientX, e.clientY); const el = li && li.closest && li.closest("#drumList li"); return drumSnap(el ? drumItems.indexOf(el) : undefined); }
+  const now = performance.now(), recent = d.pts.filter(p => now - p[0] < 120), a = recent[0] || d.pts[0], b = d.pts[d.pts.length - 1];
+  const v = b[0] > a[0] ? -(b[1] - a[1]) / (b[0] - a[0]) : 0;
+  if (Math.abs(v) < 0.3) return drumSnap();
+  drumCoast(Math.max(-7, Math.min(7, v * 1.8)));
+}
+drumEl.addEventListener("pointerup", drumRelease); drumEl.addEventListener("pointercancel", drumRelease);
+drumEl.addEventListener("wheel", e => { e.preventDefault(); drumStop(); drumList.scrollTop += e.deltaY; drumWrap(); drumPaint(); clearTimeout(drumT); drumT = setTimeout(() => drumSnap(), 160); }, { passive: false });
+drumList.addEventListener("keydown", e => { if (!["ArrowUp", "ArrowDown"].includes(e.key)) return; e.preventDefault(); drumStop(); drumList.scrollTop = (drumIdx() + (e.key === "ArrowDown" ? 1 : -1)) * ROW; drumSettle(true); });
+$("route").innerHTML += Object.entries(R4).map(([k, r]) => `<option value="${k}">${esc(r.name)}</option>`).join("");
+function drumStart() { requestAnimationFrame(() => { drumList.scrollTop = (Math.floor(DRUM_COPIES / 2) * DRUM_KEYS.length + Math.floor(Math.random() * DRUM_KEYS.length)) * ROW; drumSettle(true); }); }
+drumStart();
+const stageTxt = s => s.asylum ? "roll 4–6 each year for a decision" : s.review ? "free" : (s.free ? "free" : fmt(s.fee) + (s.ihs ? " + " + s.ihs + " years’ surcharge" : "")) + (s.wait ? `, after ${s.wait} more year${s.wait > 1 ? "s" : ""}` : "");
+$("routeTable").innerHTML = `<div class="routes">${Object.values(R4).map(r => `<section><h4>${esc(r.name)}</h4><p>${esc(r.blurb)}</p><p><b>Savings:</b> ${fmt(r.start)} at the start, then ${fmt(r.income)} a year.</p><ul>${r.stages.map(s => `<li><b>${esc(s.name)}</b>: ${stageTxt(s)}</li>`).join("")}</ul></section>`).join("")}</div>
+<p style="font-size:14px">Partner of a British citizen: in place of the £29,000 income requirement, you must have £5,000 in hand when you apply. Student: after a one-year master’s, choose to go home, take an 18-month Graduate visa (savings £4,000 a year; two chances to find a sponsor, roll 4 or more), or switch straight to Skilled Worker if an employer sponsors you now (roll 5 or 6). Savings rise to £6,000 a year once you switch. Asylum: in practice no work while you wait; £3,000 a year once granted. Private Life: if you cannot afford an extension, the fee and surcharge are waived. A family starts with 50% more and saves 40% more a year.</p>`;
+const LF = LTR.LAWYER_FEES;
+$("feeTable").innerHTML = `<table class="feet"><thead><tr><th>Lawyer’s fee (estimate)</th><th>Cheap</th><th>Expensive</th></tr></thead><tbody>${[["Application", "app"], ["Administrative review", "review"], ["Appeal", "appeal"], ["Judicial review", "jr"], ["Court of Appeal", "coa"]].map(([n, k]) => `<tr><td>${n}</td><td>${fmt(LF.Cheap[k])}</td><td>${fmt(LF.Expensive[k])}</td></tr>`).join("")}</tbody></table><p style="font-size:14px">All including VAT. A family pays half as much again for an application. Plus court fees: ${fmt(LTR.JR_COURT)} for a judicial review (${fmt(LTR.JR_HEARING)} more for a full hearing), ${fmt(LTR.COA_COURT)} for the Court of Appeal. If you lose you pay the Home Office’s costs: ${fmt(LTR.JR_ADVERSE_PERM)} when a judicial review is refused permission, ${fmt(LTR.COA_ADVERSE)} in the Court of Appeal.</p>`;
+// setup form behaviour
+function syncSetup() {
+  const m = document.querySelector("input[name=mode]:checked").value;
+  $("fsTable").hidden = m !== "table"; $("fsName").hidden = m === "table";
+  const n = +$("nTable").value, cur = [...document.querySelectorAll("#names input")].map(i => i.value);
+  $("names").innerHTML = Array.from({ length: n }, (_, i) => `<input type="text" id="pn${i}" maxlength="20" aria-label="Player ${i + 1} name" value="${esc(cur[i] || "Player " + (i + 1))}">`).join("");
+}
+// the queue: you at the counter, then whoever you add behind you
+const Q = { n: 0, kind: "computer" };
+function qMax() { return Q.kind === "computer" ? 3 : 5; }
+function setQueue(kind, n) {
+  if (kind) Q.kind = kind; Q.n = Math.max(0, Math.min(qMax(), n == null ? Q.n : n));
+  const m = Q.n === 0 ? "solo" : Q.kind;
+  document.querySelector(`input[name=mode][value=${m}]`).checked = true;
+  if (m === "computer") $("nAI").value = String(Q.n); if (m === "table") $("nTable").value = String(Q.n + 1);
+  syncSetup(); qPaint();
+}
+let qShown = 0;
+function qPaint() {
+  const names = Q.kind === "table" ? [...document.querySelectorAll("#names input")].map(i => i.value) : [];
+  const me = Q.kind === "table" && Q.n ? names[0] : ($("me").value.trim() || "You");
+  let h = `<span class="qp me"><span class="tk">A001</span>${figSVG(50, "#c8102e")}<small>${esc(me)}</small></span>`;
+  for (let i = 0; i < Q.n; i++) {
+    const ai = Q.kind === "computer", col = ai ? ["#5b6770", "#6d5b7a", "#7a6a4f"][i] : ["#1d4f7a", "#1f7a3a", "#b85c00", "#7a1f5c", "#3a5f1f"][i];
+    h += `<span class="qp${ai ? " ai" : ""}${i + 1 > qShown ? " new" : ""}"><span class="tk">A00${i + 2}</span>${figSVG(46 - (i % 2) * 4, col)}<small>${esc(ai ? AINAMES[i] : names[i + 1] || "Player " + (i + 2))}${ai ? " 🤖" : ""}</small></span>`;
+  }
+  $("qFigs").innerHTML = h; qShown = Q.n; $("qFigs").classList.toggle("many", Q.n > 3);
+  $("qLbl").textContent = Q.n === 0 ? "Just you" : Q.kind === "computer" ? `You and ${Q.n} computer applicant${Q.n > 1 ? "s" : ""}` : `${Q.n + 1} people on this device`;
+  $("qMinus").disabled = Q.n === 0; $("qPlus").disabled = Q.n >= qMax();
+  $("qKind").hidden = Q.n === 0; $("qNote").hidden = Q.n > 0; $("qTableNote").hidden = !(Q.n > 0 && Q.kind === "table");
+  document.querySelectorAll("#qKind button").forEach(b => b.setAttribute("aria-checked", b.dataset.k === Q.kind ? "true" : "false"));
+}
+$("qPlus").addEventListener("click", () => setQueue(null, Q.n + 1));
+$("qMinus").addEventListener("click", () => setQueue(null, Q.n - 1));
+document.querySelectorAll("#qKind button").forEach(b => b.addEventListener("click", () => setQueue(b.dataset.k)));
+$("names").addEventListener("input", qPaint); $("me").addEventListener("input", qPaint);
+
+let G = null, req = null, S = null; // S = {setup, seed, answers}
+let table = [], turnStart = null, newTurn = false;
+const SAVE_KEY = "mtg_save_v88"; // a game saved by an older version of the rules is not replayed
+function humans() { return G.players.filter(p => !p.ai).length; }
+// feed one answer to the engine; every advance is recorded so a reload can replay it exactly
+function feed(a) {
+  if (req && req.type === "turnEnd") { table = []; turnStart = null; newTurn = true; }
+  S.answers.push(a === undefined ? null : a);
+  req = G.advance(a === null ? undefined : a);
+  if (req && req.p && !turnStart) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: req.p.stats.paidHO + req.p.stats.paidIHS, law: req.p.stats.paidLaw, wages: req.p.stats.wages || 0, sanity: req.p.sanity, logFrom: G.logLines.length };
+  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), fx: req.fx, p: req.p });
+}
+function settle() { // move through anything that needs no decision; stop at a roll or a decision letter for a person to tap
+  while (req && ((req.type === "show" && !pausable(req)) || (req.type === "turnStart" && humans() < 2))) feed(null);
+  if (pausable(req)) table[table.length - 1].sealed = true;
+}
+function begin(setup, seed, answers) {
+  S = { setup, seed, answers: [] }; table = []; turnStart = null;
+  G = new LTR.Game({ seed, players: setup.players });
+  req = G.advance();
+  if (req && req.p) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: 0, law: 0, wages: 0, sanity: req.p.sanity, logFrom: 0 };
+  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), fx: req.fx, p: req.p });
+  for (const a of answers || []) feed(a);
+  settle();
+  $("setup").style.display = "none"; $("game").style.display = "block";
+  render();
+  toTop();
+}
+function step(a) { if (coachI >= 0) endCoach(); feed(a); settle(); render(); }
+// dice and decision letters wait for the player to tap them (no effect on the game: the result is already decided)
+let autoReveal = false; try { autoReveal = localStorage.getItem("ltr_auto") === "1"; } catch (e) {}
+const LETTER = ["Granted", "Refused", "Delay", "Lawyer"];
+const pausable = r => !!(r && r.type === "show" && r.p && !r.p.ai && !autoReveal && (r.card.kind === "Roll" || r.card.kind === "Hearing" || r.card.kind === "LawyerCheap" || r.card.kind === "LawyerExpensive" || (LETTER.includes(r.card.kind) && r.deck === "Home Office")));
+const lawyerSealed = p => !!(req && req.p === p && pausable(req) && String(req.card.kind).startsWith("Lawyer") && req.card.kind !== "Lawyer");
+const BLANKDIE = `<svg class="die" viewBox="0 0 100 100" aria-label="not rolled yet"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fffdf7" stroke="#15181a" stroke-width="5"/><text x="50" y="66" text-anchor="middle" font-size="48" font-weight="800" fill="#15181a">?</text></svg>`;
+function sealedHTML(t) {
+  const c = t.card;
+  if (c.kind === "Roll") return `<button class="card sealed rollme" id="reveal" data-k="roll"><div class="band" style="background:#15181a">Your roll</div><div class="dieWrap"><span class="die3">${BLANKDIE}</span></div><div class="tap">Tap to roll</div><div class="t">${esc(c.title)}</div><div class="need">${esc(c.need || "")}</div></button>`;
+  if (c.kind === "Hearing") return `<button class="card sealed court" id="reveal" data-k="hearing"><div class="band" style="background:#37474f">${esc(t.deck.charAt(0).toUpperCase() + t.deck.slice(1))}</div><div class="gavel" aria-hidden="true">⚖</div><b>All rise</b><span>${t.deck === "administrative review" ? "A different caseworker looks at your file" : "Your case is called on"}</span><span class="tap">Tap to see what happens</span></button>`;
+  if (c.kind !== "Granted" && c.kind !== "Refused" && c.kind !== "Delay" && c.kind !== "Lawyer") { const exp = c.kind === "LawyerExpensive"; return `<button class="card sealed lawback" id="reveal" data-k="lawyer" style="--pc:${exp ? "#5b2a86" : "#7a5c00"}"><div class="lb-in"><span class="lb-sym">${exp ? "£££" : "£"}</span><b>Your lawyer</b><span>${exp ? "Expensive" : "Cheap"} pile</span><span class="tap">Tap to turn over</span></div></button>`; }
+  return `<button class="card sealed envelope" id="reveal" data-k="letter"><div class="flap"></div><div class="env-front"><span class="franked">${esc(caseRef(req.p))}</span><b>Home Office</b><span>Your decision has arrived</span><span class="tap">Tap to open</span></div></button>`;
+}
+function scrollToEl(el, centre) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), top = (($("statusbar") && !$("statusbar").hidden) ? $("statusbar").offsetHeight : 0) + 10, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (r.top >= top && r.bottom <= innerHeight - 8) return;
+  const y = centre && r.height < innerHeight - top ? scrollY + r.top - (innerHeight - r.height) / 2 : scrollY + r.top - top;
+  el.scrollIntoView({ block: centre && r.height < innerHeight - top ? "center" : "start", behavior: reduce ? "auto" : "smooth" });
+}
+// a small button that takes you to the next decision when it is below the screen
+function jumpPill() {
+  let j = $("jump");
+  if (!j) { j = document.createElement("button"); j.id = "jump"; document.body.appendChild(j); j.addEventListener("click", () => { const t = jumpTarget(); if (t) t.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); addEventListener("scroll", updateJump, { passive: true }); }
+  j.textContent = req && (req.type === "ask" || $("reveal")) ? "Your move ↓" : "Next ↓";
+  setTimeout(updateJump, 700); updateJump();
+}
+const jumpTarget = () => { const d = $("desk"); return req ? ($("reveal") || d.querySelector(".ask") || d.querySelector(".next")) : null; };
+function updateJump() { const j = $("jump"), t = jumpTarget(); if (!j) return; const r = t && t.getBoundingClientRect(); j.classList.toggle("show", !!r && r.top > innerHeight - 30); }
+let justOpened = -1;
+function followNewest() {
+  if ($("reveal") && justOpened < 0) return;
+  // after a die or a letter is opened, keep it in view: the player reads the result before moving on
+  if (justOpened >= 0) { const sl = $("desk").querySelector(`.slot[data-ti="${justOpened}"]`); justOpened = -1; if (sl) { scrollToEl(sl); return; } }
+  if (!req) { scrollToEl($("desk").querySelector(".end h2")); return; }
+  if (req.type === "intro") return;
+  const d = $("desk");
+  if (req.type === "turnEnd") { scrollToEl(d.querySelector(".summary") || d.querySelector(".next")); return; }
+  scrollToEl(d.querySelector(".slot.deal") || d.querySelector(".ask") || d.querySelector(".next"));
+}
+// a slim bar with year, money and Sanity once the header has scrolled away
+let lastMini = null;
+function miniBar() {
+  let b = $("minibar"); if (!b) { b = document.createElement("div"); b.id = "minibar"; document.body.appendChild(b); addEventListener("scroll", () => { const h = document.querySelector("#desk .hud"); b.classList.toggle("show", !!h && h.getBoundingClientRect().bottom < 0); }, { passive: true }); }
+  const p = req && req.p; if (!p) { b.classList.remove("show"); b.innerHTML = ""; return; }
+  const law = p.lawyer ? (p.revealed && !lawyerSealed(p) ? p.lawyer.type : "?") : "–";
+  let flash = "";
+  if (lastMini && lastMini.p === p) { const dm = p.money - lastMini.money, ds = p.sanity - lastMini.sanity; if (Math.abs(dm) > 0.0005) flash += `<em class="${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${fmt(Math.abs(dm))}</em>`; if (ds) flash += `<em class="${ds > 0 ? "up" : "down"}">${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity</em>`; }
+  lastMini = { p, money: p.money, sanity: p.sanity };
+  b.innerHTML = `<span><b>${G.year()}</b></span><span>£ <b>${fmt(p.money).replace("£", "")}</b></span><span>Sanity <b>${p.sanity}/10</b></span><span>Lawyer <b>${esc(law)}</b></span>${flash ? `<span class="flash">${flash}</span>` : ""}`;
+  const h = document.querySelector("#desk .hud"); b.classList.toggle("show", !!h && h.getBoundingClientRect().bottom < 0);
+}
+function wireReveal(noScroll) {
+  const b = $("reveal"); if (!b) return;
+  const t = table[table.length - 1], c = t.card, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!noScroll) scrollToEl(b, true);
+  b.focus({ preventScroll: true });
+  b.addEventListener("click", () => {
+    if (b.dataset.busy) return; b.dataset.busy = 1;
+    try { navigator.vibrate?.(25); } catch (e) {}
+    const done = () => { t.sealed = false; t.fresh = c.kind !== "Roll"; justOpened = table.indexOf(t); step(null); };
+    if (c.kind === "Roll") {
+      const w = b.querySelector(".die3"); b.classList.add("rolling"); b.querySelector(".tap").textContent = "Rolling…";
+      let k = 0; const n = reduce ? 2 : 11;
+      const tick = () => { if (k++ < n) { w.innerHTML = dieSVG(1 + Math.floor(Math.random() * 6), "#15181a"); setTimeout(tick, 55 + k * 9); }
+        else { const col = c.good ? "#1f7a3a" : "#c8102e"; b.classList.remove("rolling"); b.classList.add(c.good ? "won" : "lost"); w.innerHTML = dieSVG(c.die, col); b.querySelector(".tap").textContent = `You rolled ${c.die}`; setTimeout(done, reduce ? 300 : 900); } };
+      tick();
+    } else if (c.kind.startsWith("Lawyer") && c.kind !== "Lawyer") { b.classList.add("flipping"); setTimeout(done, reduce ? 100 : 420); }
+    else if (c.kind === "Hearing") { b.classList.add("banging"); setTimeout(done, reduce ? 100 : 600); }
+    else { b.classList.add("opening"); setTimeout(done, reduce ? 100 : 650); }
+  });
+  const a = $("autoReveal"); if (a) a.addEventListener("change", () => { autoReveal = a.checked; try { localStorage.setItem("ltr_auto", autoReveal ? "1" : "0"); } catch (e) {} if (autoReveal) { t.sealed = false; settle(); render(); } });
+}
+// household as figures: you, and the family who would pay every fee with you
+const figSVG = (h, col) => `<svg width="${Math.round(h * .62)}" height="${h}" viewBox="0 0 31 50"><circle cx="15.5" cy="9" r="8" fill="${col}"/><path d="M2 50V30a13.5 13.5 0 0 1 27 0v20z" fill="${col}"/></svg>`;
+$("figYou").innerHTML = figSVG(54, "#c8102e"); $("figBrit").innerHTML = figSVG(54, "#012169");
+const FAMFIG = { full: figSVG(54, "#1d4f7a") + figSVG(38, "#1f7a3a") + figSVG(38, "#b85c00"), kids: figSVG(38, "#1f7a3a") + figSVG(38, "#b85c00") };
+// what each route lets you bring: checked against Free Movement's training units, December 2026
+const FAM = {
+  student: { solo: 1, lbl: "Students on taught courses cannot bring family", note: "Since 1 January 2024 only research students (a PhD or research master’s) and government-sponsored students may bring a partner or children. Yours is a taught master’s, so you come alone." },
+  spouse: { lbl: ["Tap to bring your two children", "Your two children are coming. Tap to leave them behind."], note: "Your British partner is already here and pays no fees. Your children apply with you and pay every fee and the surcharge too. There is no visa for a second partner." },
+  asylum: { lbl: ["Tap to bring your partner and two children", "Your partner and two children are with you. Tap to go alone."], note: "Your partner and children are dependants on your claim. A family is granted or refused together." },
+  _: { lbl: ["Tap to bring your partner and two children", "Your partner and two children are coming. Tap to go alone."], note: "A family pays every Home Office fee and the health surcharge four times over, and earns a little more." } };
+const bestFor = (k, hh) => { const g = new LTR.Game({ seed: 1, players: [{ name: "x", ai: true, route: k, household: hh, policy: { pile: "Cheap" } }] }); return g.bestCase(g.players[0]); };
+function famPaint() {
+  const k = $("route").value, fam = $("hh").value === "4", solo = k && R4[k] && R4[k].solo;
+  if (solo && fam) $("hh").value = "1";
+  const on = $("hh").value === "4";
+  const F = FAM[k] || FAM._;
+  $("famBtn").setAttribute("aria-pressed", on ? "true" : "false"); $("famBtn").disabled = !!solo;
+  $("famLbl").textContent = solo ? F.lbl : F.lbl[on ? 1 : 0]; $("famNote").textContent = F.note;
+  $("figFam").innerHTML = k === "spouse" ? FAMFIG.kids : FAMFIG.full;
+  $("partnerFig").hidden = k !== "spouse";
+  if (!k || !R4[k]) { $("famCost").textContent = ""; return; }
+  const a = bestFor(k, 1), f = solo ? null : bestFor(k, 4);
+  $("famCost").innerHTML = `Your best case, if every application is granted first time, with a Cheap lawyer: <span class="${on ? "" : "on"}">${k === "spouse" ? "without children" : "alone"} <b>${fmt(a.total)}</b></span>${f ? ` · <span class="${on ? "on" : ""}">${k === "spouse" ? "with your children" : "with your family"} <b>${fmt(f.total)}</b></span>` : ""}.`;
+}
+setQueue("computer", 0);
+$("famBtn").addEventListener("click", () => { $("hh").value = $("hh").value === "4" ? "1" : "4"; famPaint(); });
+let stamping = false;
+$("setupForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (stamping) return;
+  stamping = true; $("recvStamp").hidden = false; $("submitApp").disabled = true;
+  setTimeout(() => { stamping = false; $("recvStamp").hidden = true; $("submitApp").disabled = false; startFromForm(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 1000);
+});
+function startFromForm() {
+  const m = document.querySelector("input[name=mode]:checked").value, route = $("route").value || undefined, household = +$("hh").value;
+  let players;
+  if (m === "table") players = [...document.querySelectorAll("#names input")].map((i, k) => ({ name: i.value.trim() || "Player " + (k + 1), route: k === 0 ? route : undefined, household }));
+  else {
+    players = [{ name: $("me").value.trim() || "You", route, household }];
+    if (m === "computer") for (let i = 0; i < +$("nAI").value; i++) players.push({ name: AINAMES[i], ai: true, household });
+  }
+  begin({ players, mode: m }, (Math.random() * 2 ** 32) >>> 0, []);
+}
+let newArmed = 0;
+$("newBtn").addEventListener("click", () => {
+  // a game in progress needs a second tap, so one stray tap cannot throw it away
+  if (G && req && Date.now() - newArmed > 4000) { newArmed = Date.now(); const b = $("newBtn"), t = b.textContent; b.textContent = "Tap again to abandon this game"; setTimeout(() => { b.textContent = t; }, 4000); return; }
+  newArmed = 0; $("newBtn").textContent = "New game";
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  G = null; req = null; const j = $("jump"); if (j) j.classList.remove("show"); endCoach(); $("game").style.display = "none"; $("setup").style.display = ""; statusBar(); window.scrollTo(0, 0); drumStart(); });
+$("breakBtn").addEventListener("click", () => { $("breakDlg").close(); const t = $("reveal") || $("desk").querySelector(".ask") || $("desk").querySelector(".next"); if (t) scrollToEl(t, true); });
+function openTop(d) { showNear(d); const i = d.querySelector(".in"); if (i) i.scrollTop = 0; const h = d.querySelector("h2"); if (h) { if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
+$("rulesBtn").addEventListener("click", () => openTop($("rules")));
+$("closeRules").addEventListener("click", () => $("rules").close());
+$("factsBtn").addEventListener("click", () => openFacts());
+$("closeFacts").addEventListener("click", () => $("facts").close());
+
+function render() {
+  const v = G.v, end = v.years;
+  $("round").textContent = G.over ? "Game over" : "Year " + G.round + " of " + end;
+  $("track").style.setProperty("--n", end);
+  $("track").innerHTML = Array.from({ length: end }, (_, i) => { const n = i + 1; return `<div class="${n < G.round ? "past" : n === G.round ? "now" : ""}${n === end ? " end" : ""}${n > 10 ? " added" + (G.round === G.earnedRound ? " fresh" : "") : ""}">${v.firstYear + i}<small>${n === end ? "last year" : "year " + n}</small></div>`; }).join("");
+  $("ruleNow").textContent = `${G.feeIdx > 1.001 ? "Fees are now " + Math.round((G.feeIdx - 1) * 100) + "% above 2026 levels" : "Fees are at 2026 levels"}${G.ihsIdx > 1 ? "; the health surcharge is up two thirds" : ""}${G.finreq > 5 ? "; partners must hold £10,000" : ""}${G.deletedRoute ? "; the " + G.routes[G.deletedRoute].name + " route is deleted this year" : ""}.`;
+  const cur = req && req.p;
+  $("files").innerHTML = G.players.length > 1 ? G.players.map(p => fileHTML(p, cur === p)).join("") : "";
+  $("logBody").innerHTML = G.logLines.slice(-90).reverse().map(l => `<p class="${l.cls}"><span class="r">${G.v.firstYear + l.round - 1}</span>${l.who ? `<b>${esc(l.who)}:</b> ` : ""}${esc(l.msg)}</p>`).join("");
+  $("desk").innerHTML = deskHTML();
+  table.forEach(t => t.fresh = false);
+  $("desk").querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => { step(b.dataset.a === "" ? null : b.dataset.a); const nb = $("desk").querySelector("button:not(:disabled)"); if (nb) nb.focus({ preventScroll: true }); }));
+  const again = $("again"); if (again) again.addEventListener("click", () => begin(S.setup, (Math.random() * 2 ** 32) >>> 0, []));
+  const share = $("share"); if (share) share.addEventListener("click", async () => {
+    const text = $("shareText").textContent, url = shareURL();
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    navigator.clipboard?.writeText(text + " " + url).then(() => { share.textContent = "Copied, with the link"; }, () => { share.textContent = "Select the text above to copy it"; });
+  });
+  if (!req) { drawChart(); othersRun(); }
+  // a new year opens at the top of the desk, not wherever last year's page was left
+  const fresh = newTurn; newTurn = false;
+  wireReveal(fresh || justOpened >= 0);
+  if (fresh) { toTop(); justOpened = -1; } else followNewest();
+  statusBar(); markTarget(); jumpPill(); maybeBreak(); startCoach();
+  try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+// ---------- the route map: each stop with the year it could be reached if every application succeeds first time
+function journeyHTML(p) {
+  const st = p.route.stages, gy = p.grantYears || [], yrs = [];
+  let y = G.year();
+  st.forEach((s, i) => {
+    if (i < p.stage || p.won) yrs.push(gy[i] || "");
+    else if (i === p.stage) { const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0; const left = p.refused || p.pending || p.skip ? 0 : Math.max(0, G.waitNeeded(p) - p.waited); y = G.year() + after + left + (p.skip ? p.skip : 0); yrs.push(y); }
+    else { y = y + 1 + s.wait + p.addWait[i]; yrs.push(y); }
+  });
+  const yr = v => v > 2100 ? "not in your lifetime" : v;
+  const rows = [`<li class="done"><i></i><b>Arrived in the UK</b><span>${G.v.firstYear}</span></li>`];
+  st.forEach((s, i) => {
+    const done = i < p.stage || p.won, now = !done && i === p.stage, add = p.addWait[i];
+    let what;
+    if (done) what = p.skippedGrad && i === 0 && p.routeKey === "student" ? "Skipped: sponsored straight away" : `Granted ${yrs[i]}`;
+    else if (now && p.out) what = p.removed ? "You were removed" : p.wentHome ? "You went home" : p.gradExpired ? "Your Graduate visa ended" : dropped(p) ? "You dropped out" : "You left the UK";
+    else if (now && p.pending) what = "Applied: waiting for a decision";
+    else if (now && p.skip) what = `In the courts: back in ${yrs[i]}`;
+    else if (now && p.refused) what = "Refused: decide what to do next";
+    else if (now && s.asylum) what = "Waiting for a decision";
+    else if (now) what = req && req.type === "ask" && req.key === "apply" && req.p === p ? "You can apply now" : `You can apply in ${yr(yrs[i])}`;
+    else if (s.cit && p.noCitizenship) what = "Barred: “normally refused”";
+    else what = yrs[i] > G.v.firstYear + G.v.years - 1 && yrs[i] <= 2100 ? `About ${yrs[i]}: after the game ends` : `About ${yr(yrs[i])}`;
+    const extra = add && !done ? `<em>+${add > 50 ? "∞" : add} ${add === 1 ? "year" : "years"} added by rule changes</em>` : "";
+    rows.push(`<li class="${done ? "done" : now ? (p.out ? "lost" : "now") : ""}"><i></i><b>${esc(s.name)}</b><span>${what}${extra}</span></li>`);
+  });
+  return `<div class="journey"><div class="jt">Your route to citizenship <small>Years assume every application is granted first time</small></div><ol>${rows.join("")}</ol></div>`;
+}
+function deckLabel(t) {
+  const k = t.card.kind;
+  if (k === "Rule") return "Statement of Changes";
+  if (k === "Roll") return "You roll";
+  if (k === "Hearing") return t.deck.charAt(0).toUpperCase() + t.deck.slice(1);
+  if (k === "LawyerCheap" || k === "LawyerExpensive") return "Your lawyer";
+  if (k === "LawyerAI") return "Your chatbot";
+  if (k === "Pay") return "Your wages";
+  if (["Good", "Bad", "Choice"].includes(k)) return "Life";
+  return "Home Office";
+}
+function tableHTML() {
+  if (!table.length) return "";
+  let n = 0;
+  let seq = 0; table.forEach(t => { if (STAMP[t.card.kind]) t.seq = seq++; });
+  return `<div class="tableau">${table.map((t, ti) => { const f = t.fresh; const d = f ? n++ : 0; return `<div class="slot${f ? " deal" : ""}" data-ti="${ti}" style="--d:${d * 140}ms"><div class="lbl">${esc(t.sealed && LETTER.includes(t.card.kind) ? "Home Office" : deckLabel(t))}</div>${t.sealed ? sealedHTML(t) : cardHTML(t.card, false, true, t)}</div>`; }).join("")}</div>`;
+}
+function headHTML(p) {
+  const shown = p.revealed && !lawyerSealed(p), law = p.lawyer ? (shown ? p.lawyer.type : "?") : "–", lawSub = p.lawyer ? (p.lawyer.pile === "AI" ? "No lawyer" : (p.route.legalAid ? "Legal aid" : p.lawyer.pile) + " lawyer") : "lawyer";
+  const lawCol = !p.lawyer ? "#555" : shown ? ({ Excellent: "#1f7a3a", Overworked: "#b85c00", Incompetent: "#c8102e", Crook: "#15181a", Chatbot: "#455a64" }[p.lawyer.type]) : (p.lawyer.pile === "Expensive" ? "#5b2a86" : "#7a5c00");
+  return `<div class="hud"><div class="who2"><b>${esc(p.name)}</b><span>${esc(p.route.name)}${p.hh > 1 ? " · family of four" : ""}</span>${(([t, k]) => `<span class="evisa ${k}" title="What your eVisa says today"><i>eVisa</i>${esc(t)}</span>`)(statusLine(p))}</div>
+  <div class="tok money"><span class="coin">£</span><div><b>${fmt(p.money)}</b><span>savings</span></div></div>
+  <div class="tok"><div class="sanbox"><b>${p.sanity}/10</b><div class="meter" role="img" aria-label="Sanity ${p.sanity} of 10"><i style="width:${p.sanity * 10}%;background:${p.sanity > 6 ? "#5cc47a" : p.sanity > 3 ? "#ffb347" : "#ff6b6b"}"></i></div><span>sanity</span></div></div>
+  <div class="tok law"><span class="lawcard" style="background:${lawCol}">${esc(law === "?" ? "?" : law.charAt(0))}</span><div><b>${esc(law === "?" ? "Unknown" : law === "–" ? "None yet" : law)}</b><span>${esc(lawSub)}</span></div></div></div>${journeyHTML(p)}`;
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+// end screen: where every Home Office decision came from
+function deckHTML() {
+  const all = LTR.HOME_OFFICE, cnt = k => all.filter(c => c.kind === k).length, tot = all.length;
+  const seg = [["Granted", "grant", "#1f7a3a"], ["Refused", "refuse", "#c8102e"], ["Delay", "delay", "#b85c00"], ["Lawyer", "depend on your lawyer", "#37474f"]];
+  return `<div class="chartbox"><h3>How ${G.players.filter(p => !p.ai).length > 1 ? "the" : "your"} applications were decided</h3><p class="note2">Every decision was a card drawn from a shuffled deck of ${tot}. None of them looks at your case.</p>
+  <div class="comp" role="img" aria-label="Home Office deck: ${seg.map(s => cnt(s[0]) + " " + s[1]).join(", ")}">${seg.map(s => `<span style="flex:${cnt(s[0])};background:${s[2]}" title="${cnt(s[0])} cards ${s[1]}"></span>`).join("")}</div>
+  <p class="complbl">${seg.map(s => `<span><i style="background:${s[2]}"></i>${cnt(s[0])} ${s[1]}</span>`).join("")}</p></div>`;
+}
+function whatIfHTML() {
+  const ho = [...table].reverse().find(t => ["Granted", "Refused", "Delay", "Lawyer"].includes(t.card.kind));
+  const hr = [...table].reverse().find(t => t.card.kind === "Hearing");
+  let h = "";
+  if (ho) {
+    const all = LTR.HOME_OFFICE, cnt = k => all.filter(c => c.kind === k).length, tot = all.length;
+    const pl = req.p, alts = ["Granted", "Refused", "Delay"].map(k => G.variant(pl, pick(all.filter(c => c.kind === k && c.id !== ho.card.id && G.possible(pl, c)))));
+    const seg = [["Granted", "grant", "#1f7a3a"], ["Refused", "refuse", "#c8102e"], ["Delay", "delay", "#b85c00"], ["Lawyer", "depend on your lawyer", "#37474f"]];
+    h += `<div class="whatif"><h3>The same application, three other caseworkers</h3><div class="mini">${alts.map(c => cardHTML(c, false, true)).join("")}</div>
+    <div class="comp" role="img" aria-label="Home Office deck: ${seg.map(s => cnt(s[0]) + " " + s[1]).join(", ")}">${seg.map(s => `<span style="flex:${cnt(s[0])};background:${s[2]}" title="${cnt(s[0])} cards ${s[1]}"></span>`).join("")}</div>
+    <p class="complbl">${seg.map(s => `<span><i style="background:${s[2]}"></i>${cnt(s[0])} ${s[1]}</span>`).join("")}</p>
+    <p class="note2">Of the ${tot} Home Office cards, none looks at your case.</p></div>`;
+  }
+  if (hr) {
+    const deck = LTR.HEARINGS[hr.deck === "appeal" ? "appeal" : hr.deck === "administrative review" ? "review" : "jr"];
+    const alts = deck.filter(c => c.title !== hr.card.title).sort(() => Math.random() - .5).slice(0, 2);
+    h += `<div class="whatif"><h3>How the ${esc(hr.deck)} could have gone instead</h3><div class="mini">${alts.map(c => cardHTML(c, false, true)).join("")}</div></div>`;
+  }
+  return h;
+}
+// a stage granted this year gets its own stamped moment, not a line in the summary
+const winLabel = s => s.asylum ? "Refugee status" : s.review ? "Protection continues" : s.cit ? "British citizenship" : s.settle ? "Settlement" : s.name;
+function winsHTML(p) {
+  if (!turnStart || turnStart.p !== p || turnStart.stage === undefined) return "";
+  const from = turnStart.stage, to = p.won ? p.route.stages.length : p.stage;
+  if (to <= from) return "";
+  const got = p.route.stages.slice(from, to);
+  if (!got.length) return "";
+  const big = p.won && !turnStart.won;
+  return `<div class="winbox${big ? " big" : ""}">${big ? `<div class="wk">Congratulations</div><h3>You are British.</h3><p>${G.year() - G.v.firstYear + 1} years, ${fmt(p.stats.paidHO + p.stats.paidIHS + p.stats.paidLaw)} and ${p.stats.refusals} refusal${p.stats.refusals === 1 ? "" : "s"}.</p>` : ""}<div class="wins">${got.map(s => `<span class="winstamp">GRANTED<small>${esc(winLabel(s))}</small></span>`).join("")}</div></div>`;
+}
+function yearSummary(p) {
+  const lines = G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i && !/^draws |^pays |^saves |^reveals their lawyer/.test(l.msg));
+  const dm = p.money - (turnStart ? turnStart.money : p.money);
+  const spentHO = p.stats.paidHO + p.stats.paidIHS - (turnStart ? turnStart.ho : 0), spentLaw = p.stats.paidLaw - (turnStart ? turnStart.law : 0);
+  const wages = (p.stats.wages || 0) - (turnStart ? turnStart.wages || 0 : 0);
+  return `<div class="summary"><div class="chips2">${wages > 0 ? `<span class="wage">Wages saved +${fmt(wages)}</span>` : ""}<span>Overall ${dm >= 0 ? "+" : "−"}${fmt(Math.abs(dm))}</span>${spentHO > 0 ? `<span>To the Home Office ${fmt(spentHO)}</span>` : ""}${spentLaw > 0 ? `<span>To lawyers ${fmt(spentLaw)}</span>` : ""}</div>
+  <ul>${lines.slice(-8).map(l => `<li class="${l.cls}">${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul></div>`;
+}
+function fileHTML(p, isCur) {
+  const st = p.route.stages;
+  const status = p.won ? `British citizen (${G.v.firstYear + p.wonRound - 1})` : p.removed ? "Removed from the UK" : p.out ? outShort(p) : p.skip ? "A year in the courts" : p.pending ? "Waiting for a Home Office decision" : p.refused ? `Refused: may reapply for ${st[p.stage].name}` : st[p.stage].asylum ? "Waiting for an asylum decision" : p.convictBar && st[p.stage].settle ? "Settlement: barred by a conviction" : (l => l > 0 ? `${st[p.stage].name}: ${l} more year${l > 1 ? "s" : ""} to wait` : `You can apply for ${st[p.stage].name}`)(G.waitNeeded(p) - p.waited);
+  const pips = Array.from({ length: 10 }, (_, i) => `<i class="${i < p.sanity ? "" : "off"}"></i>`).join("");
+  return `<div class="file${isCur && !p.ai ? " me" : ""}${p.out ? " out" : ""}${p.won ? " won" : ""}"><h3><span>${esc(p.name)}</span><span style="font-weight:400;font-size:13px">${p.ai ? "computer" : ""}</span></h3>
+  <div class="rt">${esc(p.route.name)}${p.hh > 1 ? " · family of four" : ""}</div>
+  <div class="stages">${st.map((s, i) => `<i class="${i < p.stage || p.won ? "done" : i === p.stage ? "cur" : ""}" title="${esc(s.name)}"></i>`).join("")}</div>
+  <div class="kv"><span>Savings</span><b>${fmt(p.money)}</b><span>Sanity</span><span class="pips" aria-label="${p.sanity} of 10">${pips}</span><span>Paid out</span><b>${fmt(p.stats.paidHO + p.stats.paidIHS + p.stats.paidLaw)}</b></div>
+  <div class="status">${esc(status)}</div></div>`;
+}
+function optHTML(o) {
+  let label = o.label, cost = null;
+  let gain = false; const m = label.match(/\s*\((\+?£[\d,]*\d)(?:,\s*([^)]*))?\)/); if (m) { cost = m[1]; gain = cost.startsWith("+"); label = label.replace(m[0], "") + (m[2] ? " (" + m[2] + ")" : ""); }
+  const pileCol = o.v === "Cheap" ? "#7a5c00" : o.v === "Expensive" ? "#5b2a86" : null;
+  return `<button class="opt${pileCol ? " pile" : ""}" data-a="${esc(o.v)}"${o.disabled ? " disabled" : ""}${pileCol ? ` style="--pc:${pileCol}"` : ""}>${pileCol ? `<span class="back">${o.v === "Cheap" ? "£" : "£££"}</span>` : ""}${cost ? `<span class="cost${gain ? " gain" : ""}">${cost}</span>` : ""}<b>${esc(label)}</b>${o.detail ? `<span class="d">${esc(o.detail)}</span>` : ""}${o.disabled ? "" : `<span class="choose">Choose ›</span>`}${o.disabled ? `<span class="no">Not available</span>` : ""}</button>`;
+}
+function deskHTML() {
+  if (!req) return endHTML();
+  const p = req.p;
+  if (req.type === "intro") {
+    const r = p.route, inc = p.income, sw = r.stages.filter(x => x.wait).length;
+    const lawyer = r.legalAid ? "You have a legal aid lawyer, so the claim and any appeal cost you nothing. You do not yet know whether they are any good." : "Next you choose a lawyer, or a free chatbot instead. You will not know whether a lawyer is any good until a card reveals them.";
+    const ref = caseRef(p);
+    return `${headHTML(p)}<div class="intro casefile"><div class="cfhead"><span>HOME OFFICE · CASE FILE</span><span>Applicant: ${esc(p.name)}</span><span>${p.routeKey === "asylum" ? "" : "Ref "}${ref}</span></div><div class="cfstamp">UNDER CONSIDERATION</div><p class="prompt">${esc(r.name)}</p>
+    <p>${esc(r.blurb)}</p>
+    <ul><li>You start with <b>${fmt(p.money)}</b> and ${inc > 0 ? `save about <b>${fmt(inc)}</b> a year` : "<b>cannot work</b>, in practice, until you are granted"}.${p.hh > 1 ? (p.routeKey === "spouse" ? " Your two children apply with you, so every Home Office fee is paid three times. Your British partner pays nothing." : p.routeKey === "asylum" ? " Your partner and two children are dependants on your claim." : " You have a partner and two children, so every Home Office fee is paid four times.") : ""}</li>
+    ${p.routeKey === "asylum" ? `<li>${p.irregular ? "You arrived irregularly, like most people who claim asylum." : "You came on a visa and then claimed asylum."}</li>` : ""}${p.overstayed ? "<li>Years ago you overstayed a visa for a few months. Nothing turns on it. Yet.</li>" : ""}
+    <li>The box above is your route to citizenship. It shows the year you could reach each stop if every application is granted first time. Rule changes can push those years back.</li>
+    <li>Every year: a Statement of Changes, something happens in your life, and when the wait is over you decide whether to apply. When you are refused you decide whether to fight it.</li>
+    <li>${lawyer}</li>
+    <li>Reach British citizenship within ${G.v.years} years, by ${G.v.firstYear + G.v.years - 1}. For now. Run out of Sanity and you give up and leave. Some cards can have you removed.</li></ul></div>
+    <div class="next"><button class="red" data-a="">${r.legalAid ? "Start " + G.v.firstYear : "Choose a lawyer"}</button></div>`;
+  }
+  if (req.type === "turnStart") return `${headHTML(p)}<p class="prompt">${esc(p.name)}, it is your turn.</p><p>Pass the device to ${esc(p.name)}.</p><div class="next"><button class="red" data-a="">Start my year</button></div>`;
+  if (req.type === "ask") return `${headHTML(p)}${tableHTML()}<div class="ask"><p class="prompt">${esc(req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p><div class="opts">${req.options.map(optHTML).join("")}</div></div>`;
+  if (req.type === "turnEnd") {
+    const next = G.players.filter(q => !q.ai && !q.out && !q.won);
+    const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
+    return `${headHTML(p)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML()}${yearSummary(p)}<div class="next"><button class="red" data-a="">${label}</button></div>`;
+  }
+  if (req.type === "show" && pausable(req)) return `${headHTML(p)}${tableHTML()}<p class="autobox"><label><input type="checkbox" id="autoReveal"> Roll dice and turn cards over for me</label></p>`;
+  if (req.type === "show") return `${headHTML(p)}${tableHTML()}<div class="next"><button class="red" data-a="">Continue</button></div>`;
+  return "";
+}
+// An asylum seeker or refugee who runs out of Sanity does not "leave the UK": they drop out of the system.
+const dropped = p => p.routeKey === "asylum" && !p.removed;
+const outShort = p => p.removed ? "Removed from the UK" : p.wentHome ? "Graduated and went home" : p.gradExpired ? "Graduate visa ended" : dropped(p) ? "Dropped out" : "Left the UK";
+function endHTML() {
+  const hs = G.players.filter(p => !p.ai), me = hs[0];
+  const made = G.players.filter(p => p.won).sort((a, b) => a.wonRound - b.wonRound);
+  let head;
+  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? "Nobody would sponsor you before your Graduate visa ran out, so you left the UK." : me.out ? (dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
+  else head = made.length > 1 ? `${made.map(p => p.name).join(", ")} made it. ${made[0].name} got there first.` : made.length ? `${made[0].name} made it.` : "Nobody made it.";
+  const yrs = me.won ? me.wonRound : me.hist.length;
+  const tiles = [["Years", yrs], ["Home Office fees", fmt(me.stats.paidHO)], ["Health surcharge", fmt(me.stats.paidIHS)], ["Lawyers and costs", fmt(me.stats.paidLaw)], ["Refusals", me.stats.refusals]];
+  const paidAll = me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw, rf = me.stats.refusals;
+  const share = `Moving the Goalposts: I spent ${yrs} years ${paidAll > 0 ? `and ${fmt(paidAll)} ` : ""}on the ${me.route.name} route${me.hh > 1 ? " with my family" : ""}, ${rf ? `got refused ${rf === 1 ? "once" : rf === 2 ? "twice" : rf + " times"}, ` : ""}${paidAll > 0 ? "" : `ended with Sanity ${me.sanity}/10, `}and ${me.won ? "became British" : me.removed ? "was removed from the UK" : me.wentHome ? "graduated and went home" : me.gradExpired ? "left the UK when my Graduate visa ran out" : me.out ? (dropped(me) ? "dropped out of the system" : "gave up and left the UK") : me.convictBar ? "can never settle, because of a minor driving conviction" : "was still waiting at the end" + (G.yearsToSettle(me, true) ? `, with settlement possible in ${G.year() + G.yearsToSettle(me, true)}` : "")}.`;
+  const tot = fmt(me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw), yEnd = G.v.firstYear + yrs - 1;
+  let doc;
+  if (me.won) doc = `<div class="doc invite"><div class="dk">Invitation</div><p class="dt">Citizenship ceremony</p><p>Applicant: <b>${esc(me.name)}</b> · ${esc(caseRef(me))}</p><p>You are invited to swear or affirm your allegiance and pledge your loyalty. You have already paid for the ceremony. Please bring photo ID and nothing else you would mind losing.</p><p class="small">Total paid to get here: <b>${tot}</b> over ${yrs} years.</p></div>`;
+  else if (me.removed) doc = `<div class="doc pass removed"><div class="dk">Removal directions · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>escorted</b> · Luggage: <b>one bag</b></p><p class="small">You spent ${tot} over ${yrs} years. You never saw the evidence.</p></div>`;
+  else if (me.out && dropped(me)) doc = `<div class="doc letter"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", G.v.firstYear + (me.won ? me.wonRound : me.hist.length) - 1)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>We have been unable to contact you. Your case has been closed.</p><p class="small">You spent ${tot} over ${yrs} years before you ran out of Sanity.</p></div>`;
+  else if (me.wentHome) doc = `<div class="doc cert"><div class="dk">Certificate of award</div><p class="dt">Master of Science</p><p>This is to certify that <b>${esc(me.name)}</b> has been awarded the degree of Master of Science.</p><p class="small">You came to study, and you did.${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? ` You paid ${tot} to the Home Office and lawyers along the way.` : ""} Most international students go home after their course.</p></div>`;
+  else if (me.gradExpired) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>Home</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">A UK degree, a Graduate visa and ${tot} spent. Nobody would sponsor you in time.</p></div>`;
+  else if (me.out) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">You spent ${tot} over ${yrs} years before you ran out of Sanity.</p></div>`;
+  else doc = `<div class="doc letter"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}.` : ""}</p>${me.routeKey === "asylum" ? `<p>${me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;
+  return `<div class="end"><h2>${esc(head)}</h2>${hs.length === 1 ? doc : ""}<p>The Home Office thanks you for your contribution.</p>
+  ${hs.length > 1 ? "" : `<div class="tiles">${tiles.map(t => `<div><span>${t[0]}</span><b>${t[1]}</b></div>`).join("")}</div>`}
+  ${hs.length === 1 ? (() => { const bc = G.bestCase(me); return `<p class="bestcase">The best case on your route, with every application granted first time, no delays and no rule changes: British in <b>${bc.year}</b>, for <b>${fmt(bc.total)}</b> in fees and lawyers${me.hh > 1 ? " for your family" : ""}.${me.won && paidAll < bc.total ? " You paid less than that because some fees were paid for you, or you changed or dropped your lawyer." : ""}</p>`; })() : ""}
+  ${deckHTML()}
+  <div${hs.length > 1 ? " hidden" : ""}>${realBoxHTML(me)}
+  <div class="chartbox"><h3>Where ${hs.length > 1 ? esc(me.name) + "’s" : "your"} money went, year by year</h3><div id="chart"></div></div>
+  <div class="chartbox" id="others"><h3>Same route, 300 other applicants</h3><p class="note2">Working it out…</p></div>
+  <div class="sharebox"><p id="shareText">${esc(share)}</p><button class="solid" id="share">Share your result</button></div></div>
+  <div class="scroll"${G.players.length === 1 ? " hidden" : ""}><table class="stack"><thead><tr><th>Applicant</th><th>Route</th><th>Outcome</th><th>Home Office and surcharge</th><th>Lawyers and costs</th><th>Refusals</th></tr></thead><tbody>${G.players.map(p => `<tr><td data-l="Applicant"><b>${esc(p.name)}</b></td><td data-l="Route">${esc(p.route.name)}</td><td data-l="Outcome">${p.won ? "Citizen, " + (G.v.firstYear + p.wonRound - 1) : p.removed ? "Removed from the UK" : p.out ? outShort(p) : "Still waiting: " + esc(p.route.stages[p.stage].name)}</td><td data-l="Home Office and surcharge">${fmt(p.stats.paidHO + p.stats.paidIHS)}</td><td data-l="Lawyers and costs">${fmt(p.stats.paidLaw)}</td><td data-l="Refusals">${p.stats.refusals}</td></tr>`).join("")}</tbody></table></div>
+  <div class="next" style="gap:10px;flex-wrap:wrap"><button class="red" id="again">Play again, same players</button></div></div>`;
+}
+// stacked bars: Home Office fees, health surcharge, lawyers and costs, per year (labels and the table above carry the numbers)
+const SER = [["ho", "Home Office fees", "#257de0"], ["ihs", "Health surcharge", "#f47230"], ["law", "Lawyers and costs", "#00b894"]];
+// the link people are sent: the page's own address, unless it is being shown inside Claude
+const GAME_URL = "https://claude.ai/artifact/Bke65zrfTcEG4Atek6EcEZ";
+function shareURL() { return /claude|anthropic/.test(location.hostname) || location.protocol === "file:" ? GAME_URL : location.origin + location.pathname; }
+function drawChart() {
+  const box = $("chart"); if (!box) return;
+  const me = G.players.find(p => !p.ai), h = me.hist;
+  const rows = h.map((r, i) => { const pr = i ? h[i - 1] : { ho: 0, ihs: 0, law: 0 }; return { year: r.year, ho: r.ho - pr.ho, ihs: r.ihs - pr.ihs, law: r.law - pr.law }; });
+  if (!rows.some(r => r.ho + r.ihs + r.law > 0)) { box.closest(".chartbox").hidden = true; return; }
+  const max = Math.max(1, ...rows.map(r => r.ho + r.ihs + r.law));
+  const W = box.clientWidth && box.clientWidth < 480 ? 360 : 640, H = 220, L = 46, B = 26, T = 8, bw = (W - L - 8) / Math.max(rows.length, 1);
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const step = max > 40 ? 20 : max > 20 ? 10 : max > 8 ? 4 : 2;
+  let g = "";
+  for (let t = 0; t <= max; t += step) g += `<line x1="${L}" x2="${W - 4}" y1="${y(t)}" y2="${y(t)}" stroke="#e4dfd2"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#5b6266">${t ? "£" + t + "k" : "£0"}</text>`;
+  rows.forEach((r, i) => {
+    let acc = 0; const x = L + i * bw + bw * 0.18, w = bw * 0.64;
+    const parts = SER.filter(s => r[s[0]] > 0.001);
+    parts.forEach((s, k) => { const v = r[s[0]], y0 = y(acc), y1 = y(acc + v); const top = k === parts.length - 1; const ht = Math.max(0, y0 - y1 - (k ? 2 : 0));
+      g += top ? `<path d="M${x},${y0 - (k ? 2 : 0)}V${y1 + 4}q0,-4 4,-4h${w - 8}q4,0 4,4V${y0 - (k ? 2 : 0)}z" fill="${s[2]}"/>` : `<rect x="${x}" y="${y1}" width="${w}" height="${ht}" fill="${s[2]}"/>`; acc += v; });
+    g += `<rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent" data-i="${i}"/>`;
+    if (rows.length <= 8 || i % 2 === 0) g += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5b6266">${r.year}</text>`;
+  });
+  const tot = k => fmt(me.stats[{ ho: "paidHO", ihs: "paidIHS", law: "paidLaw" }[k]]);
+  box.innerHTML = `<div class="legend">${SER.map(s => `<span><i style="background:${s[2]}"></i>${s[1]} <b>${tot(s[0])}</b></span>`).join("")}</div><div style="position:relative"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Money paid each year">${g}</svg><div class="tip" hidden></div></div>`;
+  const tip = box.querySelector(".tip"), svg = box.querySelector("svg");
+  svg.querySelectorAll(".hit").forEach(el => { const show = () => { const r = rows[+el.dataset.i]; tip.hidden = false; tip.innerHTML = `<b>${r.year}</b>${SER.map(s => `<div><i style="background:${s[2]}"></i>${s[1]}: ${fmt(r[s[0]])}</div>`).join("")}`; const bb = el.getBoundingClientRect(), sb = svg.getBoundingClientRect(); tip.style.left = Math.min(sb.width - 190, Math.max(0, bb.left - sb.left + bb.width / 2 - 90)) + "px"; tip.style.top = "0px"; };
+    el.addEventListener("mouseenter", show); el.addEventListener("click", e => { e.stopPropagation(); show(); }); el.addEventListener("mouseleave", () => tip.hidden = true); });
+  document.addEventListener("click", () => { tip.hidden = true; });
+}
+function othersRun() {
+  const box = $("others"); if (!box || box.dataset.done) return; box.dataset.done = 1;
+  const me = G.players.find(p => !p.ai);
+  setTimeout(() => {
+    let made = 0, out = 0, paid = [], N = 300;
+    for (let k = 0; k < N; k++) {
+      const g = new LTR.Game({ seed: (Math.random() * 2 ** 32) >>> 0, players: [{ name: "x", ai: true, route: me.routeKey, household: me.hh, policy: { pile: me.stats.startPile || "Cheap" } }] });
+      g.headless = true; while (g.advance() !== null) {}
+      const q = g.players[0]; if (q.won) made++; else if (q.out) out++; paid.push(q.stats.paidHO + q.stats.paidIHS + q.stats.paidLaw);
+    }
+    paid.sort((a, b) => a - b);
+    const pc = x => Math.round(100 * x / N);
+    box.innerHTML = `<h3>Same route, same household, 300 other applicants</h3><div class="comp big2"><span style="flex:${made};background:#1f7a3a"></span><span style="flex:${out};background:#6b6b6b"></span><span style="flex:${N - made - out};background:#b85c00"></span></div>
+    <p class="complbl"><span><i style="background:#1f7a3a"></i>${pc(made)}% became British</span><span><i style="background:#6b6b6b"></i>${pc(out)}% gave up, left or were removed</span><span><i style="background:#b85c00"></i>${pc(N - made - out)}% were still waiting at the end</span></p>
+    <p class="note2">They are computer players making sensible choices with the same route, household and kind of lawyer as you. Typical spend: ${fmt(paid[Math.floor(N / 2)])}; one in ten spent over ${fmt(paid[Math.floor(N * 0.9)])}. The only difference between them is the order of the cards.</p>`;
+  }, 30);
+}
+// restore after reload
+const boot = data => {
+  if (!(data && data.setup)) { try { data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { data = null; } }
+  try { if (data && data.setup && Array.isArray(data.answers)) begin(data.setup, data.seed, data.answers); } catch (e) { G = null; req = null; try { localStorage.removeItem(SAVE_KEY); } catch (e2) {} $("setup").style.display = ""; $("game").style.display = "none"; }
+};
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
