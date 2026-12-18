@@ -229,6 +229,8 @@ const RULES = [
 ];
 
 const NEED = {
+  "Reporting day": "A 1 means you are detained when you report.",
+  "Detained": "1 or 2 and you are removed.",
   "Your pre-action letter": "You need a 5 or 6 for the Home Office to decide now.",
   "Will they decide your claim?": "You need 4 or more for a decision this year. A 1 costs you 1 Sanity.",
   "Your delay letter": "You need a 5 or 6 for the Home Office to agree to decide.",
@@ -408,7 +410,8 @@ G.sanity = function (p, d) {
   if (p.sanity <= 0 && p.routeKey === "asylum" && p.refugeeRound) { p.sanity = 1; this.log(p, "is at breaking point, but there is nowhere to go back to. Stays on 1 Sanity.", "bad"); return; }
   if (p.sanity <= 0) {
     p.sanity = 0; p.out = true; p.outRound = this.round;
-    this.log(p, "reaches 0 Sanity, gives up and leaves the UK.", "out");
+    if (p.are) { p.absconded = true; this.log(p, "reaches 0 Sanity and stops reporting. The Home Office lists them as an absconder.", "out"); }
+    else this.log(p, "reaches 0 Sanity, gives up and leaves the UK.", "out");
     for (const c of p.kept) this.discard("life", c);
     p.kept = [];
   }
@@ -774,9 +777,10 @@ G.applyStep = function* (p) {
   if (s.asylum) {
     p.stats.applications++;
     if (p.refused) {
+      if (p.are) { yield* this.areYear(p); if (p.out) return; }
       if (!p.freshReady) {
-        const r = this.d6(), hurt = r <= 2;
-        yield { type: "show", p, card: Object.assign(D(r, "New evidence?", r === 6 ? "6: something new. Roll again to see whether it is evidence the Home Office will treat as new." : r <= 2 ? "Nothing new. Refused, no support, no right to work. Lose 1 Sanity." : "Nothing new this year.", r === 6, "You need a 6 to find something new for a fresh claim."), {}) };
+        const r = this.d6(), hurt = r <= 2 && !p.are;
+        yield { type: "show", p, card: Object.assign(D(r, "New evidence?", r === 6 ? "6: something new. Roll again to see whether it is evidence the Home Office will treat as new." : hurt ? "Nothing new. Refused, no support, no right to work. Lose 1 Sanity." : "Nothing new this year.", r === 6, "You need a 6 to find something new for a fresh claim."), {}) };
         if (r === 6) {
           const r2 = this.d6();
           yield { type: "show", p, card: Object.assign(D(r2, "Is it really new?", r2 === 6 ? "6: genuinely new and credible. You lodge further submissions in person. A decision will take at least a year." : "The Home Office has seen it before, or will say it adds nothing. Nothing happens.", r2 === 6, "You need a 6."), {}) };
@@ -993,7 +997,7 @@ G.decide1 = function* (p, pri) {
   }
 };
 G.grant = function (p, c) {
-  p.lapsed = false;
+  p.lapsed = false; p.are = false;
   if (p.out) return;
   const s = this.stageOf(p);
   p.passport = false;
@@ -1046,6 +1050,7 @@ G.refused = function* (p, c) {
     if (this.hasKept(p, "good_pal")) opts.push({ v: "pal", label: "Send your pre-action letter (£1,000)", detail: "Roll 3 or more: Granted.", disabled: p.money < 1 });
     const ch = yield* this.ask(p, "refused", "Refused. What now?", opts, { kind, noChallenge: noCh, barred: !!c.noChallenge, afterChallenge: challenged, cost: cr.total, jr: cj.total, coa: lost && !p.coaUsed ? this.challengeCost(p, "coa").total : null });
     if (ch === "reapply") {
+      if (s.asylum) { yield* this.becomeARE(p, appealed); if (p.out) return; }
       if (strict || c.permanent) { p.refused = false; p.waited = 0; p.addWait[p.stage] += c.permanent ? 99 : 5; this.log(p, c.permanent ? "cannot become a citizen." : "must wait five more years before applying to settle again.", "bad"); if (c.permanent) { p.blocked = true; } else this.addEarnedExt(p); return; }
       this.log(p, "will reapply on a later turn."); return;
     }
@@ -1060,7 +1065,39 @@ G.refused = function* (p, c) {
     if (ch === "jr") { p.jrUsed = true; const r = yield* this.challenge(p, "jr"); if (r === true) { this.grant(p, c); return; } if (r === "reconsider") { p.freeReapply = true; return; } lost = "jr"; continue; }
     if (ch === "coa") { p.coaUsed = true; lost = null; if ((yield* this.challenge(p, "coa")) === true) { this.grant(p, c); return; } continue; }
   }
+  if (p.refused && s.asylum && !p.out) yield* this.becomeARE(p, appealed);
   if (p.refused && (p.oneBite && s.settle)) { p.refused = false; p.addWait[p.stage] += 5; p.waited = 0; this.log(p, "must wait five more years before applying to settle again.", "bad"); this.addEarnedExt(p); }
+};
+// Appeal rights exhausted. Asylum support (section 95) stops 21 days after appeal rights are exhausted, and a refused
+// asylum seeker has no right to work (Free Movement, "Asylum support: what is available and what has changed", 17 March 2026).
+// The reporting roll is a game choice, not a statistic: about a 1 in 18 chance a year of being detained and removed.
+G.becomeARE = function* (p, appealed) {
+  if (p.are || p.out || p.won) return;
+  p.are = true; p.skip = 0; // the courts are finished with you: no "year in the courts" to come
+
+  if (appealed) {
+    const t = "The judge did not believe you. No further appeal.";
+    yield { type: "show", p, card: { kind: "Court", id: "appeal_dismissed", title: "Appeal dismissed", text: t, line: t, eff: "−2 Sanity" } };
+    this.log(p, "has no appeal left.", "bad"); this.sanity(p, -2);
+    if (p.out) return;
+  }
+  const t2 = "You have 21 days to leave your room. You may not work.";
+  yield { type: "show", p, card: { kind: "Support", id: "support_stops", title: "Your support stops", text: t2, line: t2, eff: "−1 Sanity a year" } };
+  this.log(p, "is appeal rights exhausted: no support, no right to work, must report.", "bad");
+};
+G.areYear = function* (p) {
+  const t = "No support and no right to work.";
+  yield { type: "show", p, card: { kind: "Support", id: "still_no_support", title: "Still no support", text: t, line: t, eff: "−1 Sanity" } };
+  this.log(p, "has no support and no right to work. Loses 1 Sanity.", "bad"); this.sanity(p, -1);
+  if (p.out) return;
+  const r = this.d6();
+  yield { type: "show", p, card: D(r, "Reporting day", r === 1 ? "1: you are taken to a detention centre. Roll again to see whether you are removed." : "You sign the book. Nobody looks up. Back in a month.", r !== 1) };
+  if (r !== 1) { this.log(p, `rolls ${r} on reporting day: signs in and goes.`); return; }
+  this.log(p, "rolls 1 on reporting day: detained.", "bad");
+  const r2 = this.d6();
+  yield { type: "show", p, card: D(r2, "Detained", r2 <= 2 ? "1 or 2: you are removed from the UK." : "3 or more: released. Back to reporting. Lose 2 Sanity.", r2 > 2) };
+  if (r2 <= 2) { this.remove(p, `rolls ${r2}: removed from the UK.`); return; }
+  this.log(p, `rolls ${r2}: released. Loses 2 Sanity.`, "bad"); this.sanity(p, -2);
 };
 G.challengeCost = function (p, kind, how) {
   const off = p.route.legalAid && kind !== "review" ? 0 : kind === "review" ? FEES.adminReview : kind === "appeal" ? TRIBUNAL : kind === "coa" ? COA_COURT : JR_COURT;

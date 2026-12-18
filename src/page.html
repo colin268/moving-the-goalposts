@@ -500,7 +500,7 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const BAND = { Court: ["#37474f", "The courts"], Granted: ["#1f7a3a", "Home Office"], Refused: ["#c8102e", "Home Office"], Delay: ["#b85c00", "Home Office"], Lawyer: ["#37474f", "Home Office"], Rule: ["#1d1d1d", "Statement of Changes · affects everyone"],
-  Good: ["#00695c", "Life · good"], Bad: ["#6d4c41", "Life · bad"], Choice: ["#2e5f8a", "Life · your choice"], LawyerCheap: ["#7a5c00", "Your lawyer · Cheap pile"], LawyerExpensive: ["#5b2a86", "Your lawyer · Expensive pile"], LawyerAI: ["#455a64", "No lawyer · a chatbot"], Pay: ["#8a6d00", "Wages"], Hearing: ["#3e4a89", "At the hearing"], Reshuffle: ["#1f7a3a", "Ministerial reshuffle · your route"], Transitional: ["#1d1d1d", "Statement of Changes · your application"] };
+  Good: ["#00695c", "Life · good"], Bad: ["#6d4c41", "Life · bad"], Choice: ["#2e5f8a", "Life · your choice"], LawyerCheap: ["#7a5c00", "Your lawyer · Cheap pile"], LawyerExpensive: ["#5b2a86", "Your lawyer · Expensive pile"], LawyerAI: ["#455a64", "No lawyer · a chatbot"], Pay: ["#8a6d00", "Wages"], Hearing: ["#3e4a89", "At the hearing"], Reshuffle: ["#1f7a3a", "Ministerial reshuffle · your route"], Transitional: ["#1d1d1d", "Statement of Changes · your application"], Support: ["#c8102e", "Home Office"] };
 const STAMP = { Granted: ["GRANTED", "#1f7a3a"], Refused: ["REFUSED", "#c8102e"], Delay: ["DELAYED", "#b85c00"] };
 const AINAMES = ["Amira", "Tomasz", "Grace"];
 // ---- The real figures: one list feeds the markers on cards, the facts page and the end-of-game box ----
@@ -761,7 +761,7 @@ function nextApply(p) {
   if (!st) return "";
   if (p.skip) return `In the courts until ${G.year() + p.skip}`;
   if (p.pending || (req && req.type === "show" && pausable(req) && LETTER.includes(req.card.kind))) return "Waiting for a decision";
-  if (p.refused) return "Refused";
+  if (p.refused) return p.are ? "Appeal rights exhausted" : "Refused";
   if (st.asylum) return "Waiting for an asylum decision";
   const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0, left = Math.max(0, G.waitNeeded(p) - p.waited);
   return left > 50 ? `${st.name}: never` : left + after === 0 ? `You can apply for ${st.name}` : `Next: ${st.name}, ${G.year() + after + left}`;
@@ -912,7 +912,7 @@ function statusLine(p) {
   if (p.won) return ["British citizen", "ok"];
   if (p.out) return [outShort(p), p.wentHome ? "ok" : "bad"];
   if (si >= 0 && p.stage > si) return ["Indefinite leave to remain", "ok"];
-  if (p.routeKey === "asylum" && p.stage === 0) return [p.refused && !p.skip ? "Refused asylum seeker, on immigration bail" : "Asylum seeker, on immigration bail", "wait"];
+  if (p.routeKey === "asylum" && p.stage === 0) return [p.are ? "Refused: no support, no right to work, must report" : p.refused && !p.skip ? "Refused asylum seeker, on immigration bail" : "Asylum seeker, on immigration bail", "wait"];
   if (p.refused && !p.skip) return ["Refused: your status depends on what you do next", "bad"];
   if (p.lapsed && !p.pending) return ["No permission to stay: your leave expired", "bad"];
   if (p.pending || p.skip) return ["Leave extended by section 3C while you wait", "wait"];
@@ -1063,7 +1063,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null, newTurn = false;
-const SAVE_KEY = "mtg_save_v100"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v106"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
@@ -1262,7 +1262,7 @@ function journeyHTML(p) {
     const done = i < p.stage || p.won, now = !done && i === p.stage, add = p.addWait[i];
     let what;
     if (done) what = p.skippedGrad && i === 0 && p.routeKey === "student" ? "Skipped: sponsored straight away" : `Granted ${yrs[i]}`;
-    else if (now && p.out) what = p.removed ? "You were removed" : p.wentHome ? "You went home" : p.gradExpired ? "Your Graduate visa ended" : dropped(p) ? "You dropped out" : "You left the UK";
+    else if (now && p.out) what = p.removed ? "You were removed" : p.wentHome ? "You went home" : p.gradExpired ? "Your Graduate visa ended" : p.absconded ? "You stopped reporting" : dropped(p) ? "You dropped out" : "You left the UK";
     else if (now && p.pending) what = "Applied: waiting for a decision";
     else if (now && p.skip) what = `In the courts: back in ${yrs[i]}`;
     else if (now && p.refused) what = "Refused: decide what to do next";
@@ -1290,6 +1290,7 @@ function deckLabel(t) {
   if (k === "LawyerCheap" || k === "LawyerExpensive") return "Your lawyer";
   if (k === "LawyerAI") return "Your chatbot";
   if (k === "Pay") return "Your wages";
+  if (k === "Court") return "The courts";
   if (["Good", "Bad", "Choice"].includes(k)) return "Life";
   return "Home Office";
 }
@@ -1366,7 +1367,7 @@ function yearSummary(p) {
 }
 function fileHTML(p, isCur) {
   const st = p.route.stages;
-  const status = p.won ? `British citizen (${G.v.firstYear + p.wonRound - 1})` : p.removed ? "Removed from the UK" : p.out ? outShort(p) : p.skip ? "A year in the courts" : p.pending ? "Waiting for a Home Office decision" : p.refused ? `Refused: may reapply for ${st[p.stage].name}` : st[p.stage].asylum ? "Waiting for an asylum decision" : p.convictBar && st[p.stage].settle ? "Settlement: barred by a conviction" : (l => l > 0 ? `${st[p.stage].name}: ${l} more year${l > 1 ? "s" : ""} to wait` : `You can apply for ${st[p.stage].name}`)(G.waitNeeded(p) - p.waited);
+  const status = p.won ? `British citizen (${G.v.firstYear + p.wonRound - 1})` : p.removed ? "Removed from the UK" : p.out ? outShort(p) : p.skip ? "A year in the courts" : p.pending ? "Waiting for a Home Office decision" : p.are ? "Appeal rights exhausted" : p.refused ? `Refused: may reapply for ${st[p.stage].name}` : st[p.stage].asylum ? "Waiting for an asylum decision" : p.convictBar && st[p.stage].settle ? "Settlement: barred by a conviction" : (l => l > 0 ? `${st[p.stage].name}: ${l} more year${l > 1 ? "s" : ""} to wait` : `You can apply for ${st[p.stage].name}`)(G.waitNeeded(p) - p.waited);
   const pips = Array.from({ length: 10 }, (_, i) => `<i class="${i < p.sanity ? "" : "off"}"></i>`).join("");
   return `<div class="file${isCur && !p.ai ? " me" : ""}${p.out ? " out" : ""}${p.won ? " won" : ""}"><h3><span>${esc(p.name)}</span><span style="font-weight:400;font-size:13px">${p.ai ? "computer" : ""}</span></h3>
   <div class="rt">${esc(p.route.name)}${p.hh > 1 ? " · family of four" : ""}</div>
@@ -1412,7 +1413,7 @@ function deskHTML() {
   if (req.type === "turnEnd") {
     const next = G.players.filter(q => !q.ai && !q.out && !q.won);
     const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
-    return `${headHTML(p)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML()}${yearSummary(p)}<div class="next"><button class="red" data-a="">${label}</button></div>`;
+    return `${headHTML(p)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML()}${yearSummary(p)}<div class="next"><button class="red" data-a="">${label}</button></div>`;
   }
   if (req.type === "show" && pausable(req)) return `${headHTML(p)}${tableHTML()}<p class="autobox"><label><input type="checkbox" id="autoReveal"> Roll dice and turn cards over for me</label></p>`;
   if (req.type === "show") return `${headHTML(p)}${tableHTML()}<div class="next"><button class="red" data-a="">Continue</button></div>`;
@@ -1420,17 +1421,17 @@ function deskHTML() {
 }
 // An asylum seeker or refugee who runs out of Sanity does not "leave the UK": they drop out of the system.
 const dropped = p => p.routeKey === "asylum" && !p.removed && !p.leftAccused;
-const outShort = p => p.removed ? "Removed from the UK" : p.wentHome ? "Graduated and went home" : p.gradExpired ? "Graduate visa ended" : dropped(p) ? "Dropped out" : "Left the UK";
+const outShort = p => p.removed ? "Removed from the UK" : p.wentHome ? "Graduated and went home" : p.gradExpired ? "Graduate visa ended" : p.absconded ? "Stopped reporting" : dropped(p) ? "Dropped out" : "Left the UK";
 function endHTML() {
   const hs = G.players.filter(p => !p.ai), me = hs[0];
   const made = G.players.filter(p => p.won).sort((a, b) => a.wonRound - b.wonRound);
   let head;
-  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? "Nobody would sponsor you before your Graduate visa ran out, so you left the UK." : me.out ? (me.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
+  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? "Nobody would sponsor you before your Graduate visa ran out, so you left the UK." : me.out ? (me.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : me.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
   else head = made.length > 1 ? `${made.map(p => p.name).join(", ")} made it. ${made[0].name} got there first.` : made.length ? `${made[0].name} made it.` : "Nobody made it.";
   const yrs = me.won ? me.wonRound : me.hist.length;
   const tiles = [["Years", yrs], ["Home Office fees", fmt(me.stats.paidHO)], ["Health surcharge", fmt(me.stats.paidIHS)], ["Lawyers and costs", fmt(me.stats.paidLaw)], ["Refusals", me.stats.refusals]];
   const paidAll = me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw, rf = me.stats.refusals;
-  const share = `Moving the Goalposts: I spent ${yrs} years ${paidAll > 0 ? `and ${fmt(paidAll)} ` : ""}on the ${me.route.name} route${me.hh > 1 ? " with my family" : ""}, ${rf ? `got refused ${rf === 1 ? "once" : rf === 2 ? "twice" : rf + " times"}, ` : ""}${paidAll > 0 ? "" : `ended with Sanity ${me.sanity}/10, `}and ${me.won ? "became British" : me.removed ? "was removed from the UK" : me.wentHome ? "graduated and went home" : me.gradExpired ? "left the UK when my Graduate visa ran out" : me.out ? (me.leftAccused ? "left the UK after being accused of cheating on an English test" : dropped(me) ? "dropped out of the system" : "gave up and left the UK") : me.convictBar ? "can never settle, because of a minor driving conviction" : "was still waiting at the end" + (G.yearsToSettle(me, true) ? `, with settlement possible in ${G.year() + G.yearsToSettle(me, true)}` : "")}.`;
+  const share = `Moving the Goalposts: I spent ${yrs} years ${paidAll > 0 ? `and ${fmt(paidAll)} ` : ""}on the ${me.route.name} route${me.hh > 1 ? " with my family" : ""}, ${rf ? `got refused ${rf === 1 ? "once" : rf === 2 ? "twice" : rf + " times"}, ` : ""}${paidAll > 0 ? "" : `ended with Sanity ${me.sanity}/10, `}and ${me.won ? "became British" : me.removed ? "was removed from the UK" : me.wentHome ? "graduated and went home" : me.gradExpired ? "left the UK when my Graduate visa ran out" : me.out ? (me.leftAccused ? "left the UK after being accused of cheating on an English test" : me.absconded ? "stopped reporting and was listed as an absconder" : dropped(me) ? "dropped out of the system" : "gave up and left the UK") : me.convictBar ? "can never settle, because of a minor driving conviction" : "was still waiting at the end" + (G.yearsToSettle(me, true) ? `, with settlement possible in ${G.year() + G.yearsToSettle(me, true)}` : "")}.`;
   const tot = fmt(me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw), yEnd = G.v.firstYear + yrs - 1;
   let doc;
   if (me.won) doc = `<div class="doc invite"><div class="dk">Invitation</div><p class="dt">Citizenship ceremony</p><p>Applicant: <b>${esc(me.name)}</b> · ${esc(caseRef(me))}</p><p>You are invited to swear or affirm your allegiance and pledge your loyalty. You have already paid for the ceremony. Please bring photo ID and nothing else you would mind losing.</p><p class="small">Total paid to get here: <b>${tot}</b> over ${yrs} years.</p></div>`;
