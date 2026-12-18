@@ -215,6 +215,8 @@ dialog .close{position:sticky;bottom:0;background:var(--paper);padding:12px 24px
 .deskhead .nums{display:flex;flex-wrap:wrap;gap:4px 16px}
 .deskhead .san{display:inline-flex;gap:6px;align-items:center}
 .journey{background:rgba(0,0,0,.18);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.slimhead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px}.slimhead .sname{font-size:16px}
+.slimhead+.journey{padding:6px 12px;margin-bottom:10px}.slimhead+.journey details.jfull{margin-top:0}
 .journey .jt{font-weight:800;font-size:14px;margin-bottom:6px}.journey .jt small{font-weight:400;opacity:.75;font-size:12px;margin-left:6px}
 .journey ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px}
 .journey li{position:relative;display:grid;align-content:start;grid-template-columns:16px 1fr;column-gap:8px;font-size:14px;line-height:1.25}
@@ -311,6 +313,37 @@ button.card.sealed{font:inherit;color:var(--ink);text-align:left;cursor:pointer;
 .lb-sym{font-size:34px;font-weight:800;letter-spacing:.04em}.lb-in b{font-size:17px}.lb-in span{font-size:13px}.lawback .tap{color:#ffd166!important}
 .court{background:#eef0ee!important;min-height:200px;text-align:center!important;display:flex!important;flex-direction:column;align-items:center;gap:4px;padding-bottom:12px!important}
 .court .band{align-self:stretch;text-align:left}.court .gavel{font-size:46px;line-height:1;margin:14px 0 4px;color:#37474f}.court b{font-size:19px}.court span{font-size:13.5px;padding:0 10px}
+.handnote{font-size:14px;opacity:.85;margin:4px 0 0}
+.handgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+@media(min-width:720px){.handgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.hcard{height:320px}}
+.hcard{height:290px;position:relative;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:3px solid transparent;border-radius:10px;padding:0;overflow:visible;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s,opacity .15s}
+.hcard .hb{background:#b85c00;color:#fff;font-size:11px;font-weight:700;padding:6px 10px;border-radius:7px 7px 0 0}
+.hcard .hin{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.hcard b{font-size:15px;line-height:1.15}
+.hcard .d{font-size:12.5px;line-height:1.35}
+.hcard .cost{margin-top:auto;align-self:flex-start;background:#ece6d6;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:800}
+.hcard .cost.gain{background:#e3f3e7;color:#1f6a35}.hcard .cost.none{visibility:hidden}
+.hcard .tag{align-self:flex-start;font:700 11px/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#8a6d00;margin-top:-3px}
+.hcard .hin{overflow:hidden}
+.hcard details.more{margin:0 10px 8px;font:13px/1.35 system-ui,sans-serif;color:#3d3326;border-top:1px solid #d8d0bd;padding-top:5px}
+.hcard details.more summary{color:#2e5f8a;font:600 12.5px/1.3 system-ui,sans-serif;cursor:pointer;list-style:none}
+.hcard details.more summary::before{content:"▸ "}.hcard details.more[open] summary::before{content:"× "}
+.hcard details.more .mp{position:absolute;left:0;right:0;top:0;bottom:32px;padding:10px 12px;background:var(--paper);overflow:auto;z-index:4;border-radius:8px 8px 0 0;border-bottom:1px solid #d8d0bd;font-size:12.5px}
+.hcard details.more .mp p{margin:0}
+.hcard[aria-pressed="true"]{border-color:#ffd166;transform:translateY(-8px);box-shadow:0 14px 28px rgba(0,0,0,.5)}
+.hand.picked .hcard[aria-pressed="false"]{opacity:.65}
+@media(prefers-reduced-motion:reduce){.hcard{transition:none}}
+.decks{margin:2px 0 12px}.decks .dlbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;opacity:.75;margin-bottom:4px}
+.drow{display:flex;gap:16px;flex-wrap:wrap}
+.deck{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:4px 6px;border-radius:10px;color:inherit;font:inherit;opacity:.5}
+.deck .pile{width:52px;height:73px;border-radius:7px;background:var(--dc);border:3px solid #fffdf7;box-shadow:3px 3px 0 rgba(0,0,0,.3),6px 6px 0 rgba(0,0,0,.22);display:grid;place-items:center}
+.deck b{font-size:12px;line-height:1.1}
+.deck.live{opacity:1;cursor:pointer}.deck.live b{color:#ffd166}
+.card.ghost{border:2px dashed rgba(244,241,232,.4);background:none;box-shadow:none;display:grid;place-items:center;text-align:center;color:inherit;opacity:.75;font-size:13px;padding:10px}
+.card.sealed.back{background:var(--bc);border:4px solid #fffdf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;color:#fffdf7;font:inherit;padding:12px}
+.card.sealed.back .tap{font-weight:800;font-size:15px;color:#fffdf7}
+.slot.flipin .card{animation:none}
+@media(prefers-reduced-motion:no-preference){.card.sealed.back.flipping{animation:flipy .42s ease-in forwards}.slot.flipin .card{animation:flipIn .38s ease-out}@keyframes flipIn{from{transform:perspective(700px) rotateY(90deg)}}}
 @media(prefers-reduced-motion:no-preference){.lawback:not(.flipping){animation:nudge 2.4s ease-in-out infinite}.lawback.flipping{animation:flipy .42s ease-in forwards}@keyframes flipy{to{transform:perspective(600px) rotateY(90deg)}}
 .court:not(.banging) .gavel{display:inline-block;animation:sway 2.2s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}.court.banging .gavel{animation:bang .3s ease-in 2}@keyframes bang{50%{transform:translateY(8px) scale(1.15)}}}
 .doc.cert{background:linear-gradient(180deg,#fffdf4,#f7f0dc);border:6px double #8a6d00;text-align:center}.doc.cert .dt{font:700 26px/1.2 Georgia,serif;margin:6px 0 10px}
@@ -320,10 +353,31 @@ button.card.sealed{font:inherit;color:var(--ink);text-align:left;cursor:pointer;
 .chips2 .wage{background:#fff3c4;color:#4a3a00;font-weight:700}
 .fx{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px 0}.card.mid .fx{padding:2px 12px 10px}.card.mid .fx.none{padding:2px 12px 10px}.fx span{font:700 12.5px/1.2 system-ui,sans-serif;border-radius:11px;padding:2px 8px}
 .fx .down{background:#fde4e7;color:#8f0b20}.fx .up{background:#e2f4e8;color:#145c2a}.fx.none{font:600 12px/1.2 system-ui,sans-serif;color:#6b6f72;padding:6px 12px 0}
-.card.mid:has(.stamp){padding-bottom:58px}
+.card.mid .stamp{bottom:58px;pointer-events:none;z-index:2}
+.slot>.card.mid{padding-bottom:4px}
 /* every card on the table is the same shape: rows line up, and "How this card works" sits at the foot of each card */
 .tableau{align-items:stretch}.slot{display:flex;flex-direction:column}.slot>.card{flex:1 1 auto}
-.card.mid,.slot>button.card.sealed{min-height:300px}.card.mid details.more{margin-top:auto}
+/* one playing-card size on the table: text that does not fit is cut, and the whole of it is under "How it works" */
+.slot>.card,.slot>button.card.sealed,.slot>.card.ghost{height:340px;min-height:0}
+@media(min-width:720px){.slot>.card,.slot>button.card.sealed,.slot>.card.ghost{height:360px}}
+.card.mid .dieWrap{padding:8px 0 0}.card.mid .dieWrap svg{width:56px;height:56px}
+.slot>.card,.slot>button.card.sealed{flex:0 0 auto;box-sizing:border-box}
+.hcard{box-sizing:border-box}
+.slot .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot>.rollme .dieWrap{padding:8px 0 2px}.slot>.rollme .die{width:62px;height:62px}
+.slot>.rollme .need{font-size:13px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.card.mid .sub{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:0}
+.card.mid .x{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card.mid .over{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.mid .t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* a cut line must not peep out of the bottom padding: the space below clamped text is a border, which clipping leaves alone */
+.card.mid .t{padding-bottom:0;border-bottom:4px solid transparent}.card.mid .x{padding-bottom:0;border-bottom:10px solid transparent}.card.mid .over{padding-bottom:0;border-bottom:6px solid transparent}.card.mid .sub{border-bottom:12px solid transparent}.card.mid details.more{margin-top:auto}
+/* "How it works" opens over the card, not below it, so the card keeps its size */
+.card.mid details.more .mp{position:absolute;left:0;right:0;top:0;bottom:40px;padding:10px 12px;background:var(--paper);overflow:auto;z-index:4;border-radius:8px 8px 0 0;border-bottom:1px solid #d8d0bd;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.card.mid details.more .mp>:first-child{margin-top:0}
+.card.mid details.more[open]>summary{margin-bottom:0}
+.card.mid details.more[open] summary::before{content:"× "}
+
 .slot .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.slot .lbl{font-size:10.5px;letter-spacing:0}}
 @media(max-width:600px){.card.mid,.slot>button.card.sealed{min-height:270px}}
@@ -355,12 +409,34 @@ button.card.sealed{font:inherit;color:var(--ink);text-align:left;cursor:pointer;
 .fact{border-top:1px solid var(--rule);padding:8px 0;scroll-margin-top:8px}.fact h4{margin:4px 0;font-size:15px}.fact p{margin:4px 0;font-size:14px}.fact .srcs{font-size:13px;color:#5b6266}.fact .srcs a{color:#1d4f7a}
 .fact.hl{background:#fffaf0;box-shadow:-12px 0 0 #fffaf0,12px 0 0 #fffaf0;border-left:4px solid #b8860b;padding-left:8px}
 .realbox{margin:14px 0;padding:12px 16px;border:1px solid #1d4f7a;border-radius:10px;background:#eef5fb;color:#1a1a1a}.realbox h3{margin:0 0 6px;font-size:17px}.realbox ul{margin:0 0 10px;padding-left:20px}.realbox li{margin:4px 0;font-size:15px}
-body.ingame{padding-top:var(--sbh,62px)}
+html:has(body.ingame){scroll-padding-top:calc(var(--sbh,62px) + 8px);scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.ingame{padding-top:var(--sbh,62px);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#actbar{position:fixed;left:0;right:0;bottom:0;z-index:56;background:rgba(11,34,38,.96);box-shadow:0 -2px 12px rgba(0,0,0,.35);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+#actbar[hidden]{display:none}
+#goBtn{width:100%;max-width:480px;min-height:52px;border:0;border-radius:14px;background:#c8102e;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #7d0a1d;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;line-height:1.2}
+#goBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #7d0a1d}
+#goBtn.hint{background:#ffd166;color:#15181a;box-shadow:0 3px 0 #b08a2c}
+#goBtn[disabled]{opacity:.6;cursor:default}
+#goBtn .gi{font-size:20px;line-height:1}
+body.ingame #desk .next{display:none}
+body.ingame #jump{display:none}
+#statusbar .sb2{display:none!important}
+.hcard.played{transform:translateY(-14px) scale(1.04);box-shadow:0 0 0 4px #ffd166,0 10px 24px rgba(0,0,0,.3);transition:transform .18s,box-shadow .18s}
 #statusbar{position:fixed;top:0;left:0;right:0;z-index:55;background:#0b2226;color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.45);padding:6px 12px 8px;font-size:14px;line-height:1.3}
 #statusbar .sb1{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:1040px;margin:0 auto}
 #statusbar .sb1 b{font-weight:800}#statusbar .sbgoal{color:#ffd166;font-weight:600}
 #statusbar .flash{display:flex;gap:4px;flex:none}#statusbar em{font-style:normal;font-weight:800;font-size:12px;border-radius:10px;padding:1px 7px}#statusbar em.down{background:#c8102e}#statusbar em.up{background:#1f7a3a}
 #statusbar .sb2{max-width:1040px;margin:5px auto 0;display:flex;gap:3px 10px;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center}
+#statusbar .steps{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 3px;margin:4px auto 0;font-size:11.5px;font-weight:700;line-height:1.2}
+#statusbar .steps span{padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);white-space:nowrap}
+#statusbar .steps span.done{color:#9fd8ae}#statusbar .steps span.done::before{content:"✓ "}
+#statusbar .steps span.skip{color:rgba(255,255,255,.4);text-decoration:line-through}
+#statusbar .steps span.now{background:#fffdf7;color:#0b2226}
+#statusbar .steps i{font-style:normal;opacity:.45}
+.tallyc{background:#f3efe4}.tallyc .tout{padding:8px 12px 0;font-weight:800;font-size:15px;line-height:1.25}
+.tallyc ul.tl{list-style:none;margin:8px 0 0;padding:0 12px;font-weight:800;font-size:17px;line-height:1.5}.tallyc ul.tl .up{color:#1f7a3a}.tallyc ul.tl .down{color:#b0122a}
+.tallyc .tsave{margin:8px 12px 0;padding-top:8px;border-top:2px solid #0b2226;font-size:14px}.tallyc .tsave b{font-size:18px}
+.tallyc .mp ul{margin:0 0 8px;padding-left:16px}.tallyc details.more{margin-top:auto}
 #statusbar .sbwho{background:#fff;color:#0b2226;font-weight:800;border-radius:10px;padding:0 8px}
 #statusbar .act{border:0;min-height:0;line-height:1.25;font-family:inherit;cursor:pointer;background:#ffd166;color:#1a1a1a;border-radius:14px;padding:3px 12px;font-size:15px;font-weight:800}
 #statusbar .sb2 span{font-size:13.5px;opacity:.9}
@@ -392,6 +468,204 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
 #coach .ring{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);outline:3px solid #ffd166;transition:all .25s}
 #coach .tipbox{position:fixed;pointer-events:auto;background:#fff;color:#1a1a1a;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:16px;line-height:1.4}
 #coach .tipbox p{margin:0 0 10px}#coach .cb{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* ===== The table: one card at a time (18 December 2026) ===== */
+body.stmode{overflow:hidden}
+body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,body.stmode #jump,body.stmode #minibar,body.stmode #coach{display:none!important}
+#stg{position:fixed;inset:0;z-index:40;background:#082226;color:#fff;font-family:"Public Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#stg[hidden]{display:none}
+#stg button{font:inherit}
+#stg .st-app{position:absolute;inset:0;overflow:clip;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:#0f3a40}
+@media (min-width:600px){#stg .st-app{box-shadow:0 0 40px rgba(0,0,0,.5)}}
+/* top bar */
+#stg .st-top{background:#0b2226;padding:calc(8px + env(safe-area-inset-top)) 10px 7px 12px;box-shadow:0 2px 12px rgba(0,0,0,.45);z-index:5}
+#stg .st-r1{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.2}
+#stg .st-r1>span{white-space:nowrap}
+#stg .st-r1 b{font-weight:800}
+#stg .st-r1 .st-yr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stg .st-r1 .st-yr small{opacity:.7;font-size:12px}
+#stg .st-chip{position:relative}
+#stg .st-menu{flex:none;width:34px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff;font-size:17px;line-height:1;cursor:pointer;padding:0}
+#stg .st-flash{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);font-size:11px;font-weight:800;border-radius:9px;padding:1px 7px;white-space:nowrap;animation:stfl 1.9s forwards;z-index:6;pointer-events:none}
+#stg .st-flash.up{background:#1f7a3a}#stg .st-flash.down{background:#c8102e}
+@keyframes stfl{0%{opacity:0;transform:translate(-50%,-4px)}15%{opacity:1;transform:translate(-50%,2px)}75%{opacity:1}100%{opacity:0}}
+#stg .st-pulse{animation:stpu .6s}
+@keyframes stpu{40%{transform:scale(1.25)}}
+#stg .st-r2{display:flex;align-items:center;gap:10px;margin-top:7px;min-height:33px}
+#stg .st-r2 .st-law{flex:none;font-size:12px;line-height:1.2;color:rgba(255,255,255,.75);white-space:nowrap}
+#stg .st-r2 .st-law b{display:block;color:#fff;font-size:13px}
+#stg .st-strip{flex:1;min-width:0;display:flex;gap:3px;min-height:33px;align-items:center;overflow-x:auto;scrollbar-width:none}
+#stg .st-strip::-webkit-scrollbar{display:none}
+#stg .st-strip .st-lbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-right:3px;white-space:nowrap}
+#stg .st-mini{flex:0 0 auto;width:23px;height:33px;border-radius:4px;background:#fffdf7;border:0;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4);animation:stin .35s}
+#stg .st-mini i{display:block;height:9px}
+#stg .st-mini span{display:block;font-size:12px;line-height:22px;text-align:center;color:#15181a}
+#stg .st-mini.landed{animation:stpop .3s}
+@keyframes stpop{50%{transform:scale(1.35)}}
+@keyframes stin{from{transform:translateY(30px) scale(1.6);opacity:0}}
+/* stage */
+#stg .st-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px;position:relative;min-height:0}
+#stg.flying .st-stage{z-index:7}
+#stg .st-cap{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffd166;text-align:center;min-height:15px}
+#stg .st-goal{font-size:12px;color:rgba(255,255,255,.7);text-align:center;margin:2px 0 8px;min-height:15px}
+#stg .st-slot{perspective:1200px;width:min(300px,78vw,calc((100vh - 360px) * .7));width:min(300px,78vw,calc((100dvh - 360px) * .7));aspect-ratio:5/7;position:relative;cursor:pointer;flex:none;outline:none}
+#stg .st-slot:focus-visible{box-shadow:0 0 0 3px #fff;border-radius:14px}
+#stg .st-slot.wide{width:min(340px,88vw);aspect-ratio:auto;height:min(500px,calc(100vh - 300px));height:min(500px,calc(100dvh - 300px))}
+#stg .st-slot.wide~.st-res{display:none}
+#stg .st-res{min-height:58px;margin-top:6px;text-align:center;font-size:15px;line-height:1.35;max-width:340px;width:100%}
+/* a card on the stage: the game's own card, at table size */
+#stg .st-card{position:absolute;inset:0;border-radius:14px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.3,.5,1)}
+#stg .st-card.down{transform:rotateY(180deg)}
+#stg .st-face,#stg .st-back{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#stg .st-face>.card{position:absolute;inset:0;width:auto;height:auto;min-height:0;margin:0;flex:none;opacity:1;animation:none;border-radius:14px;padding-bottom:46px;overflow:hidden;box-shadow:none}
+#stg .st-face>.card .band{font-size:12px;padding:9px 14px;letter-spacing:.04em}
+#stg .st-face>.card .t{font-size:22px;line-height:1.15;padding:13px 15px 6px}
+#stg .st-face>.card .x{font-size:16px;line-height:1.4;padding:0 15px 8px}
+#stg .st-face>.card .fx{margin:4px 15px 6px;display:flex;flex-wrap:wrap;gap:5px}
+#stg .st-face>.card .fx span{font-size:13px;font-weight:800;border-radius:10px;padding:2px 9px;color:#fff}
+#stg .st-face>.card .fx span.up{background:#1f7a3a}#stg .st-face>.card .fx span.down{background:#c8102e}
+#stg .st-face>.card .fx.none{font-size:13px;color:#6b6f72;font-weight:700}
+#stg .st-face>.card .over,#stg .st-face>.card .sub{margin:6px 15px;font-size:14px;line-height:1.35}
+#stg .st-face>.card .stamp{font-size:22px;right:14px;bottom:22px}
+#stg .st-face>.card details.more{position:static;margin:6px 15px 8px}
+#stg .st-face>.card details.more summary{font-size:14px;display:inline-block;padding:4px 0}
+#stg .st-face>.card details.more .mp{bottom:40px;font-size:14px;line-height:1.4;padding:12px 15px}
+#stg .st-face>.card .rf{margin:6px 15px}
+#stg .st-face>.card::after{content:"";position:absolute;left:50%;bottom:58px;width:30%;aspect-ratio:1;transform:translateX(-50%);opacity:.12;background:var(--wm) center/contain no-repeat;pointer-events:none}
+#stg .st-face>.card.fit1 .t{font-size:19px;padding-top:10px}#stg .st-face>.card.fit1 .x{font-size:14.5px;line-height:1.35}#stg .st-face>.card.fit1 .over{font-size:13px}
+#stg .st-face>.card.fit2 .t{font-size:17px}#stg .st-face>.card.fit2 .x{font-size:13.5px;line-height:1.3}#stg .st-face>.card.fit2 .over{font-size:12.5px;margin:4px 15px}#stg .st-face>.card.fit2 .band{padding:6px 14px}
+#stg .st-face>.card.fit3{padding-bottom:30px}#stg .st-face>.card.fit3 .t{font-size:16px;padding:9px 13px 4px}#stg .st-face>.card.fit3 .x{font-size:12.5px;line-height:1.28;padding:0 13px 6px}#stg .st-face>.card.fit3 .over,#stg .st-face>.card.fit3 .sub{font-size:12px;margin:4px 13px}#stg .st-face>.card.fit3 .band{padding:5px 13px}#stg .st-face>.card.fit3 details.more{margin:4px 13px 6px}
+#stg .st-back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;border:6px solid #fffdf7;color:#fffdf7;font-weight:800;letter-spacing:.06em;font-size:13px;text-transform:uppercase;text-align:center;padding:10px}
+#stg .st-back svg{width:72px;height:62px}
+#stg .st-back .st-big{font-size:46px;letter-spacing:0;line-height:1}
+#stg .st-back small{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;opacity:.85}
+#stg .st-deal{animation:stdeal .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes stdeal{from{transform:translateY(60vh) rotate(-12deg)}}
+#stg .st-deal.down{animation:stdealdown .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes stdealdown{from{transform:translateY(60vh) rotate(-12deg) rotateY(180deg)}}
+#stg .st-fade{animation:stfade .3s}
+@keyframes stfade{from{opacity:0}}
+#stg .st-slot.act .st-card:not(.down) .st-face,#stg .st-slot.act .st-card.down .st-back,#stg .st-slot.act .st-sheet,#stg .st-slot.act .st-banner,#stg .st-slot.act .st-mat{box-shadow:0 0 0 4px #ffd166,0 10px 30px rgba(0,0,0,.45);animation:stglow 1.6s infinite}
+@keyframes stglow{50%{box-shadow:0 0 0 7px rgba(255,209,102,.55),0 10px 30px rgba(0,0,0,.45)}}
+/* banners, mats and sheets: things on the table that are not cards */
+#stg .st-banner,#stg .st-mat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:16px}
+#stg .st-banner .st-yr2{font-size:76px;font-weight:900;color:#ffd166;line-height:1}
+#stg .st-banner .st-ln{font-family:"Special Elite",ui-monospace,monospace;font-size:17px;line-height:1.4;margin-top:12px;max-width:270px}
+#stg .st-banner .paycoin{width:150px;height:150px}
+#stg .st-banner h3{margin:10px 0 0;font-size:22px}
+#stg .st-mat .st-die{width:110px;height:110px}
+#stg .st-mat h3{margin:0 0 14px;font-size:21px}
+#stg .st-mat .st-need{margin-top:14px;font-size:15px;color:rgba(255,255,255,.85);max-width:260px}
+#stg .st-sheet{position:absolute;inset:0;background:#fdf6d8;color:#15181a;border-radius:6px;padding:16px 16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow-y:auto;overscroll-behavior:contain;text-align:left;font-size:15px;line-height:1.4}
+#stg .st-sheet h3{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#7a6a3a}
+#stg .st-sheet .st-o{font-size:20px;font-weight:800;line-height:1.2;margin:0 0 8px}
+#stg .st-sheet p{margin:0 0 8px}
+#stg .st-sheet ul{margin:0 0 8px;padding-left:18px}
+#stg .st-sheet li{margin:0 0 4px}
+#stg .st-sheet .slot.tally{width:auto;margin:0}
+#stg .st-sheet .slot.tally .lbl{display:none}
+#stg .st-sheet .tallyc{position:static;width:auto;min-height:0;padding:0;box-shadow:none;background:none;opacity:1;animation:none;margin:0}
+#stg .st-sheet .tallyc .band{display:none}
+#stg .st-sheet .tout{font-size:20px;font-weight:800;margin:0 0 8px;padding:0}
+#stg .st-sheet .tl{list-style:none;padding:0;margin:0 0 8px}
+#stg .st-sheet .tl li{font-weight:800;font-size:16px}
+#stg .st-sheet .tl li.up{color:#1f7a3a}#stg .st-sheet .tl li.down{color:#c8102e}
+#stg .st-sheet .tsave{border-top:2px solid #15181a;padding-top:6px;font-size:16px}
+#stg .st-sheet details.more{margin:8px 0 0;border-top:1px solid #d8c98f;padding-top:6px}
+#stg .st-sheet details.more .mp{position:static;background:none;padding:6px 0 0;border:0}
+#stg .st-sheet .winbox{margin:0 0 10px;color:#15181a}
+#stg .st-sheet .breakbar{background:#c8102e;color:#fff;border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:14px}
+#stg .st-sheet .ribbon{margin:0 0 10px;font-weight:800;font-size:17px;color:#7a1020;background:none;padding:0}
+#stg .st-sheet.case{background:#fffdf7}
+#stg .st-sheet.case .cfstamp{display:inline-block;transform:rotate(-4deg);border:3px solid #c8102e;color:#c8102e;font-weight:900;font-size:13px;letter-spacing:.08em;padding:2px 8px;border-radius:4px;margin:2px 0 10px}
+#stg .st-sheet.case .st-route{font-size:22px;font-weight:800;margin:0 0 6px}
+#stg .st-sheet details summary{cursor:pointer;color:#1d4f7a;font-weight:700}
+#stg .st-slot.act .st-sheet{animation:none}
+/* the die on the table, under the card it belongs to */
+#stg .st-tray{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+#stg .st-die{flex:0 0 auto;width:58px;height:58px;border:0;padding:0;background:none;cursor:pointer;border-radius:12px;animation:stdrop .5s cubic-bezier(.3,1.5,.5,1)}
+#stg .st-die svg{width:100%!important;height:100%!important;display:block;margin:0}
+#stg .st-die.act{box-shadow:0 0 0 4px #ffd166;animation:stdrop .5s cubic-bezier(.3,1.5,.5,1),stdglow 1.3s .5s infinite}
+@keyframes stdglow{50%{box-shadow:0 0 0 7px rgba(255,209,102,.5)}}
+@keyframes stdrop{from{transform:translateY(-90px) rotate(-200deg);opacity:0}}
+#stg .st-die.tumble{animation:sttumble .7s linear}
+@keyframes sttumble{25%{transform:translate(-14px,-26px) rotate(160deg)}50%{transform:translate(10px,-8px) rotate(330deg)}75%{transform:translate(-4px,-14px) rotate(520deg)}}
+#stg .st-tray .st-need{font-size:14px;line-height:1.3;color:rgba(255,255,255,.88);max-width:240px}
+#stg .st-tray .st-need b{display:block;color:#fff}
+#stg .st-tray .st-need.won b{color:#7ee2a0}#stg .st-tray .st-need.lost b{color:#ff9b9b}
+#stg .st-fxs{display:inline-flex;flex-wrap:wrap;gap:4px;margin:2px 0 0 6px;vertical-align:1px}
+#stg .st-fxs span{font-size:12px;font-weight:800;border-radius:9px;padding:1px 8px;color:#fff}
+#stg .st-fxs span.up{background:#1f7a3a}#stg .st-fxs span.down{background:#c8102e}
+/* your hand */
+#stg .st-hand{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;padding:4px 12px 8px;overflow-y:auto;overscroll-behavior:contain;background:#0f3a40;z-index:3}
+#stg .st-hand[hidden]{display:none}
+#stg .st-hand .st-cap{margin-top:4px}
+#stg .st-prompt{font-size:15px;line-height:1.35;text-align:center;margin:6px auto 4px;max-width:420px}
+#stg .st-prompt .rf{margin:0 0 0 6px;vertical-align:middle}
+#stg .st-cant{font-size:12.5px;line-height:1.35;text-align:center;color:rgba(255,255,255,.7);margin:0 auto 6px;max-width:420px}
+#stg .st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,190px));justify-content:center;gap:12px;margin:auto 0;padding:6px 0}
+#stg .st-grid .hcard{height:auto;min-height:168px;width:100%;border-radius:12px;animation:sthand .4s cubic-bezier(.2,1.2,.4,1) backwards;transition:transform .3s,opacity .3s}
+#stg .st-grid .hcard:nth-child(2){animation-delay:.08s}#stg .st-grid .hcard:nth-child(3){animation-delay:.16s}#stg .st-grid .hcard:nth-child(4){animation-delay:.24s}#stg .st-grid .hcard:nth-child(5){animation-delay:.32s}#stg .st-grid .hcard:nth-child(6){animation-delay:.4s}
+#stg .st-grid .hcard:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
+#stg .st-grid .hcard.played{transform:translateY(-20vh) scale(1.08);opacity:0}
+#stg .st-grid .hcard.gone{opacity:0}
+@keyframes sthand{from{transform:translateY(60vh) rotate(-8deg)}}
+/* bottom: what to tap, and the decks */
+#stg .st-bot{background:rgba(11,34,38,.96);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -2px 12px rgba(0,0,0,.35)}
+#stg .st-hint{min-height:21px;margin-bottom:7px;text-align:center;font-size:15px;font-weight:800;color:#ffd166;line-height:1.3}
+#stg .st-decks{display:grid;grid-template-columns:repeat(3,1fr);align-items:start}
+#stg .st-pile{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:rgba(255,255,255,.7);background:none;border:0;padding:4px 0;cursor:default;-webkit-user-select:none;user-select:none}
+#stg .st-pile i{position:relative;width:42px;height:58px;border-radius:5px;border:2px solid #fffdf7;box-shadow:2px 2px 0 rgba(255,255,255,.35),4px 4px 0 rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+#stg .st-pile i svg{width:24px;height:20px}
+#stg .st-pile.act{cursor:pointer;color:#ffd166}
+#stg .st-pile.act i{animation:stpglow 1.3s infinite}
+@keyframes stpglow{0%,100%{transform:none;box-shadow:0 0 0 3px #ffd166,2px 2px 0 rgba(255,255,255,.35)}50%{transform:translateY(-4px);box-shadow:0 0 0 6px rgba(255,209,102,.5),2px 2px 0 rgba(255,255,255,.35)}}
+#stg .st-pile.lift i{animation:stlift .45s}
+@keyframes stlift{40%{transform:translateY(-8px) rotate(-4deg)}}
+#stg .st-coin{position:fixed;z-index:60;font-size:30px;pointer-events:none}
+/* overlays: a card from this year, and the menu */
+#stg .st-ov{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;padding:20px}
+#stg .st-ov.on{display:flex}
+#stg .st-ov .st-ovc{position:relative;width:min(300px,78vw,calc((100vh - 200px) * .7));aspect-ratio:5/7}
+#stg .st-ov .st-ovr{max-width:320px;text-align:center;margin:12px 0 6px;font-size:14px;line-height:1.35}
+#stg .st-ov small{color:rgba(255,255,255,.6)}
+#stg .st-mn{position:absolute;inset:0;z-index:25;background:#0f3a40;display:none;flex-direction:column;max-width:560px;margin:0 auto}
+#stg .st-mn.on{display:flex}
+#stg .st-mnh{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#0b2226}
+#stg .st-mnh b{font-size:16px}
+#stg .st-mnb{flex:1;overflow-y:auto;padding:12px 14px 24px;overscroll-behavior:contain}
+#stg .st-mnb h2{font-size:15px;margin:16px 0 8px;color:#ffd166;letter-spacing:.04em}
+#stg .st-mnb .st-acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+#stg .st-mnb .st-acts button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:14px}
+#stg .st-mnb .st-acts button.warn{border-color:#ff9b9b;color:#ffd0d0}
+#stg .st-mnb .st-log p{font-size:13px;line-height:1.35;margin:0 0 5px}
+#stg .st-mnb .st-log .r{opacity:.6;margin-right:6px}
+#stg .st-mnb .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#stg .st-mnb .st-fm{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:13px;margin-top:14px;opacity:.85}
+#stg .st-mnb .st-fm img{height:16px}
+#stg .st-close{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700}
+@media (prefers-reduced-motion:reduce){#stg *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* a cue when the hand runs below the screen */
+#stg .st-more{position:sticky;bottom:-8px;margin:0 -12px -8px;padding:18px 0 10px;text-align:center;font-weight:700;font-size:14px;color:#ffd166;background:linear-gradient(rgba(15,58,64,0),#0f3a40 55%);border:0;width:calc(100% + 24px);cursor:pointer;display:none;z-index:2}
+#stg .st-hand.more .st-more{display:block}
+/* the table card is big enough to show its whole text; stFit shrinks the type if not */
+#stg .st-face>.card .t,#stg .st-face>.card .x,#stg .st-face>.card .sub,#stg .st-face>.card .over{display:block;-webkit-line-clamp:none;overflow:visible}
+
+/* the year sheet: "What happened" sits at the foot, away from the middle where people tap */
+#stg .st-sheet.yr{display:flex;flex-direction:column}
+#stg .st-sheet.yr>details.more{margin-top:auto;padding-top:10px}
+#stg .st-sheet.yr>details.more>summary{padding:4px 0}
+#stg .st-sheet.yr>*{flex-shrink:0}
+#stg .st-sheet .slot.tally{display:block;height:auto;aspect-ratio:auto;min-height:0}
+#stg .st-sheet .tallyc{height:auto;flex:none;aspect-ratio:auto}
+
+#stg .st-sheet.tight{font-size:13.5px;line-height:1.32;padding:12px 14px 10px}#stg .st-sheet.tight ul{margin-bottom:6px}#stg .st-sheet.tight li{margin-bottom:2px}#stg .st-sheet.tight .st-route{font-size:19px}#stg .st-sheet.tight .cfstamp{margin:0 0 6px}
+#stg .st-sheet.tighter{font-size:12.5px;line-height:1.28;padding:10px 12px 8px}#stg .st-sheet.tighter ul{margin-bottom:4px;padding-left:16px}#stg .st-sheet.tighter li{margin-bottom:1px}#stg .st-sheet.tighter .st-route{font-size:17px}#stg .st-sheet.tighter h3{margin-bottom:3px}#stg .st-sheet.tighter .cfstamp{margin:0 0 4px}
+
+/* last resort on the smallest screens: the main text fades out; the full card is in the review (tap it in the This year row) */
+#stg .st-face>.card .x.st-cut{overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+@media (max-height:700px){#stg .st-die{width:44px;height:44px}#stg .st-tray .st-need{font-size:13px;line-height:1.25}#stg .st-res{margin-top:4px}#stg .st-goal{margin-bottom:5px}}
+#stg .st-sheet .winbox.big{min-height:0;max-width:none;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -404,8 +678,7 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
   <div class="pitch">
     <h2>Get to British citizenship within 10 years. The rules will change while you try.</h2>
     <div class="fan" id="fan"></div>
-    <p>Pick a lawyer without knowing whether they are any good. Decide when to apply, whether to pay for Priority, and whether to appeal, reapply or go to court. Then see what the Home Office does with it.</p>
-    <p>Each round is a year from 2027. Fees start at the real 2026 Home Office figures and rise every April, and every year a new Statement of Changes may move the goalposts. A game takes about ten minutes.</p>
+    <p>Real Home Office fees. Decisions drawn from a deck. About ten minutes.</p>
   </div>
   <form class="form" id="setupForm">
     <h2>Start a game</h2>
@@ -417,8 +690,8 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
       <div class="qctl"><button type="button" id="qMinus" class="qbtn" aria-label="Take someone out of the queue">−</button><span id="qLbl" aria-live="polite">Just you</span><button type="button" id="qPlus" class="qbtn" aria-label="Add someone to the queue">+</button></div>
       <div class="qkind" id="qKind" role="radiogroup" aria-label="Who are the others?" hidden>
         <button type="button" role="radio" data-k="computer" aria-checked="true">Computer applicants</button><button type="button" role="radio" data-k="table" aria-checked="false">Friends on this device</button></div>
-      <p class="note qnote" id="qTableNote" hidden>Player 1 gets the route on the drum below. Everyone else is dealt a route at random.</p>
-      <p class="note qnote" id="qNote">Tap + to add other applicants. Computer applicants play their own routes beside you; friends pass the phone round.</p>
+      <p class="note qnote" id="qTableNote" hidden>Player 1 gets the route on the drum. Everyone else gets a random route.</p>
+      <p class="note qnote" id="qNote">Tap + to add players. Everyone else gets a random route.</p>
     </fieldset>
     <fieldset id="fsName"><legend>Your name</legend><input type="text" id="me" value="You" maxlength="20"></fieldset>
     <fieldset id="fsAI" hidden></fieldset>
@@ -427,7 +700,7 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
       <select id="route" hidden><option value="">Deal me one at random</option></select>
       <div class="drum" id="drum"><ul id="drumList" role="listbox" tabindex="0" aria-label="Route: flick up or down to choose"></ul><div class="dsel" aria-hidden="true"></div></div>
       <p id="drumInfo" class="drumInfo" aria-live="polite"></p>
-      <p class="spinrow">Drag the drum to choose. Flick it hard to spin it and let fate decide.</p>
+      <p class="spinrow">Drag to choose, or flick to let fate decide.</p>
 </fieldset>
     <fieldset><legend>Who comes with you?</legend>
       <select id="hh" hidden><option value="1">On my own</option><option value="4">With my partner and two children</option></select>
@@ -461,14 +734,14 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
   <li><b>Life</b> happens to you.</li>
   <li><b>Apply or wait.</b> When your wait is over, you apply and pay. A card from the Home Office deck decides: granted, refused or delayed.</li></ol>
   <p>If you are refused, reapply or <b>challenge</b> the decision (an administrative review, an appeal or a judicial review). A challenge costs money and a year, and you roll a die.</p>
-  <p>Tap anything that glows yellow. The yellow instruction at the top of the screen always says what to do next.</p>
+  <p>Tap anything that glows yellow. The yellow line above the decks always says what to do next.</p>
   <details class="more"><summary>Each year, in full</summary><ol><li><b>April.</b> Home Office fees rise by 6.5%, and a <b>Statement of Changes</b> card is drawn. It affects everyone it applies to: longer routes, higher fees, harder tests, or nothing at all.</li>
   <li><b>Payday.</b> You add what your household managed to save that year.</li>
   <li><b>Your choice.</b> Decide how to spend the year: extra shifts (money, but −1 Sanity), rest (roll 4 or more for +1 Sanity), get your next application ready early, or ask for help (roll 5 or 6 for a good Life card). If you cannot work: look for a job or volunteer instead. While you wait for a decision you can ask your MP to chase, or send one pre-action letter per application.</li>
   <li><b>Life.</b> A Life card happens to you. Some ask you to choose.</li>
   <li><b>Wait or apply.</b> Each stage of your route has a waiting period. When it is over, you may apply. You pay the Home Office fee (per person), the immigration health surcharge for the years of leave (per person), and your lawyer. <b>Priority</b> costs £500 more and ignores Delay cards. Once you can apply you must do so within 2 years, or your leave expires: you lose 3 Sanity and go back a stage.</li></ol><p>If you cannot pay a bill in full you pay what you have and lose 1 Sanity for every £1,000 you are short (3 at most).</p></details>
   <details class="more"><summary>Lawyers and their fees</summary>
-  <p>At the start you choose a <b>Cheap</b> or an <b>Expensive</b> lawyer. You pay them every time they act for you. You do not know what they are like until a card reveals them. Excellent lawyers add 1 to challenge rolls and quietly fix paperwork refusals. Incompetent ones subtract 1. Crooks cost you money and worse. The Expensive pile has more Excellent lawyers, but they are not all Excellent. You can change lawyer at the start of a year once yours has been revealed. Or skip the fees and use a <b>chatbot</b>: free, but at a hearing you have no representative (−1), and it sometimes answers a question about someone else or cites a case that does not exist. Asylum seekers have a legal aid lawyer and pay nothing for the claim or an appeal.</p>
+  <p>At the start you choose a <b>Cheap</b> or an <b>Expensive</b> lawyer. You pay them every time they act for you. You do not know what they are like until a card reveals them. Excellent lawyers add 1 to challenge rolls and quietly fix paperwork refusals. One who is out of their depth subtracts 1. The Expensive pile has more Excellent lawyers, but they are not all Excellent. You can change lawyer at the start of a year once yours has been revealed. Or skip the fees and use a <b>chatbot</b>: free, but at a hearing you have no representative (−1), and it sometimes answers a question about someone else or cites a case that does not exist. Asylum seekers have a legal aid lawyer and pay nothing for the claim or an appeal.</p>
   <div id="feeTable" class="scroll"></div>
   </details>
   <details class="more"><summary>Refusals and challenges, in full</summary>
@@ -601,7 +874,7 @@ const FACTS = [
     real: "The Home Office does not publish statistics on further submissions. People made 5,917 in 2022 and 6,699 in 2023 (figures UNHCR obtained). In a UNHCR audit of 40 decided cases, 20 led to a grant. Over 14,000 grants followed fresh claims from 2015 to 2021.",
     short: "No official statistics. A UNHCR audit found half of 40 decided cases led to a grant.", src: ["unhcr", "freshGuide"] },
   { id: "journey", sec: "time", title: "Who stays, who settles",
-    game: "In solo games played by the computer, these become citizens within the game: Skilled Worker 80%, partner 91%, student 44% (of students who try to stay), Global Talent 99%, Private Life 30%, asylum 5% (most refugees are still waiting).",
+    game: "In solo games played by the computer, these become citizens within the game: Skilled Worker 85%, partner 96%, student 50% (of students who try to stay), Global Talent 100%, Private Life 37%, asylum 9% (most refugees are still waiting).",
     real: "Of people who came on work visas in 2020, 58% still had permission to be in the UK five years later and 30% had settled. On family visas, 86% still had permission after five years and 79% had settled after ten. Of those given protection in 2015, 94% had settled by 2025. 45% of all 2020 arrivals’ leave had expired; the Home Office assumes they left.",
     short: "Official figures follow each group of arrivals for years. See the real figures page.", src: ["mj"] },
   { id: "students", sec: "time", title: "Students: most go home",
@@ -772,11 +1045,13 @@ function nowAction() {
   if (req.type === "intro") return humans() > 1 ? [`Pass the device to ${p.name}`, `${p.name}: read your case file, then tap the red button.`] : ["Read your case file", `Then tap the red button at the bottom.`];
   if (req.type === "turnStart") return [`Pass the device to ${p.name}`, "Then tap “Start my year”."];
   if (req.type === "show" && pausable(req)) {
-    const k = req.card.kind;
-    if (k === "Roll") return ["Tap the die to roll", req.card.title];
-    if (k === "Hearing") return ["Tap to go into the hearing", "All rise."];
-    if (k === "LawyerCheap" || k === "LawyerExpensive") return ["Tap the card to see your lawyer", "Are they any good?"];
-    return ["Tap the envelope", "The Home Office has decided."];
+    const k = req.card.kind, w = waiting();
+    if (w && w.phase === "deck") return [w.deck === "Life" ? "Turn over a Life card" : "Open the Home Office letter", ""];
+    if (w && (w.deck === "Rule" || w.deck === "Life")) return ["Turn over the card", ""];
+    if (k === "Roll") return ["Roll the die", ""];
+    if (k === "Hearing") return ["Go into court", ""];
+    if (k === "LawyerCheap" || k === "LawyerExpensive") return ["Turn over your lawyer", ""];
+    return ["Open the letter", ""];
   }
   if (req.type === "show") return ["Tap Continue", ""];
   if (req.type === "ask") {
@@ -786,7 +1061,7 @@ function nowAction() {
     if (k === "changeLawyer") return ["Keep or change your lawyer", "A new year begins."];
     if (k === "apply") return ["Choose: apply now, or wait", `You can apply for ${G.stageOf(p).name}.`];
     if (k === "refused") return ["You’ve been refused. Choose what to do", "Fight it, or try again."];
-    if (k === "quiet") return ["Choose how to spend this year", "Then the year’s cards are dealt."];
+    if (k === "quiet") return ["Tap a card to play it", ""];
     if (k === "ets") return ["Choose: fight it, or leave", "You’re accused of cheating."];
     if (k === "pws") return ["Choose: switch routes, or stay", "A shorter wait, maybe."];
     return ["Choose one of the cards below", ""];
@@ -800,11 +1075,26 @@ function nowAction() {
   return ["", ""];
 }
 // the yellow instruction is also a button: it takes you to the thing it tells you to tap
+// "How it works" lays its panel over the card, ending just above the link, so the card never changes size
+document.addEventListener("toggle", e => {
+  const d = e.target; if (!d.matches || !d.matches(".card.mid details.more, .hcard details.more") || !d.open) return;
+  const mp = d.querySelector(".mp"), sm = d.querySelector("summary"), c = d.closest(".card, .hcard"); if (!mp || !sm || !c) return;
+  mp.style.bottom = Math.max(0, c.getBoundingClientRect().bottom - sm.getBoundingClientRect().top + 4) + "px";
+}, true);
 document.addEventListener("click", e => {
   if (!e.target.closest || !e.target.closest("#sbGo")) return;
-  const t = !req ? document.querySelector(".end") : document.querySelector("#reveal") || document.querySelector("#desk .ask .opt:not([disabled]), #desk .ask button:not([disabled])") || document.querySelector("#desk .next button");
+  const t = !req ? document.querySelector(".end") : document.querySelector("#reveal") || document.querySelector("#desk .ask .hcard, #desk .ask button:not([disabled])") || document.querySelector("#desk .next button");
   if (t) t.scrollIntoView({ block: req ? "center" : "start", behavior: "smooth" });
 });
+// where you are in the year: Rule change > Your move > Life > Home Office
+function yearSteps() {
+  if (!G || !req || !req.p || req.p.ai || G.over || req.type === "intro" || req.type === "turnStart") return "";
+  const ph = req.type === "turnEnd" ? "end" : G.phase;
+  if (!ph || ph === "court") return "";
+  const st = [["rule", "Rule change"], ["move", "Your move"], ["life", "Life"], ["ho", "Home Office"]].filter(x => x[0] !== "rule" || G.round > 1);
+  const at = ph === "end" ? st.length : st.findIndex(x => x[0] === ph);
+  return `<div class="steps" aria-label="This year">${st.map((x, i) => `<span class="${i < at ? (x[0] === "ho" && !hoSeen ? "skip" : "done") : i === at ? "now" : ""}"${i === at ? ' aria-current="step"' : ""}>${x[1]}</span>`).join("<i>›</i>")}</div>`;
+}
 function statusBar() {
   let b = $("statusbar");
   if (!b) { b = document.createElement("div"); b.id = "statusbar"; b.setAttribute("role", "status"); b.setAttribute("aria-live", "polite"); document.body.appendChild(b); }
@@ -816,8 +1106,8 @@ function statusBar() {
   if (lastBar && lastBar.p === p && req && req.type !== "turnEnd") { const dm = p.money - lastBar.money, ds = p.sanity - lastBar.sanity; if (Math.abs(dm) > 0.0005) flash += `<em class="${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${fmt(Math.abs(dm))}</em>`; if (ds) flash += `<em class="${ds > 0 ? "up" : "down"}">${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity</em>`; }
   lastBar = { p, money: p.money, sanity: p.sanity };
   const col = p.sanity > 6 ? "#5cc47a" : p.sanity > 3 ? "#ffb347" : "#ff6b6b";
-  b.innerHTML = `<div class="sb1">${humans() > 1 && !G.over ? `<span class="sbwho">${esc(p.name)}</span>` : ""}<span><b>${G.over ? "Game over" : G.year()}</b>${G.over ? "" : ` · year ${G.round} of ${G.v.years}`}</span>${G.over && humans() > 1 ? "" : `<span>£<b>${fmt(p.money).replace("£", "")}</b></span><span>Sanity <b style="color:${col}">${p.sanity}</b>/10</span><span class="sbgoal">${esc(nextApply(p))}</span>`}${flash ? `<span class="flash">${flash}</span>` : ""}</div>
-  <div class="sb2">${act ? `<button type="button" class="act" id="sbGo">▶ ${esc(act)}</button>` : ""}${why ? `<span>${esc(why)}</span>` : ""}</div>`;
+  b.innerHTML = `<div class="sb1">${humans() > 1 && !G.over ? `<span class="sbwho">${esc(p.name)}</span>` : ""}<span><b>${G.over ? "Game over" : G.year()}</b>${G.over ? "" : ` · year ${G.round} of ${G.v.years}`}</span>${G.over && humans() > 1 ? "" : `<span>£<b>${fmt(p.money).replace("£", "")}</b></span><span>Sanity <b style="color:${col}">${p.sanity}</b>/10</span>${p.lawyer ? `<span>Lawyer <b>${esc(p.lawyer.pile === "AI" ? "chatbot" : p.revealed && !lawyerSealed(p) ? p.lawyer.type : "?")}</b></span>` : ""}<span class="sbgoal">${esc(nextApply(p))}</span>`}${flash ? `<span class="flash">${flash}</span>` : ""}</div>
+  ${yearSteps()}<div class="sb2">${act ? `<button type="button" class="act" id="sbGo">▶ ${esc(act)}</button>` : ""}</div>`;
   document.documentElement.style.setProperty("--sbh", b.offsetHeight + "px");
 }
 // the thing to tap next glows
@@ -871,10 +1161,10 @@ function maybeBreak() {
 }
 // ---- First-game pointers ----
 const COACH = [
-  ["#statusbar", "This bar always tells you what is going on and what to tap next."],
+  ["#statusbar", "Your year, your money, your Sanity and your lawyer."],
   ["#desk .journey", "Your route to British citizenship. Each stop costs money and takes years. Rule changes push the years back."],
   ["#desk .hud", "Your savings and your Sanity. Run out of Sanity and you give up. Run out of money and you can’t apply, and every £1,000 you can’t pay costs 1 Sanity instead."],
-  ["#desk .next button", "Anything you can tap glows yellow, or looks like a card you can pick up. Tap Got it, read your case file, then tap the red button at the bottom."],
+  ["#goBtn", "This button always does the next thing. When you have a choice, tap a card to play it."],
 ];
 let coachI = -1;
 function coachDone() { try { return localStorage.getItem("mtg_coach1") === "1"; } catch (e) { return false; } }
@@ -946,7 +1236,7 @@ function coinSVG(amt) {
 }
 function cardHTML(c, big, mid, meta) {
   if (c.kind === "Pay") return `<div class="card pay${c.amt > 0 ? "" : " nopay"}${mid ? " mid" : ""}"><div class="band" style="background:${c.amt > 0 ? "#8a6d00" : "#555"}">Wages · this year</div><div class="dieWrap">${coinSVG(c.amt)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div></div>`;
-  if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">Dice</div>${mid ? "" : fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${mid ? fxHTML(c, meta) : ""}${mid ? (cardFact(c) ? `<details class="more"><summary>Where the odds come from</summary>${rfTag(cardFact(c))}</details>` : "") : rfTag(cardFact(c))}</div>`; }
+  if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">Dice</div>${mid ? "" : fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${mid ? fxHTML(c, meta) : ""}${mid ? (cardFact(c) ? `<details class="more"><summary>Where the odds come from</summary><div class="mp">${rfTag(cardFact(c))}</div></details>` : "") : rfTag(cardFact(c))}</div>`; }
   let [col, kick] = BAND[c.kind] || ["#333", ""];
   if (c.kind === "Rule" && meta && meta.year) kick = c.id === "rule_english" ? "Statement of Changes HC 1691" : `Statement of Changes HC ${hcNo(meta.year)}`;
   if (c.kind === "LawyerCheap" && meta && meta.p && meta.p.route.legalAid) kick = "Your legal aid lawyer";
@@ -958,10 +1248,12 @@ function cardHTML(c, big, mid, meta) {
   const out = c.overruled ? `<div class="over">${esc(c.overruled)}</div>` : c.res && c.res[2] ? `<div class="over" style="border-left-color:${c.res[1]};background:${c.res[1] === "#1f7a3a" ? "#eef8f1" : c.res[1] === "#c8102e" ? "#fbeeee" : "#f0f0f0"}">${esc(c.res[2])}</div>` : c.note ? `<div class="over note">${esc(c.note)}</div>` : "";
   // on the table a card says what happened to you; its rules only show when nothing else explains it
   const fxPart = fxHTML(c, meta), quiet = /class="fx none"/.test(fxPart);
-  const showEff = !mid || (!acted && !out && !quiet);
+  const showEff = !mid;
   const effPart = c.line ? (showEff ? effHTML(c, meta) : "") : c.sub && !c.note ? `<div class="sub">${esc(c.sub)}</div>` : "";
-  const fullText = c.line && c.text && c.text !== c.line ? c.text : "", hiddenEff = c.line && !showEff ? effHTML(c, null) : "", fact = cardFact(c);
-  const more = mid ? (fullText || hiddenEff || fact ? `<details class="more"><summary>How it works</summary>${fullText ? `<p>${esc(fullText)}</p>` : ""}${hiddenEff}${rfTag(fact)}</details>` : "") : big ? rfTag(fact) : "";
+  const longText = !c.line && String(c.text || "").length > 120;
+  const fullText = (c.line && c.text && c.text !== c.line) || (mid && longText) ? c.text : "", hiddenEff = c.line && !showEff ? effHTML(c, null) : "", fact = cardFact(c);
+  const overText = c.overruled || (c.res && c.res[2]) || c.note || "", longOver = mid && overText.length > 90;
+  const more = mid ? (fullText || hiddenEff || fact || longOver ? `<details class="more"><summary>How it works</summary><div class="mp">${fullText ? `<p>${esc(fullText)}</p>` : ""}${longOver ? `<p>${esc(overText)}</p>` : ""}${hiddenEff}${rfTag(fact)}</div></details>` : "") : big ? rfTag(fact) : "";
   return `<div class="card${brk ? " breaking" : ""}${big ? " big" : ""}${mid ? " mid" : ""}"><div class="band" style="background:${col}">${esc(kick)}</div>${mid ? "" : fxPart}<div class="t">${esc(c.title)}</div><div class="x">${esc(c.line || c.text)}</div>${mid ? fxPart : ""}${out}${effPart}${more}${st && (big || mid) ? `<div class="stamp" style="color:${st[1]}">${st[0]}${meta && meta.year ? `<small>${stampDate(c.id, meta.year, meta.seq)}</small>` : ""}</div>` : ""}</div>`;
 }
 // opening fan of sample cards
@@ -1062,20 +1354,21 @@ document.querySelectorAll("#qKind button").forEach(b => b.addEventListener("clic
 $("names").addEventListener("input", qPaint); $("me").addEventListener("input", qPaint);
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
-let table = [], turnStart = null, newTurn = false;
+let table = [], turnStart = null, newTurn = false, hoSeen = false;
 const SAVE_KEY = "mtg_save_v106"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
-  if (req && req.type === "turnEnd") { table = []; turnStart = null; newTurn = true; }
+  if (req && req.type === "turnEnd") { table = []; turnStart = null; newTurn = true; hoSeen = false; }
   S.answers.push(a === undefined ? null : a);
   req = G.advance(a === null ? undefined : a);
   if (req && req.p && !turnStart) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: req.p.stats.paidHO + req.p.stats.paidIHS, law: req.p.stats.paidLaw, wages: req.p.stats.wages || 0, paid: req.p.stats.paid, sanity: req.p.sanity, logFrom: G.logLines.length };
-  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), fx: req.fx, p: req.p });
+  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
+  if (req && G.phase === "ho" && (req.type === "ask" || req.type === "show")) hoSeen = true;
 }
 function settle() { // move through anything that needs no decision; stop at a roll or a decision letter for a person to tap
   while (req && ((req.type === "show" && !pausable(req)) || (req.type === "turnStart" && humans() < 2))) feed(null);
-  if (pausable(req)) table[table.length - 1].sealed = true;
+  if (pausable(req)) { const t = table[table.length - 1]; t.sealed = true; t.phase = DEALT(req) ? "deck" : "down"; }
 }
 function begin(setup, seed, answers) {
   S = { setup, seed, answers: [] }; table = []; turnStart = null;
@@ -1093,20 +1386,37 @@ function step(a) { if (coachI >= 0) endCoach(); feed(a); settle(); render(); }
 // dice and decision letters wait for the player to tap them (no effect on the game: the result is already decided)
 let autoReveal = false; try { autoReveal = localStorage.getItem("ltr_auto") === "1"; } catch (e) {}
 const LETTER = ["Granted", "Refused", "Delay", "Lawyer"];
-const pausable = r => !!(r && r.type === "show" && r.p && !r.p.ai && !autoReveal && (r.card.kind === "Roll" || r.card.kind === "Hearing" || r.card.kind === "LawyerCheap" || r.card.kind === "LawyerExpensive" || (LETTER.includes(r.card.kind) && r.deck === "Home Office")));
+// Life and Home Office cards come off a deck: one tap on the deck deals the card and turns it over. Rule changes and lawyers deal themselves.
+const DEALT = r => r.deck === "Life" || (LETTER.includes(r.card.kind) && r.deck === "Home Office");
+const GOAL_ICON = `<svg width="30" height="26" viewBox="0 0 40 34" aria-hidden="true" fill="none" stroke="#ffd166" stroke-width="3"><path d="M6 32V4h28v28"/><path d="M14 32V12h20"/></svg>`;
+const CASE_ICON = `<svg width="30" height="27" viewBox="0 0 36 32" aria-hidden="true" fill="none" stroke="#fffdf7" stroke-width="2.5"><rect x="3" y="9" width="30" height="20" rx="3"/><path d="M12 9V4h12v5"/></svg>`;
+const ENV_ICON = `<svg width="32" height="24" viewBox="0 0 38 28" aria-hidden="true" fill="none" stroke="#fffdf7" stroke-width="2.5"><rect x="2" y="2" width="34" height="24" rx="2"/><path d="M2 3l17 13L36 3"/></svg>`;
+const DECKS = [{ k: "Rule", name: "Rule change", col: "#1d1d1d", icon: GOAL_ICON }, { k: "Life", name: "Life", col: "#2e5f8a", icon: CASE_ICON }, { k: "Home Office", name: "Home Office", col: "#c8102e", icon: ENV_ICON }];
+const waiting = () => { const t = table[table.length - 1]; return t && t.sealed ? t : null; };
+function decksHTML() {
+  if (!req || !req.p || req.p.ai || req.type === "intro" || req.type === "turnStart") return "";
+  const w = waiting(), active = w && w.phase === "deck" ? w.deck : null;
+  return `<div class="decks"><div class="dlbl">The decks</div><div class="drow">${DECKS.map(d => { const inner = `<span class="pile" style="--dc:${d.col}">${d.icon}</span><b>${esc(d.name)}</b>`; return d.k === active ? `<button class="deck live" id="reveal" data-k="deck" aria-label="Draw a card from the ${esc(d.name)} deck">${inner}</button>` : `<div class="deck" aria-hidden="true">${inner}</div>`; }).join("")}</div></div>`;
+}
+// a second Home Office letter in the same year ("draw again") opens by itself: you opened the first
+const hoAgain = r => LETTER.includes(r.card.kind) && r.deck === "Home Office" && table.slice(0, -1).some(t => !t.sealed && t.deck === "Home Office" && LETTER.includes(t.card.kind) && t.p === r.p);
+const pausable = r => !!(r && r.type === "show" && r.p && !r.p.ai && !autoReveal && (r.deck === "Life" || r.card.kind === "Roll" || r.card.kind === "Hearing" || (LETTER.includes(r.card.kind) && r.deck === "Home Office" && !hoAgain(r))));
 const lawyerSealed = p => !!(req && req.p === p && pausable(req) && String(req.card.kind).startsWith("Lawyer") && req.card.kind !== "Lawyer");
 const BLANKDIE = `<svg class="die" viewBox="0 0 100 100" aria-label="not rolled yet"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fffdf7" stroke="#15181a" stroke-width="5"/><text x="50" y="66" text-anchor="middle" font-size="48" font-weight="800" fill="#15181a">?</text></svg>`;
 function sealedHTML(t) {
   const c = t.card;
+  if (t.phase === "deck") return `<div class="card ghost">${esc(DECKS.find(d => d.k === t.deck).name)}<br>card</div>`;
+  if (t.deck === "Rule" || t.deck === "Life") { const d = DECKS.find(x => x.k === t.deck); return `<button class="card sealed back" id="reveal" data-k="flip" style="--bc:${d.col}">${d.icon.replace(/width="\d+" height="\d+"/, 'width="52" height="46"')}${t.auto ? "" : `<span class="tap">Tap to turn over</span>`}</button>`; }
   if (c.kind === "Roll") return `<button class="card sealed rollme" id="reveal" data-k="roll"><div class="band" style="background:#15181a">Your roll</div><div class="dieWrap"><span class="die3">${BLANKDIE}</span></div><div class="tap">Tap to roll</div><div class="t">${esc(c.title)}</div><div class="need">${esc(c.need || "")}</div></button>`;
   if (c.kind === "Hearing") return `<button class="card sealed court" id="reveal" data-k="hearing"><div class="band" style="background:#37474f">${esc(t.deck.charAt(0).toUpperCase() + t.deck.slice(1))}</div><div class="gavel" aria-hidden="true">⚖</div><b>All rise</b><span>${t.deck === "administrative review" ? "A different caseworker looks at your file" : "Your case is called on"}</span><span class="tap">Tap to see what happens</span></button>`;
   if (c.kind !== "Granted" && c.kind !== "Refused" && c.kind !== "Delay" && c.kind !== "Lawyer") { const exp = c.kind === "LawyerExpensive"; return `<button class="card sealed lawback" id="reveal" data-k="lawyer" style="--pc:${exp ? "#5b2a86" : "#7a5c00"}"><div class="lb-in"><span class="lb-sym">${exp ? "£££" : "£"}</span><b>Your lawyer</b><span>${exp ? "Expensive" : "Cheap"} pile</span><span class="tap">Tap to turn over</span></div></button>`; }
-  return `<button class="card sealed envelope" id="reveal" data-k="letter"><div class="flap"></div><div class="env-front"><span class="franked">${esc(caseRef(req.p))}</span><b>Home Office</b><span>Your decision has arrived</span><span class="tap">Tap to open</span></div></button>`;
+  return `<button class="card sealed envelope" id="reveal" data-k="letter"><div class="flap"></div><div class="env-front"><span class="franked">${esc(caseRef(req.p))}</span><b>Home Office</b><span>Your decision has arrived</span>${t.auto ? "" : `<span class="tap">Tap to open</span>`}</div></button>`;
 }
 function scrollToEl(el, centre) {
   if (!el) return;
   const r = el.getBoundingClientRect(), top = (($("statusbar") && !$("statusbar").hidden) ? $("statusbar").offsetHeight : 0) + 10, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (r.top >= top && r.bottom <= innerHeight - 8) return;
+  const bot = ($("actbar") && !$("actbar").hidden) ? $("actbar").offsetHeight : 0;
+  if (r.top >= top && r.bottom <= innerHeight - bot - 8) return;
   const y = centre && r.height < innerHeight - top ? scrollY + r.top - (innerHeight - r.height) / 2 : scrollY + r.top - top;
   el.scrollIntoView({ block: centre && r.height < innerHeight - top ? "center" : "start", behavior: reduce ? "auto" : "smooth" });
 }
@@ -1118,16 +1428,37 @@ function jumpPill() {
   setTimeout(updateJump, 700); updateJump();
 }
 const jumpTarget = () => { const d = $("desk"); return req ? ($("reveal") || d.querySelector(".ask") || d.querySelector(".next")) : null; };
-function updateJump() { const j = $("jump"), t = jumpTarget(); if (!j) return; const r = t && t.getBoundingClientRect(); j.classList.toggle("show", !!r && r.top > innerHeight + 40); }
+function updateJump() { const j = $("jump"), t = jumpTarget(); if (!j) return; const r = t && t.getBoundingClientRect(), top = (($("statusbar") && !$("statusbar").hidden) ? $("statusbar").offsetHeight : 0); const below = !!r && r.bottom > innerHeight - 8 && r.top > innerHeight - 90, above = !!r && r.bottom < top + 10; j.textContent = j.textContent.replace(/[↓↑]$/, above ? "↑" : "↓"); j.classList.toggle("show", below || above); }
 let justOpened = -1;
+// after the player has had a moment with the card they just turned, bring the next thing to tap into view, unless they have scrolled themselves
+let nudgeT = null, touchedAt = 0;
+["touchstart", "wheel", "keydown", "mousedown"].forEach(ev => addEventListener(ev, () => { touchedAt = Date.now(); }, { passive: true }));
+function nudge(ms) {
+  clearTimeout(nudgeT); const at = Date.now();
+  nudgeT = setTimeout(() => {
+    if (touchedAt > at) return;
+    const t = jumpTarget(); if (!t) return;
+    const r = t.getBoundingClientRect(), top = (($("statusbar") && !$("statusbar").hidden) ? $("statusbar").offsetHeight : 0) + 10;
+    if (r.top >= top && r.bottom <= innerHeight - 8) return;
+    t.scrollIntoView({ block: r.height < innerHeight - top - 16 ? "nearest" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, ms);
+}
 function followNewest() {
   if ($("reveal") && justOpened < 0) return;
   // after a die or a letter is opened, keep it in view: the player reads the result before moving on
-  if (justOpened >= 0) { const sl = $("desk").querySelector(`.slot[data-ti="${justOpened}"]`); justOpened = -1; if (sl) { scrollToEl(sl); return; } }
+  if (justOpened >= 0) {
+    // keep the card you opened in view, and any card it led to (a letter that said "draw again", the result of a roll)
+    let ti = justOpened; for (let k = justOpened + 1; k < table.length; k++) if (!table[k].sealed && !isNews(table[k])) ti = k;
+    const a = $("desk").querySelector(`.slot[data-ti="${justOpened}"]`), z = $("desk").querySelector(`.slot[data-ti="${ti}"]`); justOpened = -1;
+    if (a && z) { const top = ($("statusbar") ? $("statusbar").offsetHeight : 0) + 10, bot = ($("actbar") && !$("actbar").hidden) ? $("actbar").offsetHeight : 0;
+      const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect();
+      if (rz.bottom - ra.top <= innerHeight - top - bot - 8) { if (ra.top < top || rz.bottom > innerHeight - bot - 8) window.scrollTo({ top: scrollY + ra.top - top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+      else scrollToEl(z);
+      return; } }
   if (!req) { scrollToEl($("desk").querySelector(".end h2")); return; }
   if (req.type === "intro") return;
   const d = $("desk");
-  if (req.type === "turnEnd") { scrollToEl(d.querySelector(".summary") || d.querySelector(".next")); return; }
+  if (req.type === "turnEnd") { scrollToEl(d.querySelector(".tally") || d.querySelector(".next")); return; }
   scrollToEl(d.querySelector(".slot.deal") || d.querySelector(".ask") || d.querySelector(".next"));
 }
 // a slim bar with year, money and Sanity once the header has scrolled away
@@ -1147,9 +1478,12 @@ function wireReveal(noScroll) {
   const t = table[table.length - 1], c = t.card, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!noScroll) scrollToEl(b, true);
   b.focus({ preventScroll: true });
+  if (t.auto) { t.auto = false; setTimeout(() => b.click(), reduce ? 60 : 380); } // just dealt from the deck: it turns itself over
   b.addEventListener("click", () => {
     if (b.dataset.busy) return; b.dataset.busy = 1;
     try { navigator.vibrate?.(25); } catch (e) {}
+    if (b.dataset.k === "deck") { t.phase = "down"; t.fresh = true; t.auto = true; render(); return; }
+    if (b.dataset.k === "flip") { b.classList.add("flipping"); setTimeout(() => { t.sealed = false; t.turned = true; t.flip = true; justOpened = table.indexOf(t); step(null); }, reduce ? 100 : 420); return; }
     const done = () => { t.sealed = false; t.fresh = c.kind !== "Roll"; justOpened = table.indexOf(t); step(null); };
     if (c.kind === "Roll") {
       const w = b.querySelector(".die3"); b.classList.add("rolling"); b.querySelector(".tap").textContent = "Rolling…";
@@ -1169,10 +1503,11 @@ $("figYou").innerHTML = figSVG(54, "#c8102e"); $("figBrit").innerHTML = figSVG(5
 const FAMFIG = { full: figSVG(54, "#1d4f7a") + figSVG(38, "#1f7a3a") + figSVG(38, "#b85c00"), kids: figSVG(38, "#1f7a3a") + figSVG(38, "#b85c00") };
 // what each route lets you bring: checked against Free Movement's training units, December 2026
 const FAM = {
-  student: { solo: 1, lbl: "Students on taught courses cannot bring family", note: "Since 1 January 2024 only research students (a PhD or research master’s) and government-sponsored students may bring a partner or children. Yours is a taught master’s, so you come alone." },
-  spouse: { lbl: ["Tap to bring your two children", "Your two children are coming. Tap to leave them behind."], note: "Your British partner is already here and pays no fees. Your children apply with you and pay every fee and the surcharge too. There is no visa for a second partner." },
+  private: { solo: 1, lbl: "No visa for your family on this route", note: "The private life route has no visa for a partner. A child can join only if born here, or after seven years here in their own right." },
+  student: { solo: 1, lbl: "Students on taught courses cannot bring family", note: "Only research and government-sponsored students may bring family. Yours is a taught master’s." },
+  spouse: { lbl: ["Tap to bring your two children", "Your two children are coming. Tap to leave them behind."], note: "Your British partner pays nothing. Your children pay every fee and the surcharge." },
   asylum: { lbl: ["Tap to bring your partner and two children", "Your partner and two children are with you. Tap to go alone."], note: "Your partner and children are dependants on your claim. A family is granted or refused together." },
-  _: { lbl: ["Tap to bring your partner and two children", "Your partner and two children are coming. Tap to go alone."], note: "A family pays every Home Office fee and the health surcharge four times over, and earns a little more." } };
+  _: { lbl: ["Tap to bring your partner and two children", "Your partner and two children are coming. Tap to go alone."], note: "A family pays every fee and the surcharge four times over." } };
 const bestFor = (k, hh) => { const g = new LTR.Game({ seed: 1, players: [{ name: "x", ai: true, route: k, household: hh, policy: { pile: "Cheap" } }] }); return g.bestCase(g.players[0]); };
 function famPaint() {
   const k = $("route").value, fam = $("hh").value === "4", solo = k && R4[k] && R4[k].solo;
@@ -1185,7 +1520,7 @@ function famPaint() {
   $("partnerFig").hidden = k !== "spouse";
   if (!k || !R4[k]) { $("famCost").textContent = ""; return; }
   const a = bestFor(k, 1), f = solo ? null : bestFor(k, 4);
-  $("famCost").innerHTML = `Your best case, if every application is granted first time, with a Cheap lawyer: <span class="${on ? "" : "on"}">${k === "spouse" ? "without children" : "alone"} <b>${fmt(a.total)}</b></span>${f ? ` · <span class="${on ? "on" : ""}">${k === "spouse" ? "with your children" : "with your family"} <b>${fmt(f.total)}</b></span>` : ""}.`;
+  $("famCost").innerHTML = `Best case, everything granted first time: <span class="${on ? "" : "on"}">${k === "spouse" ? "without children" : "alone"} <b>${fmt(a.total)}</b></span>${f ? ` · <span class="${on ? "on" : ""}">${k === "spouse" ? "with your children" : "with your family"} <b>${fmt(f.total)}</b></span>` : ""}.`;
 }
 setQueue("computer", 0);
 $("famBtn").addEventListener("click", () => { $("hh").value = $("hh").value === "4" ? "1" : "4"; famPaint(); });
@@ -1220,7 +1555,39 @@ $("closeRules").addEventListener("click", () => $("rules").close());
 $("factsBtn").addEventListener("click", () => openFacts());
 $("closeFacts").addEventListener("click", () => $("facts").close());
 
-function render() {
+// one button at the bottom of the screen always does the next thing
+function actBar() {
+  let a = $("actbar");
+  if (!a) { a = document.createElement("div"); a.id = "actbar"; a.innerHTML = `<button type="button" id="goBtn"></button>`; document.body.appendChild(a);
+    $("goBtn").addEventListener("click", () => {
+      const g = $("goBtn"); if (g.disabled) return;
+      if (g.dataset.k === "hand") { const h = document.querySelector("#desk .hand"); if (h) h.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
+      const r = $("reveal"); if (r) { if (!r.dataset.busy) { g.disabled = true; r.click(); } return; }
+      const n = document.querySelector("#desk .next button"); if (n) n.click();
+    }); }
+  const g = $("goBtn");
+  if (!G || $("game").style.display === "none" || !req) { a.hidden = true; return; }
+  a.hidden = false; g.disabled = false; g.classList.remove("hint"); g.dataset.k = "";
+  const icon = t => `<span class="gi" aria-hidden="true">${t}</span>`;
+  const r = $("reveal");
+  if (r) { const k = r.dataset.k, [act] = nowAction(); g.innerHTML = (k === "roll" ? icon("🎲") : k === "letter" || (k === "deck" && waiting() && waiting().deck !== "Life") ? icon("✉") : k === "hearing" ? icon("⚖") : icon("🂠")) + esc(act); return; }
+  if (req.type === "ask") { g.classList.add("hint"); g.dataset.k = "hand"; handHint(); return; }
+  const n = document.querySelector("#desk .next button");
+  if (n) { g.innerHTML = esc(n.textContent) + icon("›"); return; }
+  a.hidden = true;
+}
+// while you choose, the bottom button points at your hand, or just says what to do when the hand is on screen
+function handHint() {
+  const g = $("goBtn"), h = document.querySelector("#desk .hand"); if (!g || g.dataset.k !== "hand" || !h) return;
+  const c = h.querySelector(".hcard") || h, r = c.getBoundingClientRect(), top = ($("statusbar") ? $("statusbar").offsetHeight : 0), bot = $("actbar").offsetHeight;
+  const arrow = r.top > innerHeight - bot - 40 ? "↓" : r.bottom < top + 40 ? "↑" : "";
+  const txt = arrow ? (req.key === "quiet" ? "Your cards" : nowAction()[0]) : nowAction()[0];
+  g.innerHTML = esc(txt) + (arrow ? `<span class="gi" aria-hidden="true">${arrow}</span>` : "");
+}
+addEventListener("scroll", () => handHint(), { passive: true });
+// during a game the card table takes the whole screen; the page below is the end-of-game screen
+function render() { if (G && req) return stRender(); stHide(); legacyRender(); }
+function legacyRender() {
   const v = G.v, end = v.years;
   $("round").textContent = G.over ? "Game over" : "Year " + G.round + " of " + end;
   $("track").style.setProperty("--n", end);
@@ -1230,7 +1597,7 @@ function render() {
   $("files").innerHTML = G.players.length > 1 ? G.players.map(p => fileHTML(p, cur === p)).join("") : "";
   $("logBody").innerHTML = G.logLines.slice(-90).reverse().map(l => `<p class="${l.cls}"><span class="r">${G.v.firstYear + l.round - 1}</span>${l.who ? `<b>${esc(l.who)}:</b> ` : ""}${esc(l.msg)}</p>`).join("");
   $("desk").innerHTML = deskHTML();
-  table.forEach(t => t.fresh = false);
+  table.forEach(t => { t.fresh = false; t.flip = false; });
   $("desk").querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => { step(b.dataset.a === "" ? null : b.dataset.a); const nb = $("desk").querySelector("button:not(:disabled)"); if (nb) nb.focus({ preventScroll: true }); }));
   const again = $("again"); if (again) again.addEventListener("click", () => begin(S.setup, (Math.random() * 2 ** 32) >>> 0, []));
   const share = $("share"); if (share) share.addEventListener("click", async () => {
@@ -1241,9 +1608,9 @@ function render() {
   if (!req) { drawChart(); othersRun(); }
   // a new year opens at the top of the desk, not wherever last year's page was left
   const fresh = newTurn; newTurn = false;
-  wireReveal(fresh || justOpened >= 0);
-  if (fresh) { toTop(); justOpened = -1; } else followNewest();
-  statusBar(); markTarget(); jumpPill(); maybeBreak(); startCoach();
+  wireReveal(fresh || justOpened >= 0); wireHand();
+  if (fresh) { toTop(); const s1 = $("desk").querySelector(".tableau .slot"); if (s1) s1.scrollIntoView({ block: "start" }); justOpened = -1; } else { followNewest(); }
+  statusBar(); actBar(); markTarget(); jumpPill(); maybeBreak(); startCoach();
   try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
 }
@@ -1294,22 +1661,28 @@ function deckLabel(t) {
   if (["Good", "Bad", "Choice"].includes(k)) return "Life";
   return "Home Office";
 }
-const isNews = t => t.card.kind === "Rule" && t.card.id !== "rule_earned" && !t.sealed && t.fx && t.fx.done && !(t.fx.money || t.fx.sanity || t.fx.years || t.fx.out) && (t.card.alt || /Not your route/.test(t.card.text || ""));
-function tableHTML() {
-  if (!table.length) return "";
+const isNews = t => t.card.kind === "Rule" && t.card.id !== "rule_earned" && !t.sealed && !t.turned && t.fx && t.fx.done && !(t.fx.money || t.fx.sanity || t.fx.years || t.fx.out) && (t.card.alt || /Not your route/.test(t.card.text || ""));
+function tableHTML(tail) {
+  if (!table.length && !tail) return decksHTML();
   let n = 0;
   let seq = 0; table.forEach(t => { if (STAMP[t.card.kind]) t.seq = seq++; });
   const news = table.filter(isNews).map(t => `<details class="news"><summary><span class="nk">Statement of Changes HC ${hcNo(t.year)}</span> <b>${esc(t.card.title)}</b> <em>Not your route, this time</em></summary><p>${esc(String(t.card.text || "").replace(/\s*Not your route, this time\.?/, ""))}</p></details>`).join("");
-  return `${news}<div class="tableau">${table.map((t, ti) => { if (isNews(t)) return ""; const f = t.fresh; const d = f ? n++ : 0; return `<div class="slot${f ? " deal" : ""}" data-ti="${ti}" style="--d:${d * 140}ms"><div class="lbl">${esc(t.sealed && LETTER.includes(t.card.kind) ? "Home Office" : deckLabel(t))}</div>${t.sealed ? sealedHTML(t) : cardHTML(t.card, false, true, t)}</div>`; }).join("")}</div>`;
+  return `${news}<div class="tableau">${table.map((t, ti) => { if (isNews(t)) return ""; const f = t.fresh; const d = f ? n++ : 0; return `<div class="slot${f ? " deal" : ""}${t.flip ? " flipin" : ""}" data-ti="${ti}" style="--d:${d * 140}ms"><div class="lbl">${esc(t.sealed && LETTER.includes(t.card.kind) ? "Home Office" : t.sealed && t.deck === "Rule" ? "Rule change" : t.sealed && t.deck === "Life" ? "Life" : deckLabel(t))}</div>${t.sealed ? sealedHTML(t) : cardHTML(t.card, false, true, t)}</div>`; }).join("")}${tail || ""}</div>${decksHTML()}`;
 }
 function headHTML(p) {
   const arc = p.routeKey === "asylum" && p.stage === 0 && !p.out && !p.won;
   const shown = p.revealed && !lawyerSealed(p), law = p.lawyer ? (shown ? p.lawyer.type : "?") : "–", lawSub = p.lawyer ? (p.lawyer.pile === "AI" ? "No lawyer" : (p.route.legalAid ? "Legal aid" : p.lawyer.pile) + " lawyer") : "lawyer";
-  const lawCol = !p.lawyer ? "#555" : shown ? ({ Excellent: "#1f7a3a", Overworked: "#b85c00", Incompetent: "#c8102e", Crook: "#15181a", Chatbot: "#455a64" }[p.lawyer.type]) : (p.lawyer.pile === "Expensive" ? "#5b2a86" : "#7a5c00");
+  const lawCol = !p.lawyer ? "#555" : shown ? ({ Excellent: "#1f7a3a", Overworked: "#b85c00", "Out of their depth": "#c8102e", Chatbot: "#455a64" }[p.lawyer.type]) : (p.lawyer.pile === "Expensive" ? "#5b2a86" : "#7a5c00");
   return `<div class="hud"><div class="who2"><b>${esc(p.name)}</b><span>${esc(p.route.name)}${p.hh > 1 ? " · family of four" : ""}</span>${(([t, k]) => `<span class="evisa ${k}" title="${arc ? "What your asylum registration card says today" : "What your eVisa says today"}"><i>${arc ? "ARC" : "eVisa"}</i>${esc(t)}</span>`)(statusLine(p))}</div>
   <div class="tok money"><span class="coin">£</span><div><b>${fmt(p.money)}</b><span>savings</span></div></div>
   <div class="tok"><div class="sanbox"><b>${p.sanity}/10</b><div class="meter" role="img" aria-label="Sanity ${p.sanity} of 10"><i style="width:${p.sanity * 10}%;background:${p.sanity > 6 ? "#5cc47a" : p.sanity > 3 ? "#ffb347" : "#ff6b6b"}"></i></div><span>sanity</span></div></div>
   <div class="tok law"><span class="lawcard" style="background:${lawCol}">${esc(law === "?" ? "?" : law.charAt(0))}</span><div><b>${esc(law === "?" ? "Unknown" : law === "–" ? "None yet" : law)}</b><span>${esc(lawSub)}</span></div></div></div>${journeyHTML(p)}`;
+}
+// during play the top bar carries money, Sanity, lawyer and the next stop; the desk keeps only the eVisa and the whole route
+function slimHTML(p, withLine) {
+  const arc = p.routeKey === "asylum" && p.stage === 0 && !p.out && !p.won, [t, k] = statusLine(p);
+  let j = journeyHTML(p); if (!withLine) j = j.replace(/<div class="jline">[\s\S]*?<\/div>(?=<details class="jfull">)/, "");
+  return `<div class="slimhead">${humans() > 1 ? `<b class="sname">${esc(p.name)}</b>` : ""}<span class="evisa ${k}" title="${arc ? "What your asylum registration card says today" : "What your eVisa says today"}"><i>${arc ? "ARC" : "eVisa"}</i>${esc(t)}</span></div>${j}`;
 }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 // end screen: where every Home Office decision came from
@@ -1351,6 +1724,18 @@ function winsHTML(p) {
   const big = p.won && !turnStart.won;
   return `<div class="winbox${big ? " big" : ""}">${big ? `<div class="wk">Congratulations</div><h3>You are British.</h3><p>${G.year() - G.v.firstYear + 1} years, ${fmt(p.stats.paidHO + p.stats.paidIHS + p.stats.paidLaw)} and ${p.stats.refusals} refusal${p.stats.refusals === 1 ? "" : "s"}.</p>` : ""}<div class="wins">${got.map(s => `<span class="winstamp">GRANTED<small>${esc(winLabel(s))}</small></span>`).join("")}</div></div>`;
 }
+function tallyHTML(p) {
+  const lines = G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i && !/^draws |^pays |^saves |^reveals their lawyer/.test(l.msg));
+  const dm = p.money - (turnStart ? turnStart.money : p.money), paid = p.stats.paid - (turnStart ? turnStart.paid || 0 : 0), got = dm + paid, ds = p.sanity - (turnStart ? turnStart.sanity : p.sanity);
+  const spend = {}; G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i).forEach(l => { const m = l.msg.match(/^pays (£[\d,]+) \((.+?)\)\.?$/); if (m) { const k = m[2].replace(/^the /, ""); spend[k] = (spend[k] || 0) + Number(m[1].replace(/[£,]/g, "")) / 1000; } });
+  const where = Object.entries(spend).map(([k, v]) => `<li>${esc(k.charAt(0).toUpperCase() + k.slice(1))}: ${fmt(v)}</li>`).join("");
+  const ts = turnStart && turnStart.p === p ? turnStart : null, stl = p.route.stages;
+  const outcome = !ts ? "" : p.won && !ts.won ? "Granted: British citizenship" : p.stage > ts.stage ? `Granted: ${stl.slice(ts.stage, p.stage).map(winLabel).join(", ")}` : p.refused ? `Refused: ${stl[p.stage].name}` : p.pending ? `Waiting for a decision` : "";
+  const row = (v, cls) => `<li class="${cls}">${v}</li>`;
+  const rows = [got > 0.0005 ? row(`+${fmt(got)} in`, "up") : "", paid > 0.0005 ? row(`−${fmt(paid)} out`, "down") : "", ds ? row(`${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity`, ds > 0 ? "up" : "down") : "", !got && !paid && !ds ? row("Nothing in or out", "") : ""].join("");
+  const more = where || lines.length ? `<details class="more"><summary>What happened</summary><div class="mp">${where ? `<ul>${where}</ul>` : ""}${lines.length ? `<ul>${lines.slice(-8).map(l => `<li>${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul>` : ""}</div></details>` : "";
+  return `<div class="slot tally"><div class="lbl">The year</div><div class="card mid tallyc"><div class="band" style="background:#0b2226">Tally · ${G.year()}</div>${outcome ? `<div class="tout">${esc(outcome)}</div>` : ""}<ul class="tl">${rows}</ul><div class="tsave">Savings <b>${fmt(p.money)}</b></div>${more}</div></div>`;
+}
 function yearSummary(p) {
   const lines = G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i && !/^draws |^pays |^saves |^reveals their lawyer/.test(l.msg));
   const dm = p.money - (turnStart ? turnStart.money : p.money);
@@ -1374,6 +1759,24 @@ function fileHTML(p, isCur) {
   <div class="stages">${st.map((s, i) => `<i class="${i < p.stage || p.won ? "done" : i === p.stage ? "cur" : ""}" title="${esc(s.name)}"></i>`).join("")}</div>
   <div class="kv"><span>Savings</span><b>${fmt(p.money)}</b><span>Sanity</span><span class="pips" aria-label="${p.sanity} of 10">${pips}</span><span>Paid out</span><b>${fmt(p.stats.paidHO + p.stats.paidIHS + p.stats.paidLaw)}</b></div>
   <div class="status">${esc(status)}</div></div>`;
+}
+function handCardHTML(o) {
+  let label = o.label, cost = null, gain = false, tag = ""; const m = label.match(/\s*\((\+?£[\d,]*\d)(?:,\s*([^)]*))?\)/); if (m) { cost = m[1]; gain = cost.startsWith("+"); label = label.replace(m[0], ""); tag = m[2] || ""; }
+  const free = !cost && /\(free\)/.test(label); label = label.replace(/\s*\(free\)/, "");
+  const pile = o.v === "Cheap" || o.v === "Expensive" ? o.v : null, band = pile ? `<span class="hb" style="background:${pile === "Cheap" ? "#7a5c00" : "#5b2a86"}">${pile === "Cheap" ? "£" : "£££"} ${pile} pile</span>` : o.v === "AI" ? `<span class="hb" style="background:#455a64">No lawyer</span>` : `<span class="hb">Your choice</span>`;
+  const shown = o.short || o.detail || "", more = o.short && o.detail && o.detail !== o.short ? `<details class="more"><summary>How it works</summary><div class="mp"><p>${esc(o.detail)}</p></div></details>` : "";
+  return `<div class="hcard" role="button" tabindex="0" data-pick="${esc(o.v)}" data-label="${esc(label)}" aria-pressed="false">${band}<span class="hin"><b>${esc(label)}</b>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}${shown ? `<span class="d">${esc(shown)}</span>` : ""}${cost ? `<span class="cost${gain ? " gain" : ""}">${cost}</span>` : free ? `<span class="cost">Free</span>` : `<span class="cost none"></span>`}</span>${more}</div>`;
+}
+function wireHand() {
+  const h = document.querySelector("#desk .hand"); if (!h) return;
+  h.querySelectorAll(".hcard").forEach(c => c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("details")) { e.preventDefault(); c.click(); } }));
+  h.querySelectorAll(".hcard").forEach(c => c.addEventListener("click", e => {
+    if (e.target.closest && e.target.closest("details")) return; // "How it works" opens without playing the card
+    if (h.dataset.busy) return; h.dataset.busy = 1;
+    try { navigator.vibrate?.(20); } catch (e2) {}
+    c.setAttribute("aria-pressed", "true"); c.classList.add("played");
+    setTimeout(() => step(c.dataset.pick), matchMedia("(prefers-reduced-motion: reduce)").matches ? 30 : 260);
+  }));
 }
 function optHTML(o) {
   let label = o.label, cost = null;
@@ -1408,15 +1811,16 @@ function deskHTML() {
       const r = d ? `you are ${d[1]} short` : na ? na[1] : full ? "your Sanity is full" : o.v === "jr" && p.jrUsed ? "you have used your one judicial review" : poor ? `${m[1]}: you are ${fmt(cost - p.money)} short` : !m && det && det.length < 90 ? det.replace(/\.$/, "").replace(/^./, x => x.toLowerCase()) : "";
       return esc(o.label.replace(/\s*\(.*\)\s*$/, "")) + (r ? ` (${esc(r)})` : ""); };
     const cantLine = cant.length ? `<p class="cant">Not possible this year: ${cant.map(why).join(" · ")}.</p>` : "";
-    return `${headHTML(p)}${tableHTML()}<div class="ask"><p class="prompt">${esc(req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cantLine}<div class="opts${can.length === 1 ? " one" : ""}">${can.map(optHTML).join("")}</div></div>`;
+    if (req.key === "quiet") return `${slimHTML(p)}${tableHTML()}<div class="ask hand"><p class="prompt">${esc(req.prompt)}</p>${cantLine}<p class="handnote">Tap a card to play it.</p><div class="handgrid">${can.map(handCardHTML).join("")}</div></div>`;
+    return `${slimHTML(p)}${tableHTML()}<div class="ask hand"><p class="prompt">${esc(req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cantLine}<div class="handgrid">${can.map(handCardHTML).join("")}</div></div>`;
   }
   if (req.type === "turnEnd") {
     const next = G.players.filter(q => !q.ai && !q.out && !q.won);
     const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
-    return `${headHTML(p)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML()}${yearSummary(p)}<div class="next"><button class="red" data-a="">${label}</button></div>`;
+    return `${slimHTML(p, true)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML(tallyHTML(p))}<div class="next"><button class="red" data-a="">${label}</button></div>`;
   }
-  if (req.type === "show" && pausable(req)) return `${headHTML(p)}${tableHTML()}<p class="autobox"><label><input type="checkbox" id="autoReveal"> Roll dice and turn cards over for me</label></p>`;
-  if (req.type === "show") return `${headHTML(p)}${tableHTML()}<div class="next"><button class="red" data-a="">Continue</button></div>`;
+  if (req.type === "show" && pausable(req)) return `${slimHTML(p)}${tableHTML()}<p class="autobox"><label><input type="checkbox" id="autoReveal"> Roll dice and turn cards over for me</label></p>`;
+  if (req.type === "show") return `${slimHTML(p)}${tableHTML()}<div class="next"><button class="red" data-a="">Continue</button></div>`;
   return "";
 }
 // An asylum seeker or refugee who runs out of Sanity does not "leave the UK": they drop out of the system.
@@ -1502,6 +1906,369 @@ function othersRun() {
     <p class="note2">They are computer players making sensible choices with the same route, household and kind of lawyer as you. Typical spend: ${fmt(paid[Math.floor(N / 2)])}; one in ten spent over ${fmt(paid[Math.floor(N * 0.9)])}. The only difference between them is the order of the cards.</p>`;
   }, 30);
 }
+// ===== The table: one card at a time (18 December 2026) =====
+// While a game is in progress the whole screen is a card table. Whatever you should tap next glows, and the gold
+// line above the decks says what it is. Cards from the Rule change, Life and Home Office decks fly off their deck;
+// a die drops onto the table under the card it belongs to. The engine and the card wording are unchanged: this only
+// decides how the cards the engine has already dealt are put in front of you, one at a time.
+const ST = { n: 0, strip: [], act: null, busy: false, top: null, built: false };
+const stStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STFLY = 800;
+const ST_DECK = { rule: DECKS[0], life: DECKS[1], ho: DECKS[2] };
+const stWM = svg => `url("data:image/svg+xml,${encodeURIComponent(svg.replace(/width="\d+" height="\d+" /, 'xmlns="http://www.w3.org/2000/svg" ').replace(/stroke="#[0-9a-f]+"/, 'stroke="#15181a"'))}")`;
+const ST_WM = { Rule: stWM(GOAL_ICON), Life: stWM(CASE_ICON), "Home Office": stWM(ENV_ICON) };
+function stBuild() {
+  if (ST.built) return; ST.built = true;
+  const d = document.createElement("div"); d.id = "stg"; d.hidden = true;
+  d.innerHTML = `<div class="st-app">
+  <div class="st-top"><div class="st-r1"><span class="st-yr" id="stYr"></span><span class="st-chip">£<b id="stMoney"></b></span><span class="st-chip">Sanity <b id="stSan"></b>/10</span><button type="button" class="st-menu" id="stMenuBtn" aria-label="Menu: your route, other players, case history and how to play">☰</button></div>
+  <div class="st-r2"><span class="st-law" id="stLawW">Lawyer<b id="stLaw"></b></span><div class="st-strip" id="stStrip"><span class="st-lbl">This year</span></div></div></div>
+  <div class="st-stage" id="stStage"><div class="st-cap" id="stCap"></div><div class="st-goal" id="stGoal"></div>
+    <div class="st-slot" id="stSlot" role="button" tabindex="0" aria-label="The card on the table"></div>
+    <div class="st-res" id="stRes" aria-live="polite"></div>
+    <div class="st-hand" id="stHand" hidden></div></div>
+  <div class="st-bot"><div class="st-hint" id="stHint" aria-live="polite"></div><div class="st-decks">${Object.entries(ST_DECK).map(([k, x]) => `<button type="button" class="st-pile" data-d="${k}" aria-label="${esc(x.name)} deck"><i style="background:${x.col}">${x.icon.replace(/width="\d+" height="\d+"/, 'width="24" height="20"')}</i>${esc(x.name)}</button>`).join("")}</div></div>
+  <div class="st-ov" id="stOv" role="dialog" aria-label="A card from this year"><div class="st-ovc" id="stOvc"></div><p class="st-ovr" id="stOvr"></p><small>Tap anywhere to close</small></div>
+  <div class="st-mn" id="stMn" role="dialog" aria-label="Menu"><div class="st-mnh"><b>Your game</b><button type="button" class="st-close" id="stMnClose">Close</button></div><div class="st-mnb" id="stMnb"></div></div></div>`;
+  document.body.appendChild(d);
+  $("stSlot").addEventListener("click", e => { if (e.target.closest("details,summary,.rf,a,button")) return; stDo("card"); });
+  $("stSlot").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === $("stSlot")) { e.preventDefault(); stDo("card"); } });
+  d.querySelectorAll(".st-pile").forEach(p => p.addEventListener("click", () => stDo(p.dataset.d)));
+  if (window.ResizeObserver) new ResizeObserver(() => { stFit(); stFitSheet(); }).observe($("stSlot"));
+  $("stOv").addEventListener("click", e => { if (!e.target.closest("details,summary,.rf")) $("stOv").classList.remove("on"); });
+  $("stMenuBtn").addEventListener("click", stMenu);
+  $("stMnClose").addEventListener("click", () => $("stMn").classList.remove("on"));
+  $("newBtn").addEventListener("click", () => { if (!G) stHide(); });
+}
+function stShow() { stBuild(); $("stg").hidden = false; document.body.classList.add("stmode"); $("setup").style.display = "none"; $("game").style.display = "none"; }
+function stHide() { const g = $("stg"); if (g) g.hidden = true; document.body.classList.remove("stmode"); }
+// ---------- what to tap next ----------
+function stWant(where, hint, fn) {
+  ST.act = { where, fn }; ST.busy = false; $("stHint").textContent = hint;
+  $("stSlot").classList.toggle("act", where === "card");
+  document.querySelectorAll("#stg .st-pile").forEach(p => p.classList.toggle("act", p.dataset.d === where));
+  const d = $("stDie"); if (d) d.classList.toggle("act", where === "die");
+}
+function stDo(where) {
+  if (!ST.act || ST.busy || ST.act.where !== where) return;
+  const fn = ST.act.fn; ST.act = null; ST.busy = true; $("stHint").textContent = "";
+  $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(p => p.classList.remove("act")); const d = $("stDie"); if (d) d.classList.remove("act");
+  try { navigator.vibrate?.(15); } catch (e) {}
+  fn();
+}
+// ---------- the engine ----------
+function stEngine(a) {
+  feed(a); settle();
+  try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+// ---------- the top bar: money and Sanity change as each card is put in front of you ----------
+function stShown(p) {
+  let m = p.money, s = p.sanity, law = false;
+  for (let k = ST.n; k < table.length; k++) { const t = table[k]; if (t.p !== p) continue; if (t.fx && t.fx.done) { m -= t.fx.money || 0; s -= t.fx.sanity || 0; } if (/^Lawyer(Cheap|Expensive)$/.test(t.card.kind)) law = true; }
+  // the game length grows only once the player has seen the earned-settlement card
+  let yrs = G.v.years;
+  if (G.v.extendedIn === G.year() && table.slice(ST.n).some(t => t.card && t.card.id === "rule_earned")) yrs -= G.v.extendBy;
+  return { m, s, law, yrs };
+}
+function stFlash(id, txt, up) { const el = $(id), c = el.parentElement; el.classList.remove("st-pulse"); void el.offsetWidth; el.classList.add("st-pulse"); const f = document.createElement("span"); f.className = "st-flash " + (up ? "up" : "down"); f.textContent = txt; c.appendChild(f); setTimeout(() => f.remove(), 2000); }
+function stTop() {
+  // the top bar belongs to whoever owns the card on the table, not to whoever the game has moved on to
+  const own = ST.cur && ST.cur.p || table[ST.n] && table[ST.n].p, p = own && !own.ai ? own : req && req.p || G.players.find(q => !q.ai); if (!p) return;
+  const v = stShown(p);
+  $("stYr").innerHTML = `${humans() > 1 ? `<b>${esc(p.name)}</b> · ` : ""}<b>${G.year()}</b> <small>· year ${G.round} of ${v.yrs}</small>`;
+  $("stMoney").textContent = fmt(v.m).replace("£", "");
+  const col = v.s > 6 ? "#7ee2a0" : v.s > 3 ? "#ffb347" : "#ff8a8a"; $("stSan").textContent = v.s; $("stSan").style.color = col;
+  $("stLawW").hidden = !p.lawyer; if (p.lawyer) $("stLaw").textContent = p.lawyer.pile === "AI" ? "chatbot" : p.revealed && !v.law && !lawyerSealed(p) ? p.lawyer.type : "?";
+  $("stGoal").textContent = nextApply(p);
+  if (ST.top && ST.top.p === p) { const dm = v.m - ST.top.m, ds = v.s - ST.top.s; if (Math.abs(dm) > 0.0005) stFlash("stMoney", (dm > 0 ? "+" : "−") + fmt(Math.abs(dm)), dm > 0); if (ds) stFlash("stSan", (ds > 0 ? "+" : "−") + Math.abs(ds), ds > 0); }
+  ST.top = { p, m: v.m, s: v.s };
+}
+// ---------- cards ----------
+const stFromDeck = t => t.deck === "Rule" || t.deck === "Life" || (t.deck === "Home Office" && LETTER.includes(t.card.kind));
+const stDeckKey = t => t.deck === "Rule" ? "rule" : t.deck === "Life" ? "life" : "ho";
+const stDown = t => /^Lawyer(Cheap|Expensive)$/.test(t.card.kind) || t.card.kind === "Hearing";
+function stCapFor(t) {
+  const k = t.card.kind;
+  if (t.deck === "Rule" || k === "Transitional" || k === "Reshuffle") return "April · the rules change";
+  if (t.deck === "Life" || k === "Good" || k === "Bad" || k === "Choice") return "Life happens";
+  if (LETTER.includes(k) || k === "Support") return "The Home Office decides";
+  if (k === "Hearing") return deckLabel(t);
+  if (k === "Court") return "The courts";
+  if (/^Lawyer/.test(k)) return "Your lawyer";
+  if (k === "Pay") return "Payday";
+  return "";
+}
+function stFaceHTML(t) {
+  if (t.choice) return t.html;
+  const wm = ST_WM[stFromDeck(t) ? t.deck : ""] || "";
+  return cardHTML(t.card, false, true, t).replace('<div class="card', `<div${wm ? ` style="--wm:${esc(wm)}"` : ""} class="card`);
+}
+function stBackHTML(t) {
+  const k = t.card.kind;
+  if (stFromDeck(t)) { const d = ST_DECK[stDeckKey(t)]; return `<div class="st-back" style="background:${d.col}">${d.icon.replace(/width="\d+" height="\d+"/, 'width="72" height="62"')}<span>${esc(d.name)}</span>${stDeckKey(t) === "ho" ? `<small>${esc(caseRef(t.p))}</small>` : ""}</div>`; }
+  if (k === "Hearing") return `<div class="st-back" style="background:#3e4a89"><span class="st-big" aria-hidden="true">⚖</span><span>All rise</span><small>${esc(t.deck === "administrative review" ? "A different caseworker looks at your file" : "Your case is called on")}</small></div>`;
+  const exp = k === "LawyerExpensive"; return `<div class="st-back" style="background:${exp ? "#5b2a86" : "#7a5c00"}"><span class="st-big">${exp ? "£££" : "£"}</span><span>Your lawyer</span><small>${exp ? "Expensive" : "Cheap"} pile</small></div>`;
+}
+// a card whose words do not fit the table size steps its type down, at most twice
+function stFitSheet() { // step the type down until the sheet fits; style changes here land a moment later, so measure between steps
+  const sh = $("stSlot").querySelector(".st-sheet"); if (!sh) return;
+  const id = sh._fit = (sh._fit || 0) + 1; sh.classList.remove("tight", "tighter");
+  const step = i => setTimeout(() => { if (!sh.isConnected || sh._fit !== id || i > 1 || sh.clientHeight < 50 || sh.scrollHeight <= sh.clientHeight + 1) return; sh.classList.remove("tight"); sh.classList.add(i ? "tighter" : "tight"); step(i + 1); }, 60);
+  step(0); }
+function stFit(root) { // as stFitSheet: one size smaller at a time, measuring between steps
+  (root || $("stSlot")).querySelectorAll(".st-face>.card").forEach(c => {
+    const id = c._fit = (c._fit || 0) + 1; c.classList.remove("fit1", "fit2", "fit3");
+    const x0 = c.querySelector(".x"); if (x0) { x0.style.maxHeight = ""; x0.classList.remove("st-cut"); }
+    const K = ["fit1", "fit2", "fit3"], step = i => setTimeout(() => { if (!c.isConnected || c._fit !== id || c.clientHeight < 50 || c.scrollHeight <= c.clientHeight + 1) return;
+      if (i > 2) { const x = c.querySelector(".x"); if (x) { x.style.maxHeight = Math.max(36, x.offsetHeight - (c.scrollHeight - c.clientHeight) - 4) + "px"; x.classList.add("st-cut"); } return; } c.classList.remove(...K); c.classList.add(K[i]); step(i + 1); }, 40);
+    step(0); }); }
+function stPut(t, down, how) {
+  const el = document.createElement("div"); el.className = "st-card" + (down ? " down" : "") + (how === "fade" || stStill() ? " st-fade" : how === "deal" ? " st-deal" : "");
+  el.innerHTML = `<div class="st-face">${stFaceHTML(t)}</div>${down ? stBackHTML(t) : ""}`;
+  $("stSlot").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").appendChild(el); $("stRes").innerHTML = ""; $("stSlot").classList.remove("wide"); stFit();
+  return el;
+}
+function stRefresh() { // the engine can change a card after you have seen it (a refusal withdrawn, a note added)
+  const t = ST.cur, f = $("stSlot").querySelector(".st-face"); if (!t || !f || t.choice) return;
+  const open = f.querySelector("details[open]"); f.innerHTML = stFaceHTML(t); if (open) { const d = f.querySelector("details"); if (d) d.open = true; } stFit();
+}
+// a card from a deck flies off its pile, face down, and turns over
+function stFly(el, key) {
+  if (stStill()) return;
+  const pile = document.querySelector(`#stg .st-pile[data-d="${key}"]`), a = pile.querySelector("i").getBoundingClientRect(), b = $("stSlot").getBoundingClientRect();
+  pile.classList.remove("lift"); void pile.offsetWidth; pile.classList.add("lift");
+  const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2), sc = a.width / b.width;
+  $("stg").classList.add("flying");
+  el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(-6deg) rotateY(180deg)` }, { transform: `translate(${dx * .45}px,${dy * .45 - 30}px) scale(${(sc + 1) / 2}) rotate(-3deg) rotateY(180deg)`, offset: .55 }, { transform: "translate(0,0) scale(1) rotate(0deg) rotateY(180deg)" }], { duration: STFLY, easing: "ease-in-out" }).onfinish = () => $("stg").classList.remove("flying");
+}
+function stFlip(el, then) { requestAnimationFrame(() => el.classList.remove("down", "st-deal")); setTimeout(then, stStill() ? 50 : 600); }
+// moving on: the card flies up into the "This year" row
+function stLeave(then) {
+  const el = $("stSlot").querySelector(".st-card"), m = ST.cur && ST.cur.mini; $("stRes").innerHTML = ""; $("stHand").hidden = true;
+  const done = () => { if (m) { m.style.opacity = ""; m.classList.add("landed"); } $("stSlot").innerHTML = ""; ST.cur = null; then(); };
+  if (!el || !m || stStill()) return done();
+  const a = el.getBoundingClientRect(), b = m.getBoundingClientRect();
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), sc = b.width / a.width;
+  $("stg").classList.add("flying");
+  el.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: .5 }], { duration: 450, easing: "ease-in", fill: "forwards" }).onfinish = () => { $("stg").classList.remove("flying"); done(); };
+}
+const ST_ICON = { Rule: "⚑", Life: "✦", Granted: "✉", Refused: "✉", Delay: "✉", Lawyer: "✉", LawyerCheap: "£", LawyerExpensive: "£", LawyerAI: "🤖", Hearing: "⚖", Court: "⚖", Support: "✉", Good: "✦", Bad: "✦", Choice: "✦", Transitional: "⚑", Reshuffle: "⚑" };
+function stKeep(t) { // this year's cards, small, along the top
+  const c = t.card || {}, col = t.choice ? t.col : (BAND[c.kind] || ["#15181a"])[0];
+  const m = document.createElement("button"); m.type = "button"; m.className = "st-mini"; m.setAttribute("aria-label", "Look again: " + (t.choice ? t.label : c.title || "card"));
+  m.innerHTML = `<i style="background:${col}"></i><span>${t.choice ? "✋" : ST_ICON[t.deck === "Rule" ? "Rule" : c.kind] || "•"}</span>`;
+  const item = { t, res: [] }; ST.strip.push(item); t.mini = m;
+  m.addEventListener("click", () => { $("stOvc").innerHTML = `<div class="st-card"><div class="st-face">${stFaceHTML(t)}</div></div>`; $("stOvr").innerHTML = item.res.join("<br>"); $("stOv").classList.add("on"); stFit($("stOvc")); });
+  if ($("stSlot").querySelector(".st-card") && !stStill()) { m.style.opacity = "0"; m.style.animation = "none"; }
+  $("stStrip").appendChild(m); $("stStrip").scrollLeft = 1e4;
+}
+// ---------- the flow ----------
+// put the next thing in front of you; the table is empty or holds a banner
+// two or more people on one device: before anything that belongs to someone else, ask for the device to be passed
+function stPass(p, then) {
+  if (humans() < 2 || !p || p.ai || ST.holder === p) return then();
+  $("stCap").textContent = "Pass the device"; ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").classList.remove("wide");
+  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-banner st-fade"><div class="st-yr2" style="font-size:44px">${esc(p.name)}</div><div class="st-ln">It is your turn. Pass the device to ${esc(p.name)}.</div></div>`;
+  stWant("card", "Tap to start " + p.name + "’s turn", () => { ST.holder = p; $("stSlot").innerHTML = ""; then(); });
+}
+function stNext() {
+  stTop();
+  const t = table[ST.n];
+  if (t && humans() > 1 && t.p && !t.p.ai && ST.holder !== t.p) return stPass(t.p, stNext);
+  if (t) {
+    if (t.card.kind === "Pay") return stPay(t);
+    if (t.card.kind === "Roll") return stRoll(t);
+    if (stFromDeck(t)) { $("stCap").textContent = stCapFor(t); return stWant(stDeckKey(t), stDeckHint(t), () => stLeave(() => stDraw(t))); }
+    return stDeal(t);
+  }
+  stReq();
+}
+// a card is on the table and done with: the next thing decides how you move on
+function stAfter() {
+  stTop();
+  const t = table[ST.n];
+  if (t && t.card.kind === "Roll") return stRoll(t);
+  if (t && stFromDeck(t)) return stWant(stDeckKey(t), stDeckHint(t), () => stLeave(() => stDraw(t)));
+  stWant("card", stNextHint(t), () => stLeave(stNext));
+}
+function stDeckHint(t) { const k = stDeckKey(t); return k === "rule" ? "Tap the Rule change deck" : k === "life" ? "Tap the Life deck" : table.slice(0, ST.n).some(x => x.deck === "Home Office" && LETTER.includes(x.card.kind) && x.p === t.p) ? "Tap the Home Office deck again" : "Tap the Home Office deck for your decision"; }
+function stNextHint(t) {
+  if (t && t.card.kind === "Pay") return "Tap the card: payday";
+  if (t && stDown(t)) return t.card.kind === "Hearing" ? "Tap the card: to court" : "Tap the card to meet your lawyer";
+  if (!t && req && req.type === "turnEnd") return "Tap the card to end the year";
+  return "Tap the card to go on";
+}
+// the engine has paused on this card (a letter, a Life card, a die, a hearing): opening it lets the game go on
+function stOpened(t) { const i = table.indexOf(t); if (i >= ST.n) ST.n = i + 1; if (t.sealed) { t.sealed = false; stEngine(null); } }
+function stDraw(t) {
+  $("stCap").textContent = stCapFor(t); ST.cur = t;
+  const el = stPut(t, true, "none"); stFly(el, stDeckKey(t));
+  setTimeout(() => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, () => { if (t.card.id === "rule_earned" || t.card.id === "rule_earned2") maybeBreak(); stAfter(); }); }, stStill() ? 60 : STFLY + 40);
+}
+function stDeal(t) {
+  $("stCap").textContent = stCapFor(t) || $("stCap").textContent; ST.cur = t;
+  if (stDown(t)) {
+    const el = stPut(t, true, "deal");
+    stWant("card", t.card.kind === "Hearing" ? "Tap the card: all rise" : "Tap the card to turn it over", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); });
+    return;
+  }
+  stPut(t, false, "deal"); stOpened(t); stRefresh(); stKeep(t);
+  setTimeout(stAfter, stStill() ? 0 : 350);
+}
+// payday: coins fly into your money; it is not a card
+function stPay(t) {
+  $("stCap").textContent = "Payday"; ST.cur = null; $("stHand").hidden = true; $("stRes").innerHTML = "";
+  const c = t.card;
+  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-banner st-fade">${coinSVG(c.amt)}<h3>${esc(c.title)}</h3>${c.text ? `<div class="st-ln">${esc(c.text)}</div>` : ""}</div>`;
+  stOpened(t);
+  const done = () => { stTop(); setTimeout(stNext, c.amt > 0 ? 500 : 1800); };
+  if (!(c.amt > 0) || stStill()) return setTimeout(done, stStill() ? 900 : 500);
+  const a = $("stSlot").getBoundingClientRect(), b = $("stMoney").getBoundingClientRect();
+  for (let i = 0; i < 6; i++) { const e = document.createElement("span"); e.className = "st-coin"; e.textContent = "🪙"; const x0 = a.left + a.width / 2 - 15 + (i - 2.5) * 14, y0 = a.top + a.height / 2 + 40; e.style.left = x0 + "px"; e.style.top = y0 + "px"; $("stg").appendChild(e);
+    const dx = b.left + b.width / 2 - x0 - 15, dy = b.top - y0;
+    e.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx * .3}px,${dy * .3 - 40}px) scale(1.2)`, offset: .35 }, { transform: `translate(${dx}px,${dy}px) scale(.5)`, opacity: .9 }], { duration: 900, delay: 300 + i * 90, easing: "ease-in", fill: "backwards" }).onfinish = () => { e.remove(); if (i === 5) done(); }; }
+}
+// on a short screen a long die result can run behind the decks: shrink the card on the table just enough to make room
+function stRoom() {
+  const sl = $("stSlot"), res = $("stRes"), bot = document.querySelector("#stg .st-bot"); if (!res.textContent.trim() || sl.classList.contains("wide")) return;
+  const rb = Math.max(res.getBoundingClientRect().bottom, ...[...res.querySelectorAll("*")].map(e => e.getBoundingClientRect().bottom));
+  const over = rb - bot.getBoundingClientRect().top + 6; if (over <= 0) return;
+  const w = sl.getBoundingClientRect().width; sl.style.width = Math.max(150, w - over / 1.4 * 1.15) + "px";
+}
+// a die drops onto the table under the card it belongs to; with no card on the table it sits on its own
+function stRoll(t) {
+  const c = t.card, onCard = !!$("stSlot").querySelector(".st-card");
+  const need = `<b>${esc(c.title)}</b>${esc(c.need || "")}`;
+  if (onCard) $("stRes").innerHTML = `<div class="st-tray"><button type="button" class="st-die" id="stDie" aria-label="Roll the die">${BLANKDIE}</button><span class="st-need" id="stNeed">${need}</span></div>`;
+  if (onCard) requestAnimationFrame(stRoom);
+  else { ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-mat st-fade"><h3>${esc(c.title)}</h3><button type="button" class="st-die" id="stDie" aria-label="Roll the die">${BLANKDIE}</button><div class="st-need" id="stNeed">${esc(c.need || "")}</div></div>`; }
+  $("stDie").addEventListener("click", e => { e.stopPropagation(); stDo("die"); });
+  stWant("die", "Tap the die to roll", () => {
+    const d = $("stDie"), col = c.good ? "#1f7a3a" : "#c8102e";
+    const land = () => {
+      d.classList.remove("tumble"); d.innerHTML = dieSVG(c.die, col); try { navigator.vibrate?.(30); } catch (e) {}
+      stOpened(t);
+      const fx = fxHTML(c, t).replace('<div class="fx', '<div class="st-fxs fx').replace(/<div class="st-fxs fx none">.*?<\/div>/, "");
+      const n = $("stNeed"); n.className = "st-need " + (c.good ? "won" : "lost"); const same = ST.cur && ST.cur.card && ST.cur.card.title === c.title; n.innerHTML = `${same ? "" : `<b>${esc(c.title)}</b>`}${esc(c.text)}${fx}`;
+      const last = ST.strip[ST.strip.length - 1]; if (onCard && last) last.res.push(`🎲 ${esc(c.title)}: ${esc(c.text)}`);
+      stRefresh(); requestAnimationFrame(stRoom); setTimeout(stAfter, 250);
+    };
+    if (stStill()) return land();
+    d.classList.add("tumble"); let k = 0; const tick = () => { if (k++ < 9) { d.innerHTML = dieSVG(1 + Math.floor(Math.random() * 6), "#15181a"); setTimeout(tick, 75); } else land(); }; tick();
+  });
+}
+// ---------- what the engine is waiting for, once every card is on the table ----------
+function stReq() {
+  if (!req) return stEnd();
+  const p = req.p;
+  if (req.type === "turnStart") return stPass(p, () => { stEngine(null); stNext(); });
+  if (p && !p.ai && humans() > 1 && ST.holder !== p) return stPass(p, stReq);
+  if (req.type === "intro") return stIntro(p);
+  if (req.type === "ask") return stHand();
+  if (req.type === "turnEnd") return stSheet(p);
+  stEngine(null); stNext();
+}
+function stIntro(p) {
+  const r = p.route, inc = p.income;
+  const lawyer = r.legalAid ? "You have a legal aid lawyer, so the claim and any appeal cost you nothing. You do not yet know whether they are any good." : "Next you choose a lawyer, or a free chatbot instead. You will not know whether a lawyer is any good until a card reveals them.";
+  $("stCap").textContent = "Your case file"; ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").classList.add("wide");
+  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet case st-fade"><h3>Home Office · case file${humans() > 1 ? " · " + esc(p.name) : ""}</h3><div class="cfstamp">UNDER CONSIDERATION</div><div class="st-route">${esc(r.name)}</div>
+  <p>${esc(r.blurb)}</p>
+  <ul><li>You start with <b>${fmt(p.money)}</b> and ${inc > 0 ? `save about <b>${fmt(inc)}</b> a year` : "<b>cannot work</b>, in practice, until you are granted"}.${p.hh > 1 ? (p.routeKey === "spouse" ? " Your two children apply with you, so every Home Office fee is paid three times. Your British partner pays nothing." : p.routeKey === "asylum" ? " Your partner and two children are dependants on your claim." : " You have a partner and two children, so every Home Office fee is paid four times.") : ""}</li>
+  ${p.routeKey === "asylum" ? `<li>${p.irregular ? "You arrived irregularly, like most people who claim asylum." : "You came on a visa and then claimed asylum."}</li>` : ""}${p.overstayed ? "<li>Years ago you overstayed a visa for a few months. Nothing turns on it. Yet.</li>" : ""}
+  <li>Reach British citizenship by ${G.v.firstYear + G.v.years - 1}. For now. Run out of Sanity and you give up and leave.</li></ul>
+  <details><summary>How a year works</summary><ul>
+  <li>Your route to citizenship is in the menu (☰), with the year you could reach each stop if every application is granted first time. Rule changes can push those years back.</li>
+  <li>Every year: a Statement of Changes, something happens in your life, and when the wait is over you decide whether to apply. When you are refused you decide whether to fight it.</li>
+  <li>${lawyer}</li>
+  <li>Some cards can have you removed.</li></ul></details></div>`;
+  stFitSheet();
+  stWant("card", r.legalAid ? "Tap the case file to start " + G.v.firstYear : "Tap the case file to choose a lawyer", () => { $("stSlot").classList.remove("wide"); stEngine(null); stLeave(stNext); });
+}
+const ST_ASKCAP = { lawyer0: "Choose a lawyer", changeLawyer: "Start of your year", quiet: "Your move", apply: "Your application", refused: "Refused · what now?", delay: "Still waiting", studyEnd: "Your course is over", pws: "Your status", ets: "Life happens", funeral: "Life happens" };
+function stHand() {
+  const p = req.p, can = req.options.filter(o => !o.disabled), cant = req.options.filter(o => o.disabled);
+  const why = o => { const det = o.detail || "", m = o.label.match(/\((£[\d,]*\d)/), d = det.match(/You are (£[\d,]+) short/), na = det.match(/Not available: ([^.]+)/), full = /Sanity is full/.test(det);
+    const cost = m ? Number(m[1].replace(/[£,]/g, "")) / 1000 : 0, poor = m && cost > p.money + 1e-9;
+    const r = d ? `you are ${d[1]} short` : na ? na[1] : full ? "your Sanity is full" : o.v === "jr" && p.jrUsed ? "you have used your one judicial review" : poor ? `${m[1]}: you are ${fmt(cost - p.money)} short` : !m && det && det.length < 90 ? det.replace(/\.$/, "").replace(/^./, x => x.toLowerCase()) : "";
+    return esc(o.label.replace(/\s*\(.*\)\s*$/, "")) + (r ? ` (${esc(r)})` : ""); };
+  const capT = ST_ASKCAP[req.key] || (String(req.key).startsWith("life:") ? "Life happens" : "Your choice");
+  $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; ST.cur = null;
+  const h = $("stHand"); h.hidden = false;
+  h.innerHTML = `<div class="st-cap">${esc(capT)}</div><p class="st-prompt">${esc(req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cant.length ? `<p class="st-cant">Not possible this year: ${cant.map(why).join(" · ")}.</p>` : ""}<div class="st-grid">${can.map(handCardHTML).join("")}</div>`;
+  h.insertAdjacentHTML("beforeend", `<button type="button" class="st-more">More cards below ▾</button>`);
+  const cue = () => h.classList.toggle("more", h.scrollHeight - h.scrollTop - h.clientHeight > 12);
+  h.onscroll = cue; h.querySelector(".st-more").onclick = () => h.scrollBy({ top: h.clientHeight * .6, behavior: stStill() ? "auto" : "smooth" });
+  h.scrollTop = 0; requestAnimationFrame(cue); setTimeout(cue, stStill() ? 60 : 900); $("stCap").textContent = "";
+  ST.act = null; ST.busy = false; $("stHint").textContent = "Tap a card to play it"; $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(x => x.classList.remove("act"));
+  h.querySelectorAll(".hcard").forEach(c => {
+    c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("details")) { e.preventDefault(); c.click(); } });
+    c.addEventListener("click", e => {
+      if (e.target.closest("details,.rf")) return;
+      if (h.dataset.busy) return; h.dataset.busy = 1; $("stHint").textContent = "";
+      try { navigator.vibrate?.(20); } catch (e2) {}
+      const o = req.options.find(x => String(x.v) === c.dataset.pick);
+      c.classList.add("played"); h.querySelectorAll(".hcard").forEach(x => { if (x !== c) x.classList.add("gone"); });
+      setTimeout(() => { delete h.dataset.busy; h.hidden = true; stPlayed(o, capT); }, stStill() ? 30 : 330);
+    });
+  });
+}
+// the card you played stays on the table while what it led to happens
+function stPlayed(o, capT) {
+  let label = o.label, cost = null; const m = label.match(/\s*\((\+?£[\d,]*\d)(?:,\s*([^)]*))?\)/); if (m) { cost = m[1]; label = label.replace(m[0], ""); }
+  label = label.replace(/\s*\(free\)/, "");
+  const col = o.v === "Cheap" ? "#7a5c00" : o.v === "Expensive" ? "#5b2a86" : o.v === "AI" ? "#455a64" : "#b85c00";
+  const html = `<div class="card mid"><div class="band" style="background:${col}">${esc(capT)} · your card</div><div class="t">${esc(label)}</div><div class="x">${esc(o.short || o.detail || "")}</div>${cost ? `<div class="fx"><span class="${cost.startsWith("+") ? "up" : "down"}">${cost.startsWith("+") ? cost : "−" + cost}</span></div>` : ""}</div>`;
+  const t = { choice: true, html, col, label, p: req.p };
+  $("stCap").textContent = capT; ST.cur = t;
+  stPut(t, false, "fade"); stKeep(t);
+  stEngine(o.v);
+  stTop();
+  const n = table[ST.n];
+  if (n && (n.card.kind === "Roll" || stFromDeck(n))) return stAfter();
+  setTimeout(() => stLeave(stNext), stStill() ? 300 : 900);
+}
+function stSheet(p) {
+  const next = G.players.filter(q => !q.ai && !q.out && !q.won);
+  const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
+  const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
+  $("stCap").textContent = "The end of " + G.year(); ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").classList.add("wide");
+  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}</div>`;
+  stFitSheet();
+  { const sh = $("stSlot").querySelector(".st-sheet"), d = sh.querySelector("details.more"); if (d) sh.appendChild(d); }
+  stWant("card", "Tap the sheet: " + label.charAt(0).toLowerCase() + label.slice(1), () => {
+    $("stSlot").classList.remove("wide"); $("stSlot").innerHTML = "";
+    stEngine(null); ST.n = 0; ST.strip = []; ST.cur = null; $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove());
+    if (!req) return stEnd();
+    stNext();
+  });
+}
+function stEnd() { stHide(); $("game").style.display = "block"; legacyRender(); window.scrollTo(0, 0); }
+// ---------- the menu: your route, the other players, the case history ----------
+function stMenu() {
+  const p = req && req.p || G.players.find(q => !q.ai), v = G.v;
+  const yrs = p ? stShown(p).yrs : v.years, track = `<p>${v.firstYear} to ${v.firstYear + yrs - 1}: year ${G.round} of ${yrs}.</p>`;
+  const ruleNow = `${G.feeIdx > 1.001 ? "Fees are now " + Math.round((G.feeIdx - 1) * 100) + "% above 2026 levels" : "Fees are at 2026 levels"}${G.ihsIdx > 1 ? "; the health surcharge is up two thirds" : ""}${G.finreq > 5 && G.players.some(q => !q.ai && q.routeKey === "spouse") ? "; partners must hold £10,000" : ""}${G.deletedRoute ? "; the " + G.routes[G.deletedRoute].name + " route is deleted this year" : ""}.`;
+  const logo = document.querySelector("header .fmby img");
+  $("stMnb").innerHTML = `<div class="st-acts"><button type="button" id="stHow">How to play</button><button type="button" id="stFacts">Real figures</button><button type="button" class="warn" id="stNew">New game</button></div>
+  <h2>Your route${humans() > 1 ? " · " + esc(p.name) : ""}</h2><div class="st-route">${slimHTML(p, true)}</div>${track}<p>${esc(ruleNow)}</p>
+  ${G.players.length > 1 ? `<h2>Everyone</h2><div class="files">${G.players.map(q => fileHTML(q, q === p)).join("")}</div>` : ""}
+  <h2>Case history</h2><div class="st-log">${G.logLines.slice(-60).reverse().map(l => `<p class="${l.cls}"><span class="r">${G.v.firstYear + l.round - 1}</span>${l.who ? `<b>${esc(l.who)}:</b> ` : ""}${esc(l.msg)}</p>`).join("")}</div>
+  <a class="st-fm" href="https://freemovement.org.uk/?utm_source=goalposts&utm_medium=referral&utm_campaign=moving_the_goalposts&utm_content=menu" target="_blank" rel="noopener">A game by ${logo ? `<img src="${logo.src}" alt="Free Movement">` : "Free Movement"}</a>`;
+  $("stHow").addEventListener("click", () => openTop($("rules")));
+  $("stFacts").addEventListener("click", () => openFacts());
+  $("stNew").addEventListener("click", () => { const b = $("stNew"); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Tap again to abandon this game"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "New game"; } }, 4000); return; } $("stMn").classList.remove("on"); newArmed = Date.now(); $("newBtn").click(); });
+  $("stMn").classList.add("on"); $("stMnb").scrollTop = 0;
+}
+// a new game, or a game restored after a reload: every card dealt this year is put in front of you again
+function stRender() {
+  stShow(); if (coachI >= 0) endCoach();
+  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false;
+  $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
+  stNext();
+}
+
 // restore after reload
 const boot = data => {
   if (!(data && data.setup)) { try { data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { data = null; } }
