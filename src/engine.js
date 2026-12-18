@@ -50,7 +50,7 @@ const ROUTES = {
     blurb: "Endorsed as an exceptional talent. No sponsor, settlement after three years. Most rule changes pass you by.",
     stages: [S("Settlement", 2, { fee: FEES.ilr, settle: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
   asylum: { name: "Asylum", start: 0, income: 0, challenge: "appeal", legalAid: true,
-    blurb: "You cannot work while you wait. After a year you may ask, but only for degree-level jobs. Refugee status now comes in 30-month grants, reviewed each time. Once recognised you may work, if you can find a job. Many people arrive traumatised: you start with 9 Sanity, not 10.",
+    blurb: "You have claimed asylum. Now you wait for the Home Office to decide. You cannot work while you wait. After a year you may ask, but only for degree-level jobs. Refugee status now comes in 30-month grants, reviewed each time. Once recognised you may work, if you can find a job. Many people arrive traumatised: you start with 9 Sanity, not 10.",
     stages: [S("Decision", 0, { asylum: 1, free: 1 }), S("Safe return review", 1, { review: 1, free: 1 }), S("Settlement", 2, { settle: 1, free: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
   private: { name: "Private Life (10-year route)", start: 1, income: 3, challenge: "appeal", waiver: true,
     blurb: "Four grants of 30 months, each with a full fee and surcharge, before you can settle. Ten years to settle means citizenship comes after the game ends.",
@@ -234,6 +234,7 @@ const NEED = {
   "Your delay letter": "You need a 5 or 6 for the Home Office to agree to decide.",
   "Safe return review": "A 1 means the Home Office says your country is now safe.",
   "The chatbot’s form": "A 1 or 2 means it answered a question about someone else.",
+  "The evidence you sent": "You were refused, but you had sent more evidence. You need 4 or more for the caseworker to read it and think again.",
   "The bundle you got ready early": "You were refused, but you got this application ready early. You need 4 or more for the caseworker to read your bundle and think again.",
   "Pre-action letter": "You need 3 or more for the Home Office to withdraw its decision.",
   "Your AI-drafted grounds": "A 1 or 2 means they cite a case that does not exist.",
@@ -682,14 +683,16 @@ G.quietYear = function* (p) {
     { v: "help", label: "Ask for help (free)", detail: "A charity, a community group, a friend of a friend. Roll 5 or 6: draw a good Life card." },
   ];
   const palCost = la ? 0 : LAWYER_FEES[p.lawyer.pile || "Cheap"].review;
+  const firstClaim = p.routeKey === "asylum" && !!(this.stageOf(p) || {}).asylum && !p.refused && !p.freshClaim && !p.won;
   if (p.pending) {
     opts.push({ v: "mp", label: "Ask your MP to chase the Home Office", detail: "Free." });
     if (!p.pending.pal) opts.push({ v: "pal", label: la || bot ? "Pre-action letter about the delay" + (bot ? " (free)" : "") : `Pre-action letter about the delay (${this.fmt(palCost)})`, detail: (bot ? "The chatbot drafts it and threatens judicial review." : "Your lawyer threatens judicial review.") + " Roll 5 or 6 and the Home Office decides your application this year.", disabled: !la && p.money < palCost });
   }
-  else if (!p.prepared && this.stageOf(p)) opts.push({ v: "prep", label: la || bot ? "Get your next application ready early" + (bot ? " (free)" : "") : `Get your next application ready early (${this.fmt(prepCost)})`, detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot prepares a bundle. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your next application is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", disabled: !la && p.money < prepCost });
+  else if (!p.prepared && this.stageOf(p)) opts.push(firstClaim ? { v: "prep", label: "Send more evidence for your claim", detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot drafts a statement. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your claim is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", disabled: !la && p.money < prepCost } : { v: "prep", label: la || bot ? "Get your next application ready early" + (bot ? " (free)" : "") : `Get your next application ready early (${this.fmt(prepCost)})`, detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot prepares a bundle. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your next application is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", disabled: !la && p.money < prepCost });
   const citYear = this.citizenshipYear(p), lastYear = this.v.firstYear + this.v.years - 1;
   if (this.round > this.earnedRound && (p.blocked || citYear > lastYear)) opts.push({ v: "ff", label: "Skip to the end", detail: p.blocked ? "You can never become British on this route. The game plays out the remaining years for you: wages, fees and events still happen." : `At this rate you cannot become British before the game ends. The game plays out the remaining years for you: wages, fees and events still happen.` });
-  const ch = yield* this.ask(p, "quiet", `${this.year()}: how do you spend this year?`, opts);
+  const waitHead = firstClaim ? "your asylum claim is with the Home Office. How do you spend the year while you wait?" : p.pending ? "your application is with the Home Office. How do you spend the year while you wait?" : "how do you spend this year?";
+  const ch = yield* this.ask(p, "quiet", `${this.year()}: ${waitHead}`, opts);
   if (ch === "ff") { p.auto = true; this.log(p, "skips to the end of the game."); return; }
   if (ch === "shifts") { this.gain(p, shifts); p.stats.wages += shifts; this.sanity(p, -1); this.log(p, `works extra shifts: +${this.fmt(shifts)}, loses 1 Sanity.`); }
   else if (ch === "volunteer") { this.sanity(p, 1); p.kept.push({ id: "good_neighbours", kind: "Good", temp: 1, title: "A letter from the food bank", text: "+1 to one review, appeal or judicial review roll." }); this.log(p, "volunteers at a food bank: +1 Sanity and a letter of support.", "good"); }
@@ -735,7 +738,7 @@ G.quietYear = function* (p) {
     if (r >= 5) { this.log(p, `sends a pre-action letter and rolls ${r}: the Home Office decides.`, "good"); p.pending = null; yield* this.decide(p, "decided"); }
     else this.log(p, `sends a pre-action letter and rolls ${r}: a holding reply.`);
   }
-  else if (ch === "prep") { if (la) this.sanity(p, -1); else this.pay(p, prepCost, "early preparation", "law"); p.prepared = true; p.prepYear = this.year(); this.log(p, "gets the next application ready early."); }
+  else if (ch === "prep") { if (la) this.sanity(p, -1); else this.pay(p, prepCost, "early preparation", "law"); p.prepared = true; p.prepYear = this.year(); p.prepEvidence = firstClaim; this.log(p, firstClaim ? "sends more evidence for the asylum claim." : "gets the next application ready early."); }
 };
 G.trackIdle = function (p, idle) {
   if (idle) { p.stats.turnsIdle++; p.stats.idleRun++; p.stats.maxIdleRun = Math.max(p.stats.maxIdleRun, p.stats.idleRun); } else p.stats.idleRun = 0;
@@ -951,8 +954,8 @@ G.decide1 = function* (p, pri) {
       }
       if (p.prepared) {
         p.prepared = false; const r = this.d6();
-        yield { type: "show", p, card: D(r, "The bundle you got ready early", (p.prepYear ? `You got it ready in ${p.prepYear}. ` : "") + (r >= 4 ? "4 or more: the caseworker reads it and thinks again. Draw again." : "Nobody reads it. The refusal stands."), r >= 4) };
-        if (r >= 4) { c.overruled = "Someone read the bundle you got ready early. The refusal is withdrawn: draw again."; this.log(p, `rolls ${r}: someone reads the bundle; draws again.`, "good"); refuse = this.rand() < pr; continue; }
+        yield { type: "show", p, card: D(r, p.prepEvidence ? "The evidence you sent" : "The bundle you got ready early", (p.prepYear ? (p.prepEvidence ? `You sent it in ${p.prepYear}. ` : `You got it ready in ${p.prepYear}. `) : "") + (r >= 4 ? "4 or more: the caseworker reads it and thinks again. Draw again." : "Nobody reads it. The refusal stands."), r >= 4) };
+        if (r >= 4) { c.overruled = p.prepEvidence ? "Someone read the evidence you sent. The refusal is withdrawn: draw again." : "Someone read the bundle you got ready early. The refusal is withdrawn: draw again."; this.log(p, `rolls ${r}: someone reads the bundle; draws again.`, "good"); refuse = this.rand() < pr; continue; }
         this.log(p, `rolls ${r}: nobody reads the bundle.`, "bad");
       }
       yield* this.refused(p, c); return;
