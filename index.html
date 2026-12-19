@@ -938,6 +938,50 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 
 /* phones: a little tighter, so four choices fit on an iPhone 16 Pro with Safari's toolbar showing (402 x 779) */
 @media (max-width:599px){#stg .st-r2{margin-top:5px;min-height:28px}#stg .st-strip{min-height:28px}#stg .st-mini{width:20px;height:28px}#stg .st-mini i{height:7px}#stg .st-mini span{line-height:20px;font-size:11px}#stg .st-r2 .st-law{display:flex;gap:4px;align-items:baseline}#stg .st-r2 .st-law b{display:inline}#stg .st-trackw{margin-top:5px}#stg .st-grid{gap:10px;padding:4px 0}#stg .st-grid .hcard{min-height:150px}#stg .st-prompt{margin:4px auto 2px}#stg .st-hand{padding-top:2px}#stg .st-hintrow{min-height:34px;margin-bottom:5px}#stg .st-pile i{width:38px;height:52px}#stg .st-pile{gap:4px;padding:2px 0}}
+
+/* ===== Office paperwork, phase 2 (19 December 2026): each deck is a different kind of paper ===== */
+/* Home Office cards are letters: typed letterhead, our ref, folded in three */
+#stg .st-face>.card.d-ho{background:#fffdf7 linear-gradient(180deg,transparent 33%,rgba(0,0,0,.05) 33.3%,transparent 34%,transparent 66%,rgba(0,0,0,.05) 66.3%,transparent 67%)}
+#stg .st-face>.card.d-ho .band{background:none!important;color:#1d1d1d;font-family:'Special Elite',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;border-bottom:1.5px solid #1d1d1d;margin:0 14px;padding:6px 0 6px;text-align:center}
+#stg .st-face>.card.d-ho .band .rfm{filter:invert(1) opacity(.45)}
+#stg .st-face>.card.d-ho::before{content:attr(data-ref);display:block;font-family:'Special Elite',monospace;font-size:11.5px;color:#555;text-align:right;padding:6px 14px 0}
+#stg .st-face>.card.d-ho .t::before{content:"Re: ";font-family:'Special Elite',monospace;font-weight:400;color:#555}
+/* Rule changes are memos, punched for the ring binder; the Statement number is corrected (not the Breaking card, which keeps its red flag) */
+#stg .st-face>.card.d-rule:not(.breaking){background:radial-gradient(circle at 13px 36%,#2f382c 0 5.5px,rgba(0,0,0,.35) 6.5px,transparent 7.5px),radial-gradient(circle at 13px 64%,#2f382c 0 5.5px,rgba(0,0,0,.35) 6.5px,transparent 7.5px),#f4f2ea}
+#stg .st-face>.card.d-rule:not(.breaking) .band{background:none!important;color:#1d1d1d;font-family:'Special Elite',monospace;font-size:12.5px;text-transform:none;letter-spacing:.02em;padding:10px 14px 6px 28px;border-bottom:1px dashed #8a8472;white-space:normal}
+#stg .st-face>.card.d-rule:not(.breaking) .band::before{content:"MEMORANDUM";display:block;font-size:17px;letter-spacing:.3em;margin-bottom:2px}
+#stg .st-face>.card.d-rule:not(.breaking) .band .rfm{filter:invert(1) opacity(.45)}
+#stg .st-face>.card.d-rule:not(.breaking)>:not(.band){margin-left:14px}
+#stg .st-face>.card.d-rule:not(.breaking)>details.more,#stg .st-face>.card.d-rule:not(.breaking)>.st-cut{margin-left:0}
+.st-tipp{display:inline-block;color:#22398a;background:#fff;border-radius:4px 7px 5px 6px;box-shadow:0 0 0 2px #fff,1px 1.5px 0 2.5px rgba(0,0,0,.12);padding:0 2px;transform:rotate(-3deg)}
+/* Life cards are index cards: ruled lines, a red line under the heading, a paper clip */
+#stg .st-face>.card.d-life{background:#fffef8 repeating-linear-gradient(180deg,transparent 0 25px,#cfe0ef 25px 26px) 0 92px;overflow:visible}
+#stg .st-face>.card.d-life .band{border-bottom:2px solid #d9534f;position:relative;overflow:visible}
+#stg .st-face>.card.d-life .band::after{content:"";position:absolute;right:26px;top:-22px;width:22px;height:64px;z-index:3;pointer-events:none;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.3));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='64' viewBox='0 0 22 64'%3E%3Cpath d='M15 40V10a5 5 0 0 0-10 0v42a8 8 0 0 0 16 0V14' fill='none' stroke='%23767f86' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M15 40V10a5 5 0 0 0-10 0v42a8 8 0 0 0 16 0V14' fill='none' stroke='%23d9dee2' stroke-width='1' stroke-linecap='round' transform='translate(-.6 -.6)'/%3E%3C/svg%3E") no-repeat}
+#stg .st-face>.card.d-life .band .rfm{margin-right:30px}
+/* the year's choices are slips with a tick box; the one you play is ticked */
+#stg .st-grid .hcard{background:#fffef8;border-radius:3px}
+#stg .st-grid .hcard .hin>b{display:block;padding-left:28px;position:relative}
+#stg .st-grid .hcard .hin>b::before{content:"";position:absolute;left:0;top:1px;width:17px;height:17px;border:1.8px solid #1d1d1d;background:#fff;border-radius:2px}
+#stg .st-grid .hcard.played .hin>b::after{content:"\2713";position:absolute;left:2px;top:-4px;font:700 24px/1 'Special Elite',monospace;color:#22398a;transform:rotate(-6deg)}
+#stg .st-grid .hcard.played{transition-delay:.25s}
+@media (prefers-reduced-motion:reduce){#stg .st-grid .hcard.played{transition-delay:0s}}
+#stg .st-grid .hcard.st-stack .hin>b{padding-left:0}
+#stg .st-grid .hcard.st-stack .hin>b::before,#stg .st-grid .hcard.st-stack .hin>b::after{display:none}
+/* the end-of-year sheet is a photocopy: slightly crooked, a COPY mark */
+#stg .st-sheet.yr>h3{padding-right:84px}
+#stg .st-sheet.yr::after{content:"COPY";position:absolute;right:12px;top:10px;font:700 14px/1 'Special Elite',monospace;letter-spacing:.3em;color:rgba(0,0,0,.35);border:2px solid rgba(0,0,0,.3);padding:3px 4px 3px 7px;transform:rotate(6deg);pointer-events:none}
+/* waiting is a queue ticket */
+.st-ticket{display:block;width:200px;margin:14px auto 4px;transform:rotate(-3deg);background:#fff;border:1px solid #ddd;padding:8px 14px 11px;text-align:center;font-family:'Special Elite',monospace;color:#1d1d1d;box-shadow:0 3px 8px rgba(0,0,0,.25);clip-path:polygon(0 0,100% 0,100% 96%,94% 100%,88% 96%,82% 100%,76% 96%,70% 100%,64% 96%,58% 100%,52% 96%,46% 100%,40% 96%,34% 100%,28% 96%,22% 100%,16% 96%,10% 100%,4% 96%,0 100%)}
+.st-ticket small{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#666}
+.st-ticket b{display:block;font-size:32px;line-height:1.05;letter-spacing:.05em}
+.st-ticket span{display:block;font-size:12px;color:#8e2a22}
+#stg .st-sheet.tight .st-ticket,#stg .st-sheet.tighter .st-ticket{margin-top:8px;padding:5px 12px 8px}#stg .st-sheet.tight .st-ticket b,#stg .st-sheet.tighter .st-ticket b{font-size:24px}
+#stg .st-sheet.tightest .st-ticket{display:none}
+/* wide screens: a coffee ring on the desk pad */
+@media (min-width:900px) and (min-height:560px){
+ #stg .st-stage::after{content:"";position:absolute;right:46px;bottom:70px;width:92px;height:92px;border-radius:50%;box-shadow:inset 0 0 0 5px rgba(60,35,15,.28),inset 0 0 0 9px rgba(60,35,15,.08);pointer-events:none;z-index:0}
+}
 </style>
 </head>
 <body>
@@ -3832,7 +3876,12 @@ function stCapFor(t) {
 function stFaceHTML(t) {
   if (t.choice) return t.html;
   const wm = ST_WM[stFromDeck(t) ? t.deck : ""] || "";
-  return cardHTML(t.card, false, true, t).replace('<div class="card', `<div${wm ? ` style="--wm:${esc(wm)}"` : ""} class="card`);
+  // each deck is a different kind of office paper: Home Office letters, Rule change memos, Life index cards
+  const dk = stFromDeck(t) ? stDeckKey(t) : "", ref = dk === "ho" && t.p ? caseRef(t.p).replace(/^.*\bref /, "") : "";
+  let h = cardHTML(t.card, false, true, t).replace('<div class="card', `<div${wm ? ` style="--wm:${esc(wm)}"` : ""}${ref ? ` data-ref="Our ref: ${esc(ref)}"` : ""} class="card${dk ? " d-" + dk : ""}`);
+  // the Statement's number has been painted over with correction fluid and typed again
+  if (dk === "rule") h = h.replace(/HC (\d+)</, (m, n) => `HC <span class="st-tipp">${n}</span><`);
+  return h;
 }
 function stBackHTML(t) {
   const k = t.card.kind;
@@ -4084,7 +4133,7 @@ function stHand() {
       const o = req.options.find(x => String(x.v) === c.dataset.pick);
       if (c.classList.contains("st-stack")) return stFromStack(c, o, capT);
       c.classList.add("played"); h.querySelectorAll(".hcard").forEach(x => { if (x !== c) x.classList.add("gone"); });
-      setTimeout(() => { delete h.dataset.busy; h.hidden = true; stPlayed(o, capT); }, stStill() ? 30 : 330);
+      setTimeout(() => { delete h.dataset.busy; h.hidden = true; stPlayed(o, capT); }, stStill() ? 30 : 600); // the tick shows for a moment before the slip goes
     });
   });
 }
@@ -4121,13 +4170,20 @@ function stPlayed(o, capT) {
   if (n && (n.card.kind === "Roll" || stFromDeck(n))) return stAfter();
   setTimeout(() => stLeave(stNext), stStill() ? 300 : 900);
 }
+// while you wait for a decision, the year sheet carries a queue ticket; the queue gets longer each year
+function stTicket(p) {
+  const st = p.route.stages[p.stage];
+  if (p.out || p.won || p.skip || !(p.pending || (st && st.asylum && !p.refused))) return "";
+  const r = Math.max(1, G.round), mine = 41000 + (S.seed * 37 + p.i * 911) % 6000 + r * 6173, now = 2800 + (S.seed * 13) % 900 + r * 1129;
+  return `<div class="st-ticket" aria-label="Queue ticket: your number ${mine.toLocaleString("en-GB")}, now serving ${now.toLocaleString("en-GB")}"><small>Your number</small><b>${mine.toLocaleString("en-GB")}</b><span>Now serving: ${now.toLocaleString("en-GB")}</span></div>`;
+}
 function stSheet(p) {
   stCourt(null);
   const next = G.players.filter(q => !q.ai && !q.out && !q.won);
   const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
   const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
   $("stCap").textContent = "The end of " + G.year(); ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").classList.add("wide");
-  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}</div>`;
+  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}${stTicket(p)}</div>`;
   stFitSheet();
   { const sh = $("stSlot").querySelector(".st-sheet"), d = sh.querySelector("details.more"); if (d) sh.appendChild(d); }
   stWant("card", "Tap the sheet: " + label.charAt(0).toLowerCase() + label.slice(1), () => {
