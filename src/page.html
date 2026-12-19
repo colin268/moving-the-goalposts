@@ -507,9 +507,9 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg.flying .st-stage{z-index:7}
 #stg .st-cap{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffd166;text-align:center;min-height:15px}
 #stg .st-goal{font-size:12px;color:rgba(255,255,255,.7);text-align:center;margin:2px 0 8px;min-height:15px}
-#stg .st-slot{perspective:1200px;width:min(300px,78vw,calc((100vh - 364px) * .7));width:min(300px,78vw,calc((100dvh - 364px) * .7));aspect-ratio:5/7;position:relative;cursor:pointer;flex:none;outline:none}
+#stg .st-slot{perspective:1200px;width:min(300px,78vw,calc((100vh - 364px) * .7));width:min(300px,78vw,calc((100dvh - 364px) * .7));width:min(300px,78vw,calc((var(--sth,100dvh - 300px) - var(--stres,64px)) * .7));aspect-ratio:5/7;position:relative;cursor:pointer;flex:none;outline:none}
 #stg .st-slot:focus-visible{box-shadow:0 0 0 3px #fff;border-radius:14px}
-#stg .st-slot.wide{width:min(340px,88vw);aspect-ratio:auto;height:min(500px,calc(100vh - 304px));height:min(500px,calc(100dvh - 304px))}
+#stg .st-slot.wide{width:min(340px,88vw);aspect-ratio:auto;height:min(500px,calc(100vh - 304px));height:min(500px,calc(100dvh - 304px));height:min(500px,calc(var(--sth,100dvh - 304px) - 2px))}
 #stg .st-slot.wide~.st-res{display:none}
 #stg .st-res{min-height:58px;margin-top:6px;text-align:center;font-size:15px;line-height:1.35;max-width:340px;width:100%}
 /* a card on the stage: the game's own card, at table size */
@@ -710,7 +710,7 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 
 /* explanations live behind an "i" button, never inside a card that a tap moves on */
 #stg #stSlot details,#stg #stHand .hcard details{display:none}
-#stg .st-hintrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:7px;min-height:21px}
+#stg .st-hintrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:7px;min-height:40px}
 #stg .st-hintrow .st-hint{margin-bottom:0}
 #stg .st-info{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 11px 3px 4px;border-radius:15px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:700 13px/1.1 inherit;font-family:inherit;white-space:nowrap}
 #stg .st-info span,#stg .st-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#0b2226;font:italic 800 14px/1 Georgia,serif}
@@ -2031,7 +2031,17 @@ function stBuild() {
   $("stMnClose").addEventListener("click", () => $("stMn").classList.remove("on"));
   $("newBtn").addEventListener("click", () => { if (!G) stHide(); });
 }
-function stShow() { stBuild(); $("stg").hidden = false; document.body.classList.add("stmode"); $("setup").style.display = "none"; $("game").style.display = "none"; }
+// the card and the year sheet are sized from the space actually left between the top bar and the decks (the decks are
+// taller on an iPhone, by the home-bar inset), not from a fixed allowance
+function stSpace() {
+  const g = $("stg"), st = $("stStage"); if (!g || g.hidden || !st) return;
+  const cs = getComputedStyle(st), gl = getComputedStyle($("stGoal")), rs = getComputedStyle($("stRes"));
+  const h = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(getComputedStyle($("stCap")).minHeight) - parseFloat(gl.minHeight) - parseFloat(gl.marginTop) - parseFloat(gl.marginBottom);
+  g.style.setProperty("--sth", Math.max(200, Math.floor(h)) + "px");
+  g.style.setProperty("--stres", Math.ceil(parseFloat(rs.minHeight) + parseFloat(rs.marginTop)) + "px");
+}
+addEventListener("resize", () => stSpace()); window.visualViewport?.addEventListener("resize", () => stSpace());
+function stShow() { stBuild(); $("stg").hidden = false; document.body.classList.add("stmode"); stSpace(); $("setup").style.display = "none"; $("game").style.display = "none"; }
 function stHide() { const g = $("stg"); if (g) g.hidden = true; document.body.classList.remove("stmode"); }
 // ---------- what to tap next ----------
 function stWant(where, hint, fn) {
@@ -2063,7 +2073,7 @@ function stShown(p) {
   return { m, s, law, yrs };
 }
 function stFlash(id, txt, up) { const el = $(id), c = el.parentElement; el.classList.remove("st-pulse"); void el.offsetWidth; el.classList.add("st-pulse"); const f = document.createElement("span"); f.className = "st-flash " + (up ? "up" : "down"); f.textContent = txt; c.appendChild(f); setTimeout(() => f.remove(), 2000); }
-function stTop() {
+function stTop() { stSpace();
   // the top bar belongs to whoever owns the card on the table, not to whoever the game has moved on to
   const own = ST.cur && ST.cur.p || table[ST.n] && table[ST.n].p, p = own && !own.ai ? own : req && req.p || G.players.find(q => !q.ai); if (!p) return;
   const v = stShown(p);

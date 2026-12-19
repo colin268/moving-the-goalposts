@@ -1354,6 +1354,9 @@ G.life0 = function* (p, c, alt, shown) {
   }
   if (c.options) {
     const opts = c.options.map((o, k) => ({ v: String(k), label: o[0], detail: o[1] }));
+    // a choice that costs money says so when you cannot afford it: the shortfall costs Sanity (see G.pay)
+    const LIFE_COST = { ch_agent: [2], ch_court: [0.3, 1.5] };
+    (LIFE_COST[c.id] || []).forEach((amt, k) => { const short = amt - p.money; if (short > 1e-9 && opts[k]) { const s = Math.min(3, Math.ceil(short - 1e-9)); opts[k].detail = `You are ${this.fmt(short)} short: this will cost you ${s} Sanity. ` + opts[k].detail; } });
     if (c.id === "ch_ai_lawyer" && p.route.legalAid) { opts[0].label = "Let them"; opts[0].detail = "Legal aid pays them the same either way. " + opts[0].detail.replace("Gain £1,000. ", ""); }
     const ch = +(yield* this.ask(p, "life:" + c.id, c.title, opts));
     this.log(p, `chooses: ${opts[ch].label}.`);
