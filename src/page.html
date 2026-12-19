@@ -1296,6 +1296,13 @@ function coinSVG(amt) {
   const t = amt > 0 ? "+" + fmt(amt) : "£0";
   return `<svg class="paycoin" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="${amt > 0 ? "#f2c94c" : "#d9d9d9"}" stroke="${amt > 0 ? "#8a6d00" : "#777"}" stroke-width="5"/><circle cx="60" cy="60" r="43" fill="none" stroke="${amt > 0 ? "#b8860b" : "#999"}" stroke-width="2" stroke-dasharray="3 4"/><text x="60" y="${amt > 0 ? 70 : 74}" text-anchor="middle" font-size="${t.length > 6 ? 22 : 30}" font-weight="800" fill="${amt > 0 ? "#4a3a00" : "#555"}">${t}</text></svg>`;
 }
+function extraText(text, line) {
+  const flat = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const effOnly = t => /^(you |every player )?(lose|gain|nothing happens|[+−-])/i.test(t.trim()) && !t.toLowerCase().replace(/\b(you|lose|loses|gain|and|a|an|of|your|nothing|happens|yet|now|getting|it|corrected|back|moving|every|player|players|sanity|years?|year’s|wait|to|on|per)\b|£[\d,.]+k?|\d+|[+−\-.,:;]/g, "").trim();
+  const stem = x => x.replace(/(ing|ed|es|s)$/, ""), words = t => (String(t).toLowerCase().match(/[a-z0-9£]{4,}/g) || []).map(stem), lw = new Set(words(line));
+  const said = t => { const w = words(t); return w.length > 0 && w.filter(x => lw.has(x)).length / w.length >= .5; }; // a paraphrase of the face line
+  return (String(text).match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g) || []).map(x => x.trim()).filter(x => x && !flat(line).includes(flat(x)) && !effOnly(x) && !said(x)).join(" ");
+}
 function cardHTML(c, big, mid, meta) {
   // legal aid clients do not choose from the Cheap pile: they are given a new legal aid lawyer
   if (c.id === "bad_closes" && meta && meta.p && meta.p.route && meta.p.route.legalAid) c = Object.assign({}, c, { text: String(c.text).replace("Draw a new one from the Cheap pile.", "You are given a new legal aid lawyer."), eff: String(c.eff).replace("draw a new Cheap one", "get a new legal aid one") });
@@ -1315,7 +1322,8 @@ function cardHTML(c, big, mid, meta) {
   const showEff = !mid;
   const effPart = c.line ? (showEff ? effHTML(c, meta) : "") : c.sub && !c.note ? `<div class="sub">${esc(c.sub)}</div>` : "";
   const longText = !c.line && String(c.text || "").length > 120;
-  const fullText = (c.line && c.text && c.text !== c.line) || (mid && longText) ? c.text : "", hiddenEff = c.line && !showEff ? effHTML(c, null) : "", fact = cardFact(c);
+  // "How it works" says only what the card face does not: the face line and any restated effect ("Lose £300 and 1 Sanity") are left out
+  const fullText = c.line && c.text && c.text !== c.line ? extraText(c.text, c.line) : mid && longText ? c.text : "", hiddenEff = c.line && !showEff && quiet ? effHTML(c, null) : "", fact = cardFact(c);
   const overText = c.overruled || (c.res && c.res[2]) || c.note || "", longOver = mid && overText.length > 90;
   const more = mid ? (fullText || hiddenEff || fact || longOver ? `<details class="more"><summary>How it works</summary><div class="mp">${fullText ? `<p>${esc(fullText)}</p>` : ""}${longOver ? `<p>${esc(overText)}</p>` : ""}${hiddenEff}${rfTag(fact)}</div></details>` : "") : big ? rfTag(fact) : "";
   return `<div class="card${brk ? " breaking" : ""}${big ? " big" : ""}${mid ? " mid" : ""}"><div class="band" style="background:${col}">${esc(kick)}</div>${mid ? "" : fxPart}<div class="t">${esc(c.title)}</div><div class="x">${esc(c.line || c.text)}</div>${mid ? fxPart : ""}${out}${effPart}${more}${st && (big || mid) ? `<div class="stamp" style="color:${st[1]}">${st[0]}${meta && meta.year ? `<small>${stampDate(c.id, meta.year, meta.seq)}</small>` : ""}</div>` : ""}</div>`;
@@ -2075,6 +2083,9 @@ function stInfoSync() {
 function stInfoOpen(d) {
   $("stInfT").textContent = d.querySelector("summary").textContent.trim();
   $("stInfB").innerHTML = [...d.children].filter(x => x.tagName !== "SUMMARY").map(x => x.outerHTML).join("");
+  { // an effect line that the full text already says ("Nothing happens") is not shown twice
+    const norm = t => t.toLowerCase().replace(/[^a-z0-9£+−-]+/g, " ").trim(), kids = [...$("stInfB").children];
+    kids.forEach((k, i) => { const t = norm(k.textContent); if (t && t.length < 60 && kids.slice(0, i).some(e => e.isConnected && norm(e.textContent).includes(t))) k.remove(); }); }
   $("stInf").classList.add("on"); ST.infoFrom = document.activeElement; $("stInfClose").focus();
 }
 function stInfoClose() { $("stInf").classList.remove("on"); if (ST.infoFrom && ST.infoFrom.focus) ST.infoFrom.focus(); }

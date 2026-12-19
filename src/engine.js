@@ -444,6 +444,7 @@ G.variant = function (p, c) {
       : c.id === "r_ai_summary" ? (p.routeKey === "asylum" ? "An AI summary gave the wrong country. Nobody read the transcript." : "An AI summary misread your bank statements. Nobody read them.") : undefined;
     return Object.assign({}, c, { text: alt, alt: !["r_genuine", "r_ai_summary"].includes(c.id), line: sl, eff: sl ? c.eff : undefined });
   }
+  if (c.id === "good_promotion" && !this.isSW(p)) return Object.assign({}, c, { line: "Well deserved. Your manager is delighted." }); // only a Skilled Worker has a sponsor
   if (c.id === "bad_nrpf") return Object.assign({}, c, { eff: "−£3,000 · −1 Sanity" });
   if (c.id === "bad_legalaid") return Object.assign({}, c, { eff: p.route.legalAid ? "New Cheap lawyer" : "Lawyer’s fees up, −£500" });
   if (c.id === "good_payrise" && !((this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) || (p.routeKey === "student" && p.studentEarned))) return Object.assign({}, c, { title: "A pay rise", text: "Gain £3,000.", line: undefined, eff: undefined });
