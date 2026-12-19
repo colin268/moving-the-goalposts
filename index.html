@@ -4136,10 +4136,10 @@ function stIntro(p) {
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet case folder st-fade"><div class="cf-tabrow"><span class="cf-tab">Home Office${humans() > 1 ? " · " + esc(p.name) : ""}</span></div><div class="cf-body">${CF_CLIP}
   <div class="cf-label"><small>Case file · ${esc(caseRef(p))}</small><div class="st-route">${esc(r.name)}</div></div>
   <div class="cfstamp">UNDER CONSIDERATION</div>
-  <p class="cf-blurb">${esc(r.blurb)}</p>
-  <ul class="cf-facts"><li>${ico("money")}<span>${inc > 0 ? `Start with <b>${fmt(p.money)}</b>; save about <b>${fmt(inc)}</b> a year` : `Start with <b>${fmt(p.money)}</b>; you <b>cannot work</b> until you are granted`}</span></li>
+  <p class="cf-blurb">${esc(p.routeKey === "asylum" ? "You have claimed asylum. Now you wait. Refugee status comes 30 months at a time, then a review." : r.blurb)}</p>
+  <ul class="cf-facts"><li>${ico("money")}<span>${inc > 0 ? `Start with <b>${fmt(p.money)}</b>; save about <b>${fmt(inc)}</b> a year` : (p.routeKey === "asylum" ? `Start with <b>${fmt(p.money)}</b>. You <b>cannot work</b>; after a year you may ask, for degree-level jobs only` : `Start with <b>${fmt(p.money)}</b>; you <b>cannot work</b> until you are granted`)}</span></li>
   ${hhTxt ? `<li>${ico("family")}<span>${esc(hhTxt)}</span></li>` : ""}${p.routeKey === "asylum" ? `<li>${ico("plane")}<span>${p.irregular ? "You arrived irregularly, like most people who claim asylum." : "You came on a visa, then claimed asylum."}</span></li>` : ""}${p.overstayed ? `<li>${ico("clock")}<span>Years ago you overstayed a visa for a few months. Nothing turns on it. Yet.</span></li>` : ""}
-  <li>${ico("head")}<span>Sanity <b>${p.sanity}</b>/10. Run out and you give up and leave.</span></li>
+  <li>${ico("head")}<span>Sanity <b>${p.sanity}</b>/10${p.routeKey === "asylum" ? ", one short: many arrive traumatised" : ""}. Run out and you give up and leave.</span></li>
   <li>${ico("flag")}<span>British citizen by <b>${G.v.firstYear + G.v.years - 1}</b>. For now.</span></li></ul>
   <details><summary>How a year works</summary><ul>
   <li>Your route to citizenship is in the menu (☰), with the year you could reach each stop if every application is granted first time. Rule changes can push those years back.</li>
