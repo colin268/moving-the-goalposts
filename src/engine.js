@@ -620,7 +620,7 @@ G.lifeStep = function* (p) {
 const COURT_WAIT = { review: 1, appeal: 2, jr: 1, coa: 2 };
 G.payday = function* (p) {
   if (p.noIncome > 0) { p.noIncome--; this.log(p, "has no savings this year."); yield { type: "show", p, card: { kind: "Pay", title: "No wages this year", text: (p.noIncomeWhy || "Your wages stopped.") + " Rent did not.", amt: 0 } }; p.noIncomeWhy = ""; }
-  else if (p.routeKey === "asylum" && p.stage > 0 && p.jobless && !p.won) { const uc = 0.5; yield { type: "show", p, card: { kind: "Pay", title: "Universal Credit", text: `No job yet. After rent and food: ${this.fmt(uc)}.`, amt: uc } }; this.gain(p, uc); p.stats.wages += uc; this.log(p, `claims Universal Credit: saves ${this.fmt(uc)}.`); }
+  else if (p.routeKey === "asylum" && p.stage > 0 && p.jobless && !p.won) { yield { type: "show", p, card: { kind: "Pay", cap: "Benefits", title: "Universal Credit", text: "It covers rent and food, just. Nothing left to save.", amt: 0 } }; this.log(p, "claims Universal Credit: nothing left to save."); }
   else if (p.income > 0) { yield { type: "show", p, card: { kind: "Pay", title: "Payday", text: "", amt: p.income } }; this.gain(p, p.income); p.stats.wages += p.income; this.log(p, `saves ${this.fmt(p.income)} from wages this year.`, "good"); }
 };
 G.turnBody = function* (p) {
