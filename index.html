@@ -496,7 +496,7 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg .st-strip{flex:1;min-width:0;display:flex;gap:3px;min-height:33px;align-items:center;overflow-x:auto;scrollbar-width:none}
 #stg .st-strip::-webkit-scrollbar{display:none}
 #stg .st-strip .st-lbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-right:3px;white-space:nowrap}
-#stg .st-mini{flex:0 0 auto;width:23px;height:33px;border-radius:4px;background:#fffdf7;border:0;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4);animation:stin .35s}
+#stg .st-mini{flex:0 0 auto;width:23px;height:33px;min-height:0;border-radius:4px;background:#fffdf7;border:0;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4);animation:stin .35s}
 #stg .st-mini i{display:block;height:9px}
 #stg .st-mini span{display:block;font-size:12px;line-height:22px;text-align:center;color:#15181a}
 #stg .st-mini.landed{animation:stpop .3s}
@@ -507,9 +507,9 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg.flying .st-stage{z-index:7}
 #stg .st-cap{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffd166;text-align:center;min-height:15px}
 #stg .st-goal{font-size:12px;color:rgba(255,255,255,.7);text-align:center;margin:2px 0 8px;min-height:15px}
-#stg .st-slot{perspective:1200px;width:min(300px,78vw,calc((100vh - 360px) * .7));width:min(300px,78vw,calc((100dvh - 360px) * .7));aspect-ratio:5/7;position:relative;cursor:pointer;flex:none;outline:none}
+#stg .st-slot{perspective:1200px;width:min(300px,78vw,calc((100vh - 364px) * .7));width:min(300px,78vw,calc((100dvh - 364px) * .7));aspect-ratio:5/7;position:relative;cursor:pointer;flex:none;outline:none}
 #stg .st-slot:focus-visible{box-shadow:0 0 0 3px #fff;border-radius:14px}
-#stg .st-slot.wide{width:min(340px,88vw);aspect-ratio:auto;height:min(500px,calc(100vh - 300px));height:min(500px,calc(100dvh - 300px))}
+#stg .st-slot.wide{width:min(340px,88vw);aspect-ratio:auto;height:min(500px,calc(100vh - 304px));height:min(500px,calc(100dvh - 304px))}
 #stg .st-slot.wide~.st-res{display:none}
 #stg .st-res{min-height:58px;margin-top:6px;text-align:center;font-size:15px;line-height:1.35;max-width:340px;width:100%}
 /* a card on the stage: the game's own card, at table size */
@@ -687,6 +687,26 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 /* last step for a crowded year sheet on a small phone: shrink the stamp box and the banner, not the figures */
 #stg .st-sheet.tightest .winbox,#stg .st-sheet.tightest .cfstamp,#stg .st-sheet.tightest .stampbox{zoom:.72;margin-bottom:4px}
 #stg .st-sheet.tightest .breakbar{font-size:11.5px;padding:5px 8px;margin-bottom:5px}
+
+/* the year tracker under the top bar */
+#stg .st-trackw{display:flex;align-items:center;gap:8px;margin-top:6px}
+#stg .st-track{flex:1;display:flex;gap:3px;height:7px}
+#stg .st-track i{flex:1 1 0;border-radius:3px;background:rgba(255,255,255,.16);transition:flex-grow .9s ease-out,background .4s}
+#stg .st-track i.st-new{flex-grow:0;background:#ff8a8a}
+#stg .st-track i.past{background:#d9a93a}
+#stg .st-track i.now{background:#ffd166;box-shadow:0 0 0 1.5px #fff,0 0 8px rgba(255,209,102,.8)}
+#stg .st-track i.st-adv{animation:stadv .9s ease-out}
+@keyframes stadv{0%{transform:scaleY(1)}40%{transform:scaleY(2.2)}100%{transform:scaleY(1)}}
+#stg .st-track.st-moved{animation:stmoved 1.4s ease-out}
+@keyframes stmoved{0%,60%{filter:drop-shadow(0 0 4px #ff5a5a)}100%{filter:none}}
+#stg .st-tlbl{flex:none;font-size:11px;color:rgba(255,255,255,.75);white-space:nowrap}
+#stg .st-yr.st-pulse b{animation:stpop .7s ease-out;display:inline-block;transform-origin:left center}
+/* the year, large, for a moment at the start of each year */
+#stg .st-newyr{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;text-align:center;color:#ffd166;animation:stnewyr 1.6s ease-in-out forwards}
+#stg .st-newyr b{display:block;font-size:84px;font-weight:900;line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+#stg .st-newyr span{display:block;margin-top:6px;font-size:16px;font-weight:700;color:#fff;letter-spacing:.04em}
+@keyframes stnewyr{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1)}}
+@media (prefers-reduced-motion:reduce){#stg .st-newyr{animation:stnewyrR 1.6s steps(1,end) forwards}@keyframes stnewyrR{0%{opacity:1}100%{opacity:0}}#stg .st-track i{transition:none}}
 </style>
 </head>
 <body>
@@ -2050,7 +2070,7 @@ G.life0 = function* (p, c, alt, shown) {
       break;
     }
     case "bad_anygood": { const t = yield* this.reveal(p); if (t === "Out of their depth" || t === "Overworked") { shown.note = `Your lawyer is ${t.toLowerCase()}. Sorting out the mess costs you.`; if (!p.route.legalAid) this.pay(p, 1, "sorting out the mess"); this.sanity(p, -2); } else shown.note = `Your lawyer is ${t.toLowerCase()}. You misread an email.`; break; }
-    case "bad_closes": this.hireLawyer(p, "Cheap"); this.log(p, "finds a new Cheap lawyer (unrevealed)."); break;
+    case "bad_closes": this.hireLawyer(p, "Cheap"); this.log(p, `finds a new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer (unrevealed).`); break;
     case "bad_portal": this.pay(p, 1, "payment portal"); p.refunds.push({ round: this.round + 2, amt: 1 }); break;
     case "bad_priority": p.noPriority = true; break;
     case "bad_sponsor": if (this.isSW(p)) { p.sponsorDue = this.round + 1; this.log(p, "must find a new sponsor by the end of next year.", "bad"); } else this.sanity(p, -1); break;
@@ -2086,7 +2106,7 @@ G.life0 = function* (p, c, alt, shown) {
       else this.remove(p, `loses the appeal (rolled ${r}) and is removed from the UK.`);
       break;
     }
-    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Out of their depth" ? "It is your lawyer’s firm. You find a new Cheap lawyer." : `Not your lawyer’s firm (yours is ${t.toLowerCase()}). Relief.`; if (t === "Out of their depth") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, "it is their firm: new Cheap lawyer, −1 Sanity.", "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
+    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Out of their depth" ? `It is your lawyer’s firm. You find a new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer.` : `Not your lawyer’s firm (yours is ${t.toLowerCase()}). Relief.`; if (t === "Out of their depth") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, `it is their firm: new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer, −1 Sanity.`, "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
     case "bad_nrpf": if (p.routeKey === "asylum" && p.stage === 0) this.sanity(p, -1); else { this.pay(p, 3, "lost job"); this.sanity(p, -1); } break;
     case "bad_legalaid": if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); this.log(p, "gets a new legal aid lawyer (unrevealed)."); } else this.pay(p, 0.5, "lawyer’s fee rise"); break;
     case "good_payrise": if (this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) { this.dropEarnedExt(p); p.addWait[this.settleIdx(p)] = Math.max(0, p.addWait[this.settleIdx(p)] - p.earnedAdd); p.earnedAdd = 0; this.log(p, "now earns over £50,271: back on the five-year route.", "good"); } else if (p.routeKey === "student" && p.studentEarned) { p.studentEarned = false; } else this.gain(p, 3); break;
@@ -2672,6 +2692,8 @@ function coinSVG(amt) {
   return `<svg class="paycoin" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="${amt > 0 ? "#f2c94c" : "#d9d9d9"}" stroke="${amt > 0 ? "#8a6d00" : "#777"}" stroke-width="5"/><circle cx="60" cy="60" r="43" fill="none" stroke="${amt > 0 ? "#b8860b" : "#999"}" stroke-width="2" stroke-dasharray="3 4"/><text x="60" y="${amt > 0 ? 70 : 74}" text-anchor="middle" font-size="${t.length > 6 ? 22 : 30}" font-weight="800" fill="${amt > 0 ? "#4a3a00" : "#555"}">${t}</text></svg>`;
 }
 function cardHTML(c, big, mid, meta) {
+  // legal aid clients do not choose from the Cheap pile: they are given a new legal aid lawyer
+  if (c.id === "bad_closes" && meta && meta.p && meta.p.route && meta.p.route.legalAid) c = Object.assign({}, c, { text: String(c.text).replace("Draw a new one from the Cheap pile.", "You are given a new legal aid lawyer."), eff: String(c.eff).replace("draw a new Cheap one", "get a new legal aid one") });
   if (c.kind === "Pay") return `<div class="card pay${c.amt > 0 ? "" : " nopay"}${mid ? " mid" : ""}"><div class="band" style="background:${c.amt > 0 ? "#8a6d00" : "#555"}">Wages · this year</div><div class="dieWrap">${coinSVG(c.amt)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div></div>`;
   if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">Dice</div>${mid ? "" : fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${mid ? fxHTML(c, meta) : ""}${mid ? (cardFact(c) ? `<details class="more"><summary>Where the odds come from</summary><div class="mp">${rfTag(cardFact(c))}</div></details>` : "") : rfTag(cardFact(c))}</div>`; }
   let [col, kick] = BAND[c.kind] || ["#333", ""];
@@ -3370,7 +3392,8 @@ function stBuild() {
   const d = document.createElement("div"); d.id = "stg"; d.hidden = true;
   d.innerHTML = `<div class="st-app">
   <div class="st-top"><div class="st-r1"><span class="st-yr" id="stYr"></span><span class="st-chip">£<b id="stMoney"></b></span><span class="st-chip">Sanity <b id="stSan"></b>/10</span><button type="button" class="st-menu" id="stMenuBtn" aria-label="Menu: your route, other players, case history and how to play">☰</button></div>
-  <div class="st-r2"><span class="st-law" id="stLawW">Lawyer<b id="stLaw"></b></span><div class="st-strip" id="stStrip"><span class="st-lbl">This year</span></div></div></div>
+  <div class="st-r2"><span class="st-law" id="stLawW">Lawyer<b id="stLaw"></b></span><div class="st-strip" id="stStrip"><span class="st-lbl">This year</span></div></div>
+  <div class="st-trackw"><div class="st-track" id="stTrack" aria-hidden="true"></div><span class="st-tlbl" id="stTlbl"></span></div></div>
   <div class="st-stage" id="stStage"><div class="st-cap" id="stCap"></div><div class="st-goal" id="stGoal"></div>
     <div class="st-slot" id="stSlot" role="button" tabindex="0" aria-label="The card on the table"></div>
     <div class="st-res" id="stRes" aria-live="polite"></div>
@@ -3424,13 +3447,35 @@ function stTop() {
   // the top bar belongs to whoever owns the card on the table, not to whoever the game has moved on to
   const own = ST.cur && ST.cur.p || table[ST.n] && table[ST.n].p, p = own && !own.ai ? own : req && req.p || G.players.find(q => !q.ai); if (!p) return;
   const v = stShown(p);
-  $("stYr").innerHTML = `${humans() > 1 ? `<b>${esc(p.name)}</b> · ` : ""}<b>${G.year()}</b> <small>· year ${G.round} of ${v.yrs}</small>`;
+  $("stYr").innerHTML = `${humans() > 1 ? `<b>${esc(p.name)}</b> · ` : ""}<b>${G.year()}</b>`;
+  stTrack(p, v.yrs);
   $("stMoney").textContent = fmt(v.m).replace("£", "");
   const col = v.s > 6 ? "#7ee2a0" : v.s > 3 ? "#ffb347" : "#ff8a8a"; $("stSan").textContent = v.s; $("stSan").style.color = col;
   $("stLawW").hidden = !p.lawyer; if (p.lawyer) $("stLaw").textContent = p.lawyer.pile === "AI" ? "chatbot" : p.revealed && !v.law && !lawyerSealed(p) ? p.lawyer.type : "?";
   $("stGoal").textContent = nextApply(p);
   if (ST.top && ST.top.p === p) { const dm = v.m - ST.top.m, ds = v.s - ST.top.s; if (Math.abs(dm) > 0.0005) stFlash("stMoney", (dm > 0 ? "+" : "−") + fmt(Math.abs(dm)), dm > 0); if (ds) stFlash("stSan", (ds > 0 ? "+" : "−") + Math.abs(ds), ds > 0); }
   ST.top = { p, m: v.m, s: v.s };
+}
+// the year tracker: one segment per year of the game; it re-divides when the game is extended
+function stTrack(p, n) {
+  const tr = $("stTrack"), cur = G.round, segs = [...tr.children];
+  $("stTlbl").textContent = `Year ${cur} of ${n}`; $("stYr").setAttribute("aria-label", `${G.year()}, year ${cur} of ${n}`);
+  if (segs.length > n || !segs.length) { tr.innerHTML = ""; for (let i = 0; i < n; i++) tr.appendChild(Object.assign(document.createElement("i"), {})); }
+  else if (segs.length < n) { // the goalposts move: new years push in from the right and everything else shrinks
+    for (let i = segs.length; i < n; i++) { const e = document.createElement("i"); e.className = "st-new"; tr.appendChild(e); }
+    tr.classList.remove("st-moved"); void tr.offsetWidth; tr.classList.add("st-moved");
+    requestAnimationFrame(() => requestAnimationFrame(() => tr.querySelectorAll(".st-new").forEach(e => e.classList.remove("st-new")))); }
+  [...tr.children].forEach((e, i) => { e.classList.toggle("past", i < cur - 1); e.classList.toggle("now", i === cur - 1); });
+  if (ST.trackYr && cur > ST.trackYr) { const e = tr.children[cur - 1]; if (e) { e.classList.remove("st-adv"); void e.offsetWidth; e.classList.add("st-adv"); } stNewYear(n); }
+  ST.trackYr = cur;
+}
+// a new year: the year shows large on the table for a moment; nothing to tap
+function stNewYear(n) {
+  const old = $("stStage").querySelector(".st-newyr"); if (old) old.remove();
+  const d = document.createElement("div"); d.className = "st-newyr"; d.setAttribute("aria-hidden", "true");
+  d.innerHTML = `<b>${G.year()}</b><span>Year ${G.round} of ${n}</span>`;
+  $("stStage").appendChild(d); setTimeout(() => d.remove(), 1700);
+  const y = $("stYr"); y.classList.remove("st-pulse"); void y.offsetWidth; y.classList.add("st-pulse");
 }
 // ---------- cards ----------
 const stFromDeck = t => t.deck === "Rule" || t.deck === "Life" || (t.deck === "Home Office" && LETTER.includes(t.card.kind));
@@ -3746,7 +3791,7 @@ function stMenu() {
 // a new game, or a game restored after a reload: every card dealt this year is put in front of you again
 function stRender() {
   stShow(); if (coachI >= 0) endCoach();
-  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; stCourt(null);
+  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; ST.trackYr = null; $("stTrack").innerHTML = ""; stCourt(null);
   $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
   stNext();
 }

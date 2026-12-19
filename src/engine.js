@@ -1261,7 +1261,7 @@ G.life0 = function* (p, c, alt, shown) {
       break;
     }
     case "bad_anygood": { const t = yield* this.reveal(p); if (t === "Out of their depth" || t === "Overworked") { shown.note = `Your lawyer is ${t.toLowerCase()}. Sorting out the mess costs you.`; if (!p.route.legalAid) this.pay(p, 1, "sorting out the mess"); this.sanity(p, -2); } else shown.note = `Your lawyer is ${t.toLowerCase()}. You misread an email.`; break; }
-    case "bad_closes": this.hireLawyer(p, "Cheap"); this.log(p, "finds a new Cheap lawyer (unrevealed)."); break;
+    case "bad_closes": this.hireLawyer(p, "Cheap"); this.log(p, `finds a new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer (unrevealed).`); break;
     case "bad_portal": this.pay(p, 1, "payment portal"); p.refunds.push({ round: this.round + 2, amt: 1 }); break;
     case "bad_priority": p.noPriority = true; break;
     case "bad_sponsor": if (this.isSW(p)) { p.sponsorDue = this.round + 1; this.log(p, "must find a new sponsor by the end of next year.", "bad"); } else this.sanity(p, -1); break;
@@ -1297,7 +1297,7 @@ G.life0 = function* (p, c, alt, shown) {
       else this.remove(p, `loses the appeal (rolled ${r}) and is removed from the UK.`);
       break;
     }
-    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Out of their depth" ? "It is your lawyer’s firm. You find a new Cheap lawyer." : `Not your lawyer’s firm (yours is ${t.toLowerCase()}). Relief.`; if (t === "Out of their depth") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, "it is their firm: new Cheap lawyer, −1 Sanity.", "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
+    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Out of their depth" ? `It is your lawyer’s firm. You find a new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer.` : `Not your lawyer’s firm (yours is ${t.toLowerCase()}). Relief.`; if (t === "Out of their depth") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, `it is their firm: new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer, −1 Sanity.`, "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
     case "bad_nrpf": if (p.routeKey === "asylum" && p.stage === 0) this.sanity(p, -1); else { this.pay(p, 3, "lost job"); this.sanity(p, -1); } break;
     case "bad_legalaid": if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); this.log(p, "gets a new legal aid lawyer (unrevealed)."); } else this.pay(p, 0.5, "lawyer’s fee rise"); break;
     case "good_payrise": if (this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) { this.dropEarnedExt(p); p.addWait[this.settleIdx(p)] = Math.max(0, p.addWait[this.settleIdx(p)] - p.earnedAdd); p.earnedAdd = 0; this.log(p, "now earns over £50,271: back on the five-year route.", "good"); } else if (p.routeKey === "student" && p.studentEarned) { p.studentEarned = false; } else this.gain(p, 3); break;
