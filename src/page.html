@@ -1200,8 +1200,8 @@ const FACTS = [
     game: "Mobs attack migrants’ homes. Asylum seekers and refugees are caught up more often.",
     real: "Hotels housing asylum seekers were attacked in England in August 2024, and a list of targets included immigration lawyers. Families were driven from their homes in Ballymena in June 2025, and there were racist attacks in Belfast in June 2026.",
     short: "Real: England in 2024, Ballymena in 2025, Belfast in 2026.", src: ["riots24", "ballymena", "belfast"] },
-  { id: "ai", sec: "rules", title: "AI going wrong",
-    game: "Lawyers’ AI invents cases; the Home Office uses AI summaries; you can use a chatbot instead of a lawyer.",
+  { id: "ai", sec: "rules", title: "AI used badly",
+    game: "An unchecked free chatbot invents cases; the Home Office uses AI summaries; you can use a chatbot instead of a lawyer.",
     real: "Judges have referred lawyers to their regulators for citing cases that do not exist. The Home Office uses AI tools in asylum decision-making. People without lawyers are turning to AI too: in October 2026 the Upper Tribunal dealt with appeals whose grounds appeared to have been written by generative AI, and said it is not in itself wrong for an unrepresented appellant to use it.",
     short: "Real: lawyers referred to regulators for fake cases; the Home Office uses AI in asylum decisions.", src: ["fakeCases", "aiHO", "hoxha", "toolkit"] },
   { id: "deleted", sec: "rules", title: "A route deleted by mistake",
@@ -1638,7 +1638,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null, newTurn = false, hoSeen = false;
-const SAVE_KEY = "mtg_save_v109"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v110"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
