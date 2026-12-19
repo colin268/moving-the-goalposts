@@ -502,6 +502,7 @@ G.reveal = function* (p) {
     this.log(p, `reveals their lawyer: ${l.type} (“${l.flavour}”).`, l.type === "Excellent" ? "good" : (l.type === "Out of their depth" ? "bad" : ""));
     const card = { kind: "Lawyer" + l.pile, title: l.type, text: l.flavour, sub: lawyerEffectText(l) };
     yield { type: "show", p, card };
+    this.fxDone(); // what happens next belongs to the card that called the lawyer, not to the lawyer's card
   }
   return l.type;
 };
@@ -1084,6 +1085,7 @@ G.challenge = function* (p, kind, how) {
   const label = { review: "administrative review", appeal: "appeal", jr: "judicial review", coa: "Court of Appeal case" }[kind];
   p.crookJust = null;
   let t = how === "alone" ? null : yield* this.reveal(p);
+  this.fxDone(); // the fees and the wait belong to the challenge, not to the lawyer's card
   if (p.out) return false;
   const cc = this.challengeCost(p, kind, how);
   let mod = how === "alone" ? -1 : 0, bot = t === "Chatbot";

@@ -666,6 +666,27 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg .st-face>.card .x.st-cut{overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 @media (max-height:700px){#stg .st-die{width:44px;height:44px}#stg .st-tray .st-need{font-size:13px;line-height:1.25}#stg .st-res{margin-top:4px}#stg .st-goal{margin-bottom:5px}}
 #stg .st-sheet .winbox.big{min-height:0;max-width:none;margin:0 0 10px}
+
+/* lawyer choices are piles: two cards behind the top one */
+#stg .st-grid .hcard.st-stack{position:relative;margin:0 6px 6px 0;box-shadow:3px 3px 0 -1px #efe7d2,3px 3px 0 0 rgba(0,0,0,.25),6px 6px 0 -1px #e2d8bd,6px 6px 0 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.3)}
+#stg .st-grid .hcard.st-stack .st-draw{display:block;margin:6px 10px 8px;font-size:11.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#7a6a3a}
+#stg .st-grid .hcard.st-stack.st-took{transform:translateY(-8px) rotate(-1.5deg);transition:transform .3s}
+#stg .st-hand.st-leaving{opacity:0;transition:opacity .4s;pointer-events:none}
+/* the court deck joins the bottom row while you challenge a decision */
+#stg .st-decks.four{grid-template-columns:repeat(4,1fr)}
+#stg .st-pile.st-arrive i{animation:starrive .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes starrive{from{transform:translateY(-40px) rotate(-12deg);opacity:0}}
+#stg .st-pile.st-arrive.act i{animation:starrive .6s cubic-bezier(.3,1.4,.5,1),stpglow 1.3s .6s infinite}
+#stg .st-pile.st-going{opacity:0;transition:opacity .3s}
+
+/* a drawn lawyer card flying face down to the top bar */
+.st-ghost{position:fixed;z-index:60;border-radius:12px;border:3px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:#fff;font:800 28px/1 system-ui,sans-serif;pointer-events:none;transform-origin:center}
+#stg .st-r2 .st-law.st-pop{animation:stpop .7s ease-out}
+@keyframes stpop{0%{transform:scale(1)}35%{transform:scale(1.35);color:#ffd24a}100%{transform:scale(1)}}
+
+/* last step for a crowded year sheet on a small phone: shrink the stamp box and the banner, not the figures */
+#stg .st-sheet.tightest .winbox,#stg .st-sheet.tightest .cfstamp,#stg .st-sheet.tightest .stampbox{zoom:.72;margin-bottom:4px}
+#stg .st-sheet.tightest .breakbar{font-size:11.5px;padding:5px 8px;margin-bottom:5px}
 </style>
 </head>
 <body>
@@ -1270,6 +1291,7 @@ G.reveal = function* (p) {
     this.log(p, `reveals their lawyer: ${l.type} (“${l.flavour}”).`, l.type === "Excellent" ? "good" : (l.type === "Out of their depth" ? "bad" : ""));
     const card = { kind: "Lawyer" + l.pile, title: l.type, text: l.flavour, sub: lawyerEffectText(l) };
     yield { type: "show", p, card };
+    this.fxDone(); // what happens next belongs to the card that called the lawyer, not to the lawyer's card
   }
   return l.type;
 };
@@ -1852,6 +1874,7 @@ G.challenge = function* (p, kind, how) {
   const label = { review: "administrative review", appeal: "appeal", jr: "judicial review", coa: "Court of Appeal case" }[kind];
   p.crookJust = null;
   let t = how === "alone" ? null : yield* this.reveal(p);
+  this.fxDone(); // the fees and the wait belong to the challenge, not to the lawyer's card
   if (p.out) return false;
   const cc = this.challengeCost(p, kind, how);
   let mod = how === "alone" ? -1 : 0, bot = t === "Chatbot";
@@ -3329,6 +3352,17 @@ const ST = { n: 0, strip: [], act: null, busy: false, top: null, built: false };
 const stStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STFLY = 800;
 const ST_DECK = { rule: DECKS[0], life: DECKS[1], ho: DECKS[2] };
+// a fourth deck joins the three only while you are challenging a decision, and goes at the end of the year
+const SCALES_ICON = `<svg width="24" height="20" viewBox="0 0 40 34" aria-hidden="true" fill="none" stroke="#fffdf7" stroke-width="2.6" stroke-linecap="round"><path d="M20 4v26M10 30h20M6 9h28"/><path d="M6 9l-4 10h8zM34 9l-4 10h8z"/></svg>`;
+const ST_COURT = { "appeal": { name: "Tribunal", col: "#3d2a6b" }, "administrative review": { name: "Admin review", col: "#5a5f63" }, "judicial review": { name: "Judicial review", col: "#0b4f3c" }, "Court of Appeal case": { name: "Court of Appeal", col: "#5b1a1a" } };
+function stCourt(deck) { // show (or relabel) the court deck; deck null takes it away
+  const row = document.querySelector("#stg .st-decks"); let pile = row.querySelector('.st-pile[data-d="court"]');
+  if (!deck) { if (pile) { pile.classList.add("st-going"); setTimeout(() => { pile.remove(); if (!row.querySelector('.st-pile[data-d="court"]')) row.classList.remove("four"); }, stStill() ? 0 : 350); } return; }
+  if (pile && pile.classList.contains("st-going")) { pile.remove(); pile = null; }
+  const d = ST_COURT[deck] || { name: deck.charAt(0).toUpperCase() + deck.slice(1), col: "#3d2a6b" };
+  if (!pile) { pile = document.createElement("button"); pile.type = "button"; pile.className = "st-pile st-arrive"; pile.dataset.d = "court"; pile.addEventListener("click", () => stDo("court")); row.appendChild(pile); row.classList.add("four"); }
+  pile.setAttribute("aria-label", d.name + " deck"); pile.innerHTML = `<i style="background:${d.col}">${SCALES_ICON}</i>${esc(d.name)}`;
+}
 const stWM = svg => `url("data:image/svg+xml,${encodeURIComponent(svg.replace(/width="\d+" height="\d+" /, 'xmlns="http://www.w3.org/2000/svg" ').replace(/stroke="#[0-9a-f]+"/, 'stroke="#15181a"'))}")`;
 const ST_WM = { Rule: stWM(GOAL_ICON), Life: stWM(CASE_ICON), "Home Office": stWM(ENV_ICON) };
 function stBuild() {
@@ -3422,13 +3456,13 @@ function stBackHTML(t) {
   const k = t.card.kind;
   if (stFromDeck(t)) { const d = ST_DECK[stDeckKey(t)]; return `<div class="st-back" style="background:${d.col}">${d.icon.replace(/width="\d+" height="\d+"/, 'width="72" height="62"')}<span>${esc(d.name)}</span>${stDeckKey(t) === "ho" ? `<small>${esc(caseRef(t.p))}</small>` : ""}</div>`; }
   if (k === "Hearing") return `<div class="st-back" style="background:#3e4a89"><span class="st-big" aria-hidden="true">⚖</span><span>All rise</span><small>${esc(t.deck === "administrative review" ? "A different caseworker looks at your file" : "Your case is called on")}</small></div>`;
-  const exp = k === "LawyerExpensive"; return `<div class="st-back" style="background:${exp ? "#5b2a86" : "#7a5c00"}"><span class="st-big">${exp ? "£££" : "£"}</span><span>Your lawyer</span><small>${exp ? "Expensive" : "Cheap"} pile</small></div>`;
+  const exp = k === "LawyerExpensive"; return `<div class="st-back" style="background:${exp ? "#5b2a86" : "#7a5c00"}"><span class="st-big">${exp ? "£££" : "£"}</span><span>Your lawyer</span><small>${t.p && t.p.route.legalAid ? "Legal aid" : (exp ? "Expensive" : "Cheap") + " pile"}</small></div>`;
 }
 // a card whose words do not fit the table size steps its type down, at most twice
 function stFitSheet() { // step the type down until the sheet fits; style changes here land a moment later, so measure between steps
   const sh = $("stSlot").querySelector(".st-sheet"); if (!sh) return;
-  const id = sh._fit = (sh._fit || 0) + 1; sh.classList.remove("tight", "tighter");
-  const step = i => setTimeout(() => { if (!sh.isConnected || sh._fit !== id || i > 1 || sh.clientHeight < 50 || sh.scrollHeight <= sh.clientHeight + 1) return; sh.classList.remove("tight"); sh.classList.add(i ? "tighter" : "tight"); step(i + 1); }, 60);
+  const id = sh._fit = (sh._fit || 0) + 1; sh.classList.remove("tight", "tighter", "tightest");
+  const step = i => setTimeout(() => { if (!sh.isConnected || sh._fit !== id || i > 2 || sh.clientHeight < 50 || sh.scrollHeight <= sh.clientHeight + 1) return; sh.classList.remove("tight", "tighter"); sh.classList.add(["tight", "tighter", "tighter"][i]); if (i === 2) sh.classList.add("tightest"); step(i + 1); }, 60);
   step(0); }
 function stFit(root) { // as stFitSheet: one size smaller at a time, measuring between steps
   (root || $("stSlot")).querySelectorAll(".st-face>.card").forEach(c => {
@@ -3455,6 +3489,12 @@ function stFly(el, key) {
   const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2), sc = a.width / b.width;
   $("stg").classList.add("flying");
   el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(-6deg) rotateY(180deg)` }, { transform: `translate(${dx * .45}px,${dy * .45 - 30}px) scale(${(sc + 1) / 2}) rotate(-3deg) rotateY(180deg)`, offset: .55 }, { transform: "translate(0,0) scale(1) rotate(0deg) rotateY(180deg)" }], { duration: STFLY, easing: "ease-in-out" }).onfinish = () => $("stg").classList.remove("flying");
+}
+function stFlyFrom(el, a) {
+  if (stStill() || !a) return;
+  const b = $("stSlot").getBoundingClientRect(), dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2), sc = Math.min(1, a.width / b.width);
+  $("stg").classList.add("flying");
+  el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(4deg) rotateY(180deg)` }, { transform: `translate(${dx * .4}px,${dy * .4 - 24}px) scale(${(sc + 1) / 2}) rotate(2deg) rotateY(180deg)`, offset: .55 }, { transform: "translate(0,0) scale(1) rotate(0deg) rotateY(180deg)" }], { duration: STFLY, easing: "ease-in-out" }).onfinish = () => $("stg").classList.remove("flying");
 }
 function stFlip(el, then) { requestAnimationFrame(() => el.classList.remove("down", "st-deal")); setTimeout(then, stStill() ? 50 : 600); }
 // moving on: the card flies up into the "This year" row
@@ -3494,6 +3534,7 @@ function stNext() {
     if (t.card.kind === "Pay") return stPay(t);
     if (t.card.kind === "Roll") return stRoll(t);
     if (stFromDeck(t)) { $("stCap").textContent = stCapFor(t); return stWant(stDeckKey(t), stDeckHint(t), () => stLeave(() => stDraw(t))); }
+    if (t.card.kind === "Hearing") { stCourt(t.deck); $("stCap").textContent = stCapFor(t); return stWant("court", "Tap the " + (ST_COURT[t.deck] || { name: "court" }).name + " deck", () => stLeave(() => stDrawCourt(t))); }
     return stDeal(t);
   }
   stReq();
@@ -3520,11 +3561,17 @@ function stDraw(t) {
   const el = stPut(t, true, "none"); stFly(el, stDeckKey(t));
   setTimeout(() => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, () => { if (t.card.id === "rule_earned" || t.card.id === "rule_earned2") maybeBreak(); stAfter(); }); }, stStill() ? 60 : STFLY + 40);
 }
+function stDrawCourt(t) { // face down from the court deck; you turn it over yourself
+  $("stCap").textContent = stCapFor(t); ST.cur = t;
+  const el = stPut(t, true, "none"); stFly(el, "court");
+  setTimeout(() => stWant("card", "Tap the card: all rise", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); }), stStill() ? 60 : STFLY + 40);
+}
 function stDeal(t) {
   $("stCap").textContent = stCapFor(t) || $("stCap").textContent; ST.cur = t;
   if (stDown(t)) {
-    const el = stPut(t, true, "deal");
-    stWant("card", t.card.kind === "Hearing" ? "Tap the card: all rise" : "Tap the card to turn it over", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); });
+    const lw = $("stLawW"), from = /^Lawyer(Cheap|Expensive)$/.test(t.card.kind) && !lw.hidden ? lw.getBoundingClientRect() : null;
+    const el = stPut(t, true, from ? "none" : "deal"); if (from) stFlyFrom(el, from);
+    stWant("card", t.card.kind === "Hearing" ? "Tap the card: all rise" : /^Lawyer/.test(t.card.kind) ? "Tap the card to meet your lawyer" : "Tap the card to turn it over", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); });
     return;
   }
   stPut(t, false, "deal"); stOpened(t); stRefresh(); stKeep(t);
@@ -3616,6 +3663,7 @@ function stHand() {
   h.onscroll = cue; h.querySelector(".st-more").onclick = () => h.scrollBy({ top: h.clientHeight * .6, behavior: stStill() ? "auto" : "smooth" });
   h.scrollTop = 0; requestAnimationFrame(cue); setTimeout(cue, stStill() ? 60 : 900); $("stCap").textContent = "";
   ST.act = null; ST.busy = false; $("stHint").textContent = "Tap a card to play it"; $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(x => x.classList.remove("act"));
+  h.querySelectorAll('.hcard[data-pick="Cheap"],.hcard[data-pick="Expensive"]').forEach(c => { c.classList.add("st-stack"); c.insertAdjacentHTML("beforeend", `<span class="st-draw">Draw the top card</span>`); });
   h.querySelectorAll(".hcard").forEach(c => {
     c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("details")) { e.preventDefault(); c.click(); } });
     c.addEventListener("click", e => {
@@ -3623,12 +3671,31 @@ function stHand() {
       if (h.dataset.busy) return; h.dataset.busy = 1; $("stHint").textContent = "";
       try { navigator.vibrate?.(20); } catch (e2) {}
       const o = req.options.find(x => String(x.v) === c.dataset.pick);
+      if (c.classList.contains("st-stack")) return stFromStack(c, o, capT);
       c.classList.add("played"); h.querySelectorAll(".hcard").forEach(x => { if (x !== c) x.classList.add("gone"); });
       setTimeout(() => { delete h.dataset.busy; h.hidden = true; stPlayed(o, capT); }, stStill() ? 30 : 330);
     });
   });
 }
 // the card you played stays on the table while what it led to happens
+// a lawyer is a gamble: the choice is a pile, and the top card comes off it face down
+function stFromStack(c, o, capT) {
+  const h = $("stHand"); h.querySelectorAll(".hcard").forEach(x => { if (x !== c) x.classList.add("gone"); });
+  const a = c.getBoundingClientRect(); c.classList.add("st-took");
+  setTimeout(() => { delete h.dataset.busy; h.hidden = true;
+    $("stCap").textContent = "Your lawyer"; stEngine(o.v); stTop();
+    stGhost(a, $("stLawW"), o.v === "Expensive" ? "#5b2a86" : "#7a5c00", o.v === "Expensive" ? "£££" : "£", stNext); }, stStill() ? 30 : 380);
+}
+// a drawn lawyer card goes face down to the Lawyer spot in the top bar until it is needed
+function stGhost(a, to, col, big, then) {
+  const b = to && !to.hidden && to.getBoundingClientRect();
+  if (stStill() || !b || !b.width) return then();
+  const g = document.createElement("div"); g.className = "st-ghost"; g.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;background:${col}`;
+  g.innerHTML = `<span>${big}</span>`; document.body.appendChild(g);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), sc = Math.max(.12, 28 / a.height);
+  g.animate([{ transform: "translate(0,0) scale(1) rotate(0deg)" }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(${(1 + sc) / 2}) rotate(-8deg)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(0deg)`, opacity: .6 }], { duration: 650, easing: "ease-in-out" }).onfinish = () => {
+    g.remove(); to.classList.remove("st-pop"); void to.offsetWidth; to.classList.add("st-pop"); setTimeout(then, 250); };
+}
 function stPlayed(o, capT) {
   let label = o.label, cost = null; const m = label.match(/\s*\((\+?£[\d,]*\d)(?:,\s*([^)]*))?\)/); if (m) { cost = m[1]; label = label.replace(m[0], ""); }
   label = label.replace(/\s*\(free\)/, "");
@@ -3644,6 +3711,7 @@ function stPlayed(o, capT) {
   setTimeout(() => stLeave(stNext), stStill() ? 300 : 900);
 }
 function stSheet(p) {
+  stCourt(null);
   const next = G.players.filter(q => !q.ai && !q.out && !q.won);
   const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
   const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
@@ -3678,7 +3746,7 @@ function stMenu() {
 // a new game, or a game restored after a reload: every card dealt this year is put in front of you again
 function stRender() {
   stShow(); if (coachI >= 0) endCoach();
-  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false;
+  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; stCourt(null);
   $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
   stNext();
 }
