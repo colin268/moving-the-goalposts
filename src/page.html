@@ -2153,7 +2153,7 @@ function stRefresh() { // the engine can change a card after you have seen it (a
 function stFly(el, key) {
   if (stStill()) return;
   const pile = document.querySelector(`#stg .st-pile[data-d="${key}"]`), a = pile.querySelector("i").getBoundingClientRect(), b = $("stSlot").getBoundingClientRect();
-  pile.classList.remove("lift"); void pile.offsetWidth; pile.classList.add("lift");
+  pile.classList.remove("lift"); void pile.offsetWidth; pile.classList.add("lift"); setTimeout(() => pile.classList.remove("lift"), 500);
   const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2), sc = a.width / b.width;
   $("stg").classList.add("flying");
   el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(-6deg) rotateY(180deg)` }, { transform: `translate(${dx * .45}px,${dy * .45 - 30}px) scale(${(sc + 1) / 2}) rotate(-3deg) rotateY(180deg)`, offset: .55 }, { transform: "translate(0,0) scale(1) rotate(0deg) rotateY(180deg)" }], { duration: STFLY, easing: "ease-in-out" }).onfinish = () => $("stg").classList.remove("flying");
@@ -2211,7 +2211,9 @@ function stNext() {
 function stAfter() {
   stTop();
   const t = table[ST.n];
-  if (t && t.card.kind === "Roll") return stRoll(t);
+  const rolled = ST.rolled; ST.rolled = false;
+  // a die straight after a die: hold the first result until you tap, then the next die sits on its own
+  if (t && t.card.kind === "Roll") return rolled ? stWant("card", "Tap the card to go on", () => stLeave(() => stRoll(t))) : stRoll(t);
   if (t && stFromDeck(t)) return stWant(stDeckKey(t), stDeckHint(t), () => stLeave(() => stDraw(t)));
   stWant("card", stNextHint(t), () => stLeave(stNext));
 }
@@ -2279,9 +2281,9 @@ function stRoll(t) {
       d.classList.remove("tumble"); d.innerHTML = dieSVG(c.die, col); try { navigator.vibrate?.(30); } catch (e) {}
       stOpened(t);
       const fx = fxHTML(c, t).replace('<div class="fx', '<div class="st-fxs fx').replace(/<div class="st-fxs fx none">.*?<\/div>/, "");
-      const n = $("stNeed"); n.className = "st-need " + (c.good ? "won" : "lost"); const same = ST.cur && ST.cur.card && ST.cur.card.title === c.title; n.innerHTML = `${same ? "" : `<b>${esc(c.title)}</b>`}${esc(c.text)}${fx}`;
+      const n = $("stNeed"); n.className = "st-need " + (c.good ? "won" : "lost"); const same = !onCard || ST.cur && ST.cur.card && ST.cur.card.title === c.title; n.innerHTML = `${same ? "" : `<b>${esc(c.title)}</b> `}${esc(c.text)}${fx}`;
       const last = ST.strip[ST.strip.length - 1]; if (onCard && last) last.res.push(`🎲 ${esc(c.title)}: ${esc(c.text)}`);
-      stRefresh(); requestAnimationFrame(stRoom); setTimeout(stAfter, 250);
+      stRefresh(); requestAnimationFrame(stRoom); ST.rolled = true; setTimeout(stAfter, 250);
     };
     if (stStill()) return land();
     d.classList.add("tumble"); let k = 0; const tick = () => { if (k++ < 9) { d.innerHTML = dieSVG(1 + Math.floor(Math.random() * 6), "#15181a"); setTimeout(tick, 75); } else land(); }; tick();
@@ -2417,7 +2419,7 @@ function stMenu() {
 // a new game, or a game restored after a reload: every card dealt this year is put in front of you again
 function stRender() {
   stShow(); if (coachI >= 0) endCoach();
-  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; ST.trackYr = null; $("stTrack").innerHTML = ""; stCourt(null);
+  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; ST.trackYr = null; ST.rolled = false; $("stTrack").innerHTML = ""; stCourt(null);
   $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
   stNext();
 }
