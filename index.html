@@ -727,6 +727,13 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg .st-infh .st-close{color:#15181a;border-color:#b9b2a0;min-height:0}
 @media (max-width:379px){#stg .st-info b{display:none}#stg .st-info{padding:3px}}
 #stg .st-track i.st-ct{background:repeating-linear-gradient(135deg,#8f7fd6 0 3px,#4b3f86 3px 6px)}
+
+/* real figures: the "i" button reads Real figure and opens onto it; a small bar mark on the card's band says one exists */
+#stg .st-info.rfon{border-color:#9cc3e6;background:rgba(29,79,122,.35)}
+#stg .st-inf .st-rff b{display:block;font-size:16px;margin:0 0 4px}#stg .st-inf .st-rff p{margin:0 0 8px}#stg .st-inf .st-rff .srcs{font-size:13px}
+#stg .st-inf .st-rff .est{font-size:11px;font-weight:700;background:#f3e3b0;color:#5a4500;border-radius:8px;padding:1px 7px;vertical-align:middle}
+#stg .st-inf .st-onc{margin:12px 0 4px;padding-top:10px;border-top:1px solid #ddd6c4;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b6f72}
+#stg .st-face>.card .band .rfm{float:right;width:13px;height:13px;margin:1px 0 0 8px;opacity:.9;background:linear-gradient(#fff,#fff) 2px 7px/2px 6px no-repeat,linear-gradient(#fff,#fff) 6px 3px/2px 10px no-repeat,linear-gradient(#fff,#fff) 10px 0/2px 13px no-repeat}
 </style>
 </head>
 <body>
@@ -2776,7 +2783,7 @@ function cardHTML(c, big, mid, meta) {
   // legal aid clients do not choose from the Cheap pile: they are given a new legal aid lawyer
   if (c.id === "bad_closes" && meta && meta.p && meta.p.route && meta.p.route.legalAid) c = Object.assign({}, c, { text: String(c.text).replace("Draw a new one from the Cheap pile.", "You are given a new legal aid lawyer."), eff: String(c.eff).replace("draw a new Cheap one", "get a new legal aid one") });
   if (c.kind === "Pay") return `<div class="card pay${c.amt > 0 ? "" : " nopay"}${mid ? " mid" : ""}"><div class="band" style="background:${c.amt > 0 ? "#8a6d00" : "#555"}">Wages · this year</div><div class="dieWrap">${coinSVG(c.amt)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div></div>`;
-  if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">Dice</div>${mid ? "" : fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${mid ? fxHTML(c, meta) : ""}${mid ? (cardFact(c) ? `<details class="more"><summary>Where the odds come from</summary><div class="mp">${rfTag(cardFact(c))}</div></details>` : "") : rfTag(cardFact(c))}</div>`; }
+  if (c.kind === "Roll") { const col = c.good ? "#1f7a3a" : "#c8102e"; return `<div class="card roll${mid ? " mid" : ""}"><div class="band" style="background:${col}">${mid && cardFact(c) && FACT[cardFact(c)] ? '<span class="rfm" title="Based on a real figure"></span>' : ""}Dice</div>${mid ? "" : fxHTML(c, meta)}<div class="dieWrap">${dieSVG(c.die, col)}</div><div class="t">${esc(c.title)}</div><div class="x">${esc(c.text)}</div>${mid ? fxHTML(c, meta) : ""}${mid ? (cardFact(c) ? `<details class="more"><summary>Where the odds come from</summary><div class="mp">${rfTag(cardFact(c))}</div></details>` : "") : rfTag(cardFact(c))}</div>`; }
   let [col, kick] = BAND[c.kind] || ["#333", ""];
   if (c.kind === "Rule" && meta && meta.year) kick = c.id === "rule_english" ? "Statement of Changes HC 1691" : `Statement of Changes HC ${hcNo(meta.year)}`;
   if (c.kind === "LawyerCheap" && meta && meta.p && meta.p.route.legalAid) kick = "Your legal aid lawyer";
@@ -2792,10 +2799,10 @@ function cardHTML(c, big, mid, meta) {
   const effPart = c.line ? (showEff ? effHTML(c, meta) : "") : c.sub && !c.note ? `<div class="sub">${esc(c.sub)}</div>` : "";
   const longText = !c.line && String(c.text || "").length > 120;
   // "How it works" says only what the card face does not: the face line and any restated effect ("Lose £300 and 1 Sanity") are left out
-  const fullText = c.line && c.text && c.text !== c.line ? extraText(c.text, c.line) : mid && longText ? c.text : "", hiddenEff = c.line && !showEff && quiet ? effHTML(c, null) : "", fact = cardFact(c);
-  const overText = c.overruled || (c.res && c.res[2]) || c.note || "", longOver = mid && overText.length > 90;
+  const fullText = c.line && c.text && c.text !== c.line ? extraText(c.text, c.line) : "", hiddenEff = c.line && !showEff && quiet ? effHTML(c, null) : "", fact = cardFact(c);
+  const overText = c.overruled || (c.res && c.res[2]) || c.note || "", longOver = false; // the note is on the card face already
   const more = mid ? (fullText || hiddenEff || fact || longOver ? `<details class="more"><summary>How it works</summary><div class="mp">${fullText ? `<p>${esc(fullText)}</p>` : ""}${longOver ? `<p>${esc(overText)}</p>` : ""}${hiddenEff}${rfTag(fact)}</div></details>` : "") : big ? rfTag(fact) : "";
-  return `<div class="card${brk ? " breaking" : ""}${big ? " big" : ""}${mid ? " mid" : ""}"><div class="band" style="background:${col}">${esc(kick)}</div>${mid ? "" : fxPart}<div class="t">${esc(c.title)}</div><div class="x">${esc(c.line || c.text)}</div>${mid ? fxPart : ""}${out}${effPart}${more}${st && (big || mid) ? `<div class="stamp" style="color:${st[1]}">${st[0]}${meta && meta.year ? `<small>${stampDate(c.id, meta.year, meta.seq)}</small>` : ""}</div>` : ""}</div>`;
+  return `<div class="card${brk ? " breaking" : ""}${big ? " big" : ""}${mid ? " mid" : ""}"><div class="band" style="background:${col}">${mid && fact && FACT[fact] ? '<span class="rfm" title="Based on a real figure"></span>' : ""}${esc(kick)}</div>${mid ? "" : fxPart}<div class="t">${esc(c.title)}</div><div class="x">${esc(c.line || c.text)}</div>${mid ? fxPart : ""}${out}${effPart}${more}${st && (big || mid) ? `<div class="stamp" style="color:${st[1]}">${st[0]}${meta && meta.year ? `<small>${stampDate(c.id, meta.year, meta.seq)}</small>` : ""}</div>` : ""}</div>`;
 }
 // opening fan of sample cards
 const fanCards = [LTR.HOME_OFFICE.find(c => c.id === "r_identity"), LTR.RULES.find(c => c.id === "rule_tough"), LTR.HOME_OFFICE.find(c => c.id === "g_someone")];
@@ -3557,11 +3564,21 @@ function stTop() { stSpace();
 }
 function stInfoSync() {
   const d = [...$("stSlot").querySelectorAll("details")].find(x => !x.closest(".st-card.down")), b = $("stInfoBtn");
-  ST.infoEl = d || null; b.hidden = !d; if (d) { const t = d.querySelector("summary").textContent.trim(); b.querySelector("b").textContent = t; b.setAttribute("aria-label", t); }
+  ST.infoEl = d || null; b.hidden = !d; b.classList.toggle("rfon", !!(d && stInfoFact(d)));
+  if (d) { const t = stInfoLabel(d); b.querySelector("b").textContent = t; b.setAttribute("aria-label", t); }
 }
+// a card backed by a real figure: the button says so, and opens straight onto the figure (one tap, not two)
+function stInfoFact(d) { const r = d.querySelector(".rf"); return r && FACT[r.dataset.f] ? FACT[r.dataset.f] : null; }
+function stInfoLabel(d) { const s = d.querySelector("summary").textContent.trim(); return stInfoFact(d) && s === "How it works" ? "Real figure" : s; }
 function stInfoOpen(d) {
-  $("stInfT").textContent = d.querySelector("summary").textContent.trim();
+  $("stInfT").textContent = stInfoLabel(d);
+  const f = stInfoFact(d);
   $("stInfB").innerHTML = [...d.children].filter(x => x.tagName !== "SUMMARY").map(x => x.outerHTML).join("");
+  if (f) {
+    $("stInfB").querySelectorAll(".rf").forEach(x => x.remove());
+    const rest = $("stInfB").textContent.trim() ? `<h4 class="st-onc">On this card</h4>${$("stInfB").innerHTML}` : "";
+    $("stInfB").innerHTML = `<div class="st-rff"><b>${esc(f.title)}</b>${f.est ? ' <span class="est">Game estimate</span>' : ""}<p>${esc(f.short || f.real)}</p>${f.src && f.src[0] ? `<p class="srcs">${srcHTML(f.src[0])}</p>` : ""}<button type="button" class="linkish" data-more="${f.id}">More, with sources</button></div>${rest}`;
+  }
   { // an effect line that the full text already says ("Nothing happens") is not shown twice
     const norm = t => t.toLowerCase().replace(/[^a-z0-9£+−-]+/g, " ").trim(), kids = [...$("stInfB").children];
     kids.forEach((k, i) => { const t = norm(k.textContent); if (t && t.length < 60 && kids.slice(0, i).some(e => e.isConnected && norm(e.textContent).includes(t))) k.remove(); }); }
