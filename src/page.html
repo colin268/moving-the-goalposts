@@ -734,6 +734,30 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg .st-inf .st-rff .est{font-size:11px;font-weight:700;background:#f3e3b0;color:#5a4500;border-radius:8px;padding:1px 7px;vertical-align:middle}
 #stg .st-inf .st-onc{margin:12px 0 4px;padding-top:10px;border-top:1px solid #ddd6c4;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b6f72}
 #stg .st-face>.card .band .rfm{float:right;width:13px;height:13px;margin:1px 0 0 8px;opacity:.9;background:linear-gradient(#fff,#fff) 2px 7px/2px 6px no-repeat,linear-gradient(#fff,#fff) 6px 3px/2px 10px no-repeat,linear-gradient(#fff,#fff) 10px 0/2px 13px no-repeat}
+
+/* the case file: a buff folder with a tab, a paper clip and a typed label */
+#stg .st-sheet.folder{background:transparent;box-shadow:none;padding:0;display:flex;flex-direction:column;overflow:visible}
+#stg .st-sheet.folder .cf-tabrow{flex:none;height:24px;display:flex;align-items:flex-end}
+#stg .st-sheet.folder .cf-tab{height:24px;padding:4px 16px 0;background:#d9b46a;border-radius:9px 9px 0 0;font:800 11px/18px "Public Sans",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5a4214}
+#stg .st-sheet.folder .cf-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(#e7c784,#e2bf77);border-radius:0 10px 10px 10px;padding:16px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(90,66,20,.25);transform-origin:50% 0}
+#stg .st-sheet.folder .cf-body::before{content:"";position:absolute;left:12px;right:-5px;top:-5px;height:8px;background:#fffdf7;border-radius:3px 3px 0 0;box-shadow:0 -1px 0 rgba(0,0,0,.08);z-index:-1}
+#stg .st-sheet.folder .cf-clip{position:absolute;top:-14px;right:22px}
+#stg .st-sheet.folder .cf-label{background:#fffdf7;border:1px solid rgba(90,66,20,.35);border-radius:3px;padding:6px 10px 6px;margin:0 34px 10px 0;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+#stg .st-sheet.folder .cf-label small{display:block;font-family:"Special Elite",ui-monospace,monospace;font-size:12px;color:#5a4214;letter-spacing:.02em}
+#stg .st-sheet.folder .st-route{margin:0}
+#stg .st-sheet.folder .cfstamp{background:rgba(255,253,247,.55)}
+#stg .st-sheet.folder .cf-blurb{margin:0 0 10px}
+#stg .st-sheet.folder .cf-facts{list-style:none;padding:0;margin:0 0 8px}
+#stg .st-sheet.folder .cf-facts li{display:flex;gap:9px;align-items:flex-start;margin:0 0 7px}
+#stg .st-sheet.folder .cf-i{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,253,247,.75);display:flex;align-items:center;justify-content:center;margin-top:-2px}
+#stg .st-sheet.folder.opening .cf-body{animation:cfopen .5s ease-in forwards}
+#stg .st-sheet.folder.opening .cf-tabrow{animation:cffade .4s ease-in forwards}
+@keyframes cfopen{to{transform:rotateX(78deg) translateY(-30px);opacity:0}}
+@keyframes cffade{to{opacity:0}}
+#stg .st-slot.act .st-sheet.folder{box-shadow:none;animation:none}
+#stg .st-slot.act .st-sheet.folder .cf-body{box-shadow:0 0 0 4px #ffd166,0 10px 30px rgba(0,0,0,.45);animation:stglow 1.6s infinite}
+#stg .st-sheet.folder.tight .cf-facts li{margin-bottom:4px}#stg .st-sheet.folder.tight .cf-body{padding:12px 14px 10px}
+#stg .st-sheet.folder.tighter .cf-i{width:22px;height:22px}#stg .st-sheet.folder.tighter .cf-label{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -2168,7 +2192,7 @@ function stBackHTML(t) {
 function stFitSheet() { // step the type down until the sheet fits; style changes here land a moment later, so measure between steps
   const sh = $("stSlot").querySelector(".st-sheet"); if (!sh) return;
   const id = sh._fit = (sh._fit || 0) + 1; sh.classList.remove("tight", "tighter", "tightest");
-  const step = i => setTimeout(() => { if (!sh.isConnected || sh._fit !== id || i > 2 || sh.clientHeight < 50 || sh.scrollHeight <= sh.clientHeight + 1) return; sh.classList.remove("tight", "tighter"); sh.classList.add(["tight", "tighter", "tighter"][i]); if (i === 2) sh.classList.add("tightest"); step(i + 1); }, 60);
+  const step = i => setTimeout(() => { const sc = sh.querySelector(".cf-body") || sh; if (!sh.isConnected || sh._fit !== id || i > 2 || sc.clientHeight < 50 || sc.scrollHeight <= sc.clientHeight + 1) return; sh.classList.remove("tight", "tighter"); sh.classList.add(["tight", "tighter", "tighter"][i]); if (i === 2) sh.classList.add("tightest"); step(i + 1); }, 60);
   step(0); }
 function stFit(root) { // as stFitSheet: one size smaller at a time, measuring between steps
   (root || $("stSlot")).querySelectorAll(".st-face>.card").forEach(c => {
@@ -2338,22 +2362,41 @@ function stReq() {
   if (req.type === "turnEnd") return stSheet(p);
   stEngine(null); stNext();
 }
+// the case file is a buff Home Office folder; tapping it swings the cover open before the game moves on
+const CF_ICON = {
+  money: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8.5" fill="#f4d58d" stroke="#7a5c00" stroke-width="1.5"/><text x="10" y="14.2" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5c00" font-family="Public Sans,sans-serif">£</text></svg>',
+  head: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="8" r="5" fill="none" stroke="#15181a" stroke-width="1.6"/><path d="M4 18c.6-3.4 3-5 6-5s5.4 1.6 6 5" fill="none" stroke="#15181a" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  flag: '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M5 18V3" stroke="#15181a" stroke-width="1.6" stroke-linecap="round"/><path d="M5 3.5h10l-2.5 3.5 2.5 3.5H5z" fill="#1f7a3a"/></svg>',
+  plane: '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 11.5l16-6-4.5 11-3-4.5z" fill="none" stroke="#15181a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10.5 12l7.5-6.5" stroke="#15181a" stroke-width="1.5"/></svg>',
+  clock: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8" fill="none" stroke="#15181a" stroke-width="1.6"/><path d="M10 5.5V10l3 2" fill="none" stroke="#15181a" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  family: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="6.5" cy="6" r="2.6" fill="none" stroke="#15181a" stroke-width="1.4"/><circle cx="13.5" cy="6" r="2.6" fill="none" stroke="#15181a" stroke-width="1.4"/><circle cx="10" cy="12" r="1.9" fill="none" stroke="#15181a" stroke-width="1.3"/><path d="M2 17c.4-3 2-4.4 4.5-4.4M18 17c-.4-3-2-4.4-4.5-4.4M7.3 18c.3-1.8 1.3-2.6 2.7-2.6s2.4.8 2.7 2.6" fill="none" stroke="#15181a" stroke-width="1.3" stroke-linecap="round"/></svg>' };
+const CF_CLIP = '<svg class="cf-clip" viewBox="0 0 24 60" width="20" height="50" aria-hidden="true"><path d="M8 52V12a4 4 0 0 1 8 0v36a6 6 0 0 1-12 0V8a8 8 0 0 1 16 0v38" fill="none" stroke="#8a8f94" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function stOpenFolder(then) {
+  const f = $("stSlot").querySelector(".folder");
+  if (!f || stStill()) return then();
+  f.classList.add("opening"); setTimeout(then, 520);
+}
 function stIntro(p) {
   const r = p.route, inc = p.income;
   const lawyer = r.legalAid ? "You have a legal aid lawyer, so the claim and any appeal cost you nothing. You do not yet know whether they are any good." : "Next you choose a lawyer, or a free chatbot instead. You will not know whether a lawyer is any good until a card reveals them.";
   $("stCap").textContent = "Your case file"; ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").classList.add("wide");
-  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet case st-fade"><h3>Home Office · case file${humans() > 1 ? " · " + esc(p.name) : ""}</h3><div class="cfstamp">UNDER CONSIDERATION</div><div class="st-route">${esc(r.name)}</div>
-  <p>${esc(r.blurb)}</p>
-  <ul><li>You start with <b>${fmt(p.money)}</b> and ${inc > 0 ? `save about <b>${fmt(inc)}</b> a year` : "<b>cannot work</b>, in practice, until you are granted"}.${p.hh > 1 ? (p.routeKey === "spouse" ? " Your two children apply with you, so every Home Office fee is paid three times. Your British partner pays nothing." : p.routeKey === "asylum" ? " Your partner and two children are dependants on your claim." : " You have a partner and two children, so every Home Office fee is paid four times.") : ""}</li>
-  ${p.routeKey === "asylum" ? `<li>${p.irregular ? "You arrived irregularly, like most people who claim asylum." : "You came on a visa and then claimed asylum."}</li>` : ""}${p.overstayed ? "<li>Years ago you overstayed a visa for a few months. Nothing turns on it. Yet.</li>" : ""}
-  <li>Reach British citizenship by ${G.v.firstYear + G.v.years - 1}. For now. Run out of Sanity and you give up and leave.</li></ul>
+  const ico = k => `<i class="cf-i" aria-hidden="true">${CF_ICON[k]}</i>`;
+  const hhTxt = p.hh > 1 ? (p.routeKey === "spouse" ? "Your two children apply with you: every Home Office fee is paid three times. Your British partner pays nothing." : p.routeKey === "asylum" ? "Your partner and two children are dependants on your claim." : "A partner and two children: every Home Office fee is paid four times.") : "";
+  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet case folder st-fade"><div class="cf-tabrow"><span class="cf-tab">Home Office${humans() > 1 ? " · " + esc(p.name) : ""}</span></div><div class="cf-body">${CF_CLIP}
+  <div class="cf-label"><small>Case file · ${esc(caseRef(p))}</small><div class="st-route">${esc(r.name)}</div></div>
+  <div class="cfstamp">UNDER CONSIDERATION</div>
+  <p class="cf-blurb">${esc(r.blurb)}</p>
+  <ul class="cf-facts"><li>${ico("money")}<span>${inc > 0 ? `Start with <b>${fmt(p.money)}</b>; save about <b>${fmt(inc)}</b> a year` : `Start with <b>${fmt(p.money)}</b>; you <b>cannot work</b> until you are granted`}</span></li>
+  ${hhTxt ? `<li>${ico("family")}<span>${esc(hhTxt)}</span></li>` : ""}${p.routeKey === "asylum" ? `<li>${ico("plane")}<span>${p.irregular ? "You arrived irregularly, like most people who claim asylum." : "You came on a visa, then claimed asylum."}</span></li>` : ""}${p.overstayed ? `<li>${ico("clock")}<span>Years ago you overstayed a visa for a few months. Nothing turns on it. Yet.</span></li>` : ""}
+  <li>${ico("head")}<span>Sanity <b>${p.sanity}</b>/10. Run out and you give up and leave.</span></li>
+  <li>${ico("flag")}<span>British citizen by <b>${G.v.firstYear + G.v.years - 1}</b>. For now.</span></li></ul>
   <details><summary>How a year works</summary><ul>
   <li>Your route to citizenship is in the menu (☰), with the year you could reach each stop if every application is granted first time. Rule changes can push those years back.</li>
   <li>Every year: a Statement of Changes, something happens in your life, and when the wait is over you decide whether to apply. When you are refused you decide whether to fight it.</li>
   <li>${lawyer}</li>
-  <li>Some cards can have you removed.</li></ul></details></div>`;
+  <li>Some cards can have you removed.</li></ul></details></div></div>`;
   stFitSheet();
-  stWant("card", r.legalAid ? "Tap the case file to start " + G.v.firstYear : "Tap the case file to choose a lawyer", () => { $("stSlot").classList.remove("wide"); stEngine(null); stLeave(stNext); });
+  stWant("card", r.legalAid ? "Tap the folder to start " + G.v.firstYear : "Tap the folder to choose a lawyer", () => stOpenFolder(() => { $("stSlot").classList.remove("wide"); stEngine(null); stLeave(stNext); }));
 }
 const ST_ASKCAP = { lawyer0: "Choose a lawyer", changeLawyer: "Start of your year", quiet: "Your move", apply: "Your application", refused: "Refused · what now?", delay: "Still waiting", studyEnd: "Your course is over", pws: "Your status", ets: "Life happens", funeral: "Life happens" };
 function stHand() {
