@@ -570,10 +570,53 @@ G.main = function* () {
 
 G.turn = function* (p) {
   this.fxDone();
-  const it = this.turnBody(p); let r = it.next(), last = null;
-  while (!r.done) { last = r.value; const a = yield r.value; r = it.next(a); }
+  let it, last = null;
+  if (p.cont) { // a case is in the courts: the year still happens, and the hearing comes when its year arrives
+    const hearing = p.skip <= 1; p.skip = Math.max(0, p.skip - 1);
+    yield* this.courtYear(p, hearing);
+    if (p.out || p.won || this.over) { p.cont = null; if (p.out || p.won) yield { type: "turnEnd", p }; return; }
+    if (!hearing) { yield { type: "turnEnd", p }; return; }
+    it = p.cont; p.cont = null;
+  } else it = this.turnBody(p);
+  let r = it.next();
+  while (!r.done) {
+    if (r.value && r.value.type === "suspend") { p.cont = it; this.trackIdle(p, false); yield { type: "turnEnd", p }; return; }
+    last = r.value; const a = yield r.value; r = it.next(a);
+  }
   if ((p.out || p.won) && !(last && last.type === "turnEnd" && last.p === p)) yield { type: "turnEnd", p };
 };
+// A year while your case waits in the courts: wages, a choice and a Life card as usual, but nothing to apply for.
+// In the hearing year the turn stops before the choice, and the hearing follows the Life card.
+G.courtYear = function* (p, hearing) {
+  this.phase = "court";
+  yield { type: "turnStart", p };
+  this.fxDone();
+  yield* this.payday(p);
+  this.fxDone();
+  if (!hearing) { yield* this.quietYear(p); this.fxDone(); if (p.out || this.over || p.auto && p.won) return; }
+  this.phase = "life";
+  yield* this.lifeStep(p);
+  if (p.out || this.over) return;
+  const c = p.court || {}, limbo = p.routeKey === "asylum" && p.stage === 0 && !p.won;
+  const title = hearing ? (c.kind === "review" ? "Your review is decided" : "Your hearing") : (c.kind === "review" ? "Waiting for the review" : "Waiting for your hearing");
+  const text = hearing ? (c.kind === "review" ? "A caseworker has finally opened your file." : "Your case is called on.") : `${c.kind === "review" ? "Decision" : "Hearing"} expected in ${this.year() + p.skip}.${limbo ? " You still cannot work." : ""}`;
+  yield { type: "show", p, card: { kind: "Court", id: hearing ? "court_due" : "court_wait", title, text, line: text, eff: limbo && !hearing ? "−1 Sanity" : hearing ? "" : "Nothing you can do to hurry it" } };
+  if (limbo && !hearing) { this.sanity(p, -1); this.log(p, "waits in limbo for the hearing, with no right to work: −1 Sanity.", "bad"); }
+  else this.log(p, hearing ? "has the hearing this year." : `waits for the ${c.label || "hearing"} (expected ${this.year() + p.skip}).`);
+};
+G.lifeStep = function* (p) {
+  let lc = this.draw("life");
+  for (let k = 0; k < 20 && !this.possible(p, lc); k++) { this.discard("life", lc); lc = this.draw("life"); }
+  const lv = this.variant(p, lc);
+  this.log(p, `draws Life: ${lv.title}.`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
+  yield { type: "show", p, card: lv, deck: "Life" };
+  yield* this.life(p, lc, lv.alt, lv);
+  this.fxDone();
+};
+// How long each kind of case waits before it is heard, in years. Tribunal appeals: the average asylum appeal decided in
+// July to September 2026 had taken 71 weeks, and appeals lodged in 2026 face about three years (Free Movement,
+// 11 June and 10 December 2026). The Upper Tribunal and Court of Appeal lengths are estimates: no published figures found.
+const COURT_WAIT = { review: 1, appeal: 2, jr: 1, coa: 2 };
 G.payday = function* (p) {
   if (p.noIncome > 0) { p.noIncome--; this.log(p, "has no savings this year."); yield { type: "show", p, card: { kind: "Pay", title: "No wages this year", text: (p.noIncomeWhy || "Your wages stopped.") + " Rent did not.", amt: 0 } }; p.noIncomeWhy = ""; }
   else if (p.routeKey === "asylum" && p.stage > 0 && p.jobless && !p.won) { const uc = 0.5; yield { type: "show", p, card: { kind: "Pay", title: "Universal Credit", text: `No job yet. After rent and food: ${this.fmt(uc)}.`, amt: uc } }; this.gain(p, uc); p.stats.wages += uc; this.log(p, `claims Universal Credit: saves ${this.fmt(uc)}.`); }
@@ -611,13 +654,7 @@ G.turnBody = function* (p) {
   if (!p.won) { yield* this.quietYear(p); this.fxDone(); if (p.out || this.over) return; if (p.won) { this.trackIdle(p, false); yield { type: "turnEnd", p }; return; } }
   const asks1 = p.stats.asks || 0;
   this.phase = "life";
-  let lc = this.draw("life");
-  for (let k = 0; k < 20 && !this.possible(p, lc); k++) { this.discard("life", lc); lc = this.draw("life"); }
-  const lv = this.variant(p, lc);
-  this.log(p, `draws Life: ${lv.title}.`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
-  yield { type: "show", p, card: lv, deck: "Life" };
-  yield* this.life(p, lc, lv.alt, lv);
-  this.fxDone();
+  yield* this.lifeStep(p);
   if (p.out || this.over) return;
   this.phase = "ho";
   yield* this.applyStep(p);
@@ -667,10 +704,10 @@ G.quietYear = function* (p) {
     opts.push({ v: "mp", label: "Ask your MP to chase the Home Office", detail: "Free." });
     if (!p.pending.pal) opts.push({ v: "pal", label: la || bot ? "Pre-action letter about the delay" + (bot ? " (free)" : "") : `Pre-action letter about the delay (${this.fmt(palCost)})`, detail: (bot ? "The chatbot drafts it and threatens judicial review." : "Your lawyer threatens judicial review.") + " Roll 5 or 6 and the Home Office decides your application this year.", short: "Threaten judicial review. Roll 5 or 6: decided this year.", disabled: !la && p.money < palCost });
   }
-  else if (!p.prepared && this.stageOf(p)) opts.push(firstClaim ? { v: "prep", label: "Send more evidence for your claim", detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot drafts a statement. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your claim is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", short: (la ? "−1 Sanity chasing your lawyer. " : "") + "If refused, roll 4+: the caseworker reads it. Draw again.", disabled: !la && p.money < prepCost } : { v: "prep", label: la || bot ? "Get ready early" + (bot ? " (free)" : "") : `Get ready early (${this.fmt(prepCost)})`, detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot prepares a bundle. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your next application is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", short: (la ? "−1 Sanity chasing your lawyer. " : bot ? "A chatbot bundle. " : "A perfect bundle. ") + "If refused, roll 4+: the caseworker reads it. Draw again.", disabled: !la && p.money < prepCost });
+  else if (!p.prepared && this.stageOf(p) && !p.cont) opts.push(firstClaim ? { v: "prep", label: "Send more evidence for your claim", detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot drafts a statement. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your claim is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", short: (la ? "−1 Sanity chasing your lawyer. " : "") + "If refused, roll 4+: the caseworker reads it. Draw again.", disabled: !la && p.money < prepCost } : { v: "prep", label: la || bot ? "Get ready early" + (bot ? " (free)" : "") : `Get ready early (${this.fmt(prepCost)})`, detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot prepares a bundle. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your next application is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", short: (la ? "−1 Sanity chasing your lawyer. " : bot ? "A chatbot bundle. " : "A perfect bundle. ") + "If refused, roll 4+: the caseworker reads it. Draw again.", disabled: !la && p.money < prepCost });
   const citYear = this.citizenshipYear(p), lastYear = this.v.firstYear + this.v.years - 1;
   if (this.round > this.earnedRound && (p.blocked || citYear > lastYear)) opts.push({ v: "ff", label: "Skip to the end", detail: p.blocked ? "You can never become British on this route. The game plays out the remaining years for you: wages, fees and events still happen." : `At this rate you cannot become British before the game ends. The game plays out the remaining years for you: wages, fees and events still happen.` , short: p.blocked ? "You can never become British on this route. The game plays out the rest." : "You cannot become British in time. The game plays out the rest." });
-  const waitHead = firstClaim ? "your asylum claim is with the Home Office. How do you spend the year while you wait?" : p.pending ? "your application is with the Home Office. How do you spend the year while you wait?" : "how do you spend this year?";
+  const waitHead = p.cont ? `your ${p.court && p.court.kind === "review" ? "review" : "case"} is waiting in the queue. How do you spend the year?` : firstClaim ? "your asylum claim is with the Home Office. How do you spend the year while you wait?" : p.pending ? "your application is with the Home Office. How do you spend the year while you wait?" : "how do you spend this year?";
   const ch = yield* this.ask(p, "quiet", `${this.year()}: ${waitHead}`, opts);
   if (ch === "ff") { p.auto = true; this.log(p, "skips to the end of the game."); return; }
   if (ch === "shifts") { this.gain(p, shifts); p.stats.wages += shifts; this.sanity(p, -1); this.log(p, `works extra shifts: +${this.fmt(shifts)}, loses 1 Sanity.`); }
@@ -1019,10 +1056,10 @@ G.refused = function* (p, c) {
     const opts = [s.asylum ? { v: "reapply", label: "Make a fresh claim later", detail: "You need new evidence first: each year, roll a 6, then another 6 to show it is really new. Until then you are refused, with no right to work and no support.", short: "Each year, roll 6 then 6 for new evidence. Until then: no support, no right to work." } : { v: "reapply", label: strict ? "Accept it" : "Reapply in a later year", detail: strict ? "Under the one-chance rule you cannot reapply for Settlement for five years." : `Pay the fees again (about ${this.fmt(this.appCost(p, false).total)}) and lose 1 Sanity.`, short: strict ? "No Settlement application for five years." : `Pay again (about ${this.fmt(this.appCost(p, false).total)}). −1 Sanity.` }];
     if (s.cit) opts.push({ v: "none", label: "Appeal", detail: "There is no right of appeal against a refusal of citizenship.", disabled: true });
     else if (kind === "review") opts.push({ v: "review", label: `Administrative review (${this.fmt(cr.total)})`, detail: `Home Office fee ${this.fmt(FEES.adminReview)}, lawyer ${this.fmt(cr.law)}. Takes a year. Roll 6 to win (lawyer and kept cards modify).${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `Fee ${this.fmt(FEES.adminReview)} + lawyer ${this.fmt(cr.law)}. A year. Roll 6 to win.`, disabled: noCh || p.money < cr.total });
-    else opts.push({ v: "appeal", label: `Appeal to the tribunal (${this.fmt(cr.total)})`, detail: `Tribunal fee ${this.fmt(TRIBUNAL)}, lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. Takes a year. Roll ${this.appealNeed(p)} or more to win.${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `Fee ${this.fmt(TRIBUNAL)} + lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. A year. Roll ${this.appealNeed(p)}+ to win.`, disabled: noCh || p.money < cr.total });
+    else opts.push({ v: "appeal", label: `Appeal to the tribunal (${this.fmt(cr.total)})`, detail: `Tribunal fee ${this.fmt(TRIBUNAL)}, lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. Takes two years to be heard. Roll ${this.appealNeed(p)} or more to win.${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `Fee ${this.fmt(TRIBUNAL)} + lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. Two years. Roll ${this.appealNeed(p)}+ to win.`, disabled: noCh || p.money < cr.total });
     opts.push({ v: "jr", label: `Judicial review (${this.fmt(cj.total)}, once per game)`, detail: `Court fee ${this.fmt(JR_COURT)}${p.route.legalAid ? " (legal aid pays)" : `, ${this.fmt(JR_HEARING)} more if it goes to a full hearing`}; lawyer ${this.fmt(cj.law)}. 1–3 permission refused${p.route.legalAid ? "" : ` and you pay the Home Office’s costs, ${this.fmt(JR_ADVERSE_PERM)}`}; 4–5 permission granted, then the Home Office withdraws its decision and you reapply free; 6 you win at the full hearing.${appealed ? " Not available: you have had your appeal, so the courts will not hear a judicial review as well." : appealRight ? " Not available: you have a right of appeal, so the courts expect you to use it." : ""}`, short: `Lawyer ${this.fmt(cj.law)}. Roll 1–3: permission refused${p.route.legalAid ? "" : `, you pay their costs (${this.fmt(JR_ADVERSE_PERM)})`}. 4–5: the Home Office withdraws; reapply free. 6: you win.`, disabled: appealed || appealRight || p.jrUsed || p.money < cj.total });
     if (lost && !p.coaUsed) { const cc = this.challengeCost(p, "coa"); opts.push({ v: "coa", label: `Court of Appeal (${this.fmt(cc.total)}, once per game)`, detail: `You lost your ${lost === "jr" ? "judicial review" : "appeal"}. Court fees ${this.fmt(COA_COURT)}, lawyer ${this.fmt(cc.law)}. Takes two years. 5–6 Granted. Otherwise you lose and pay the Home Office’s costs: ${this.fmt(COA_ADVERSE)}.`, short: `Two years. Roll 5–6: Granted. Otherwise you pay their costs (${this.fmt(COA_ADVERSE)}).`, disabled: p.money < cc.total }); }
-    if (noLA && kind === "appeal" && !s.cit) opts.push({ v: "alone", label: "Appeal on your own (free)", detail: `No lawyer. Takes a year. Roll ${this.appealNeed(p)} or more to win, with −1 for having no representative.${noCh ? " Not allowed against this refusal." : ""}`, short: `No lawyer. A year. Roll ${this.appealNeed(p)}+ to win, −1 without a representative.`, disabled: noCh });
+    if (noLA && kind === "appeal" && !s.cit) opts.push({ v: "alone", label: "Appeal on your own (free)", detail: `No lawyer. Takes two years to be heard. Roll ${this.appealNeed(p)} or more to win, with −1 for having no representative.${noCh ? " Not allowed against this refusal." : ""}`, short: `No lawyer. Two years. Roll ${this.appealNeed(p)}+ to win, −1 without a representative.`, disabled: noCh });
     if (this.hasKept(p, "good_pal")) opts.push({ v: "pal", label: "Send your pre-action letter (£1,000)", detail: "Roll 3 or more: Granted.", disabled: p.money < 1 });
     const ch = yield* this.ask(p, "refused", "Refused. What now?", opts, { kind, noChallenge: noCh, barred: !!c.noChallenge, afterChallenge: challenged, cost: cr.total, jr: cj.total, coa: lost && !p.coaUsed ? this.challengeCost(p, "coa").total : null });
     if (ch === "reapply") {
@@ -1095,14 +1132,20 @@ G.challenge = function* (p, kind, how) {
   if (bot) { mod -= 1; parts.push("−1 chatbot"); this.log(p, "has a chatbot, not a representative: −1.", "bad"); }
   this.pay(p, cc.off, kind === "review" ? "review fee" : kind === "appeal" ? "tribunal fee" : "court fees", "ho");
   this.pay(p, cc.law, "lawyer", "law");
-  p.skip += kind === "coa" ? 2 : 1;
+  const wait = COURT_WAIT[kind]; p.skip = wait; p.court = { kind, label };
+  const lodged = kind === "review" ? "Review requested" : kind === "appeal" ? "Appeal lodged" : kind === "jr" ? "Claim issued" : "Appeal to the Court of Appeal lodged";
+  const lt = `${kind === "review" ? "Decision" : "Hearing"} expected in ${this.year() + wait}. Until then, you wait.`;
+  yield { type: "show", p, card: { kind: "Court", id: "court_lodged", title: lodged, text: lt, line: lt, eff: wait > 1 ? `${wait} years in the queue` : "A year in the queue" } };
+  this.log(p, `${label}: lodged. ${kind === "review" ? "Decision" : "Hearing"} expected in ${this.year() + wait}.`);
+  yield { type: "suspend" };
+  if (p.out) return false;
   const hd = "h_" + (kind === "coa" ? "jr" : kind), hc = this.draw(hd);
   this.discard(hd, hc);
   this.log(p, `${label}: ${hc.title}.`, hc.mod > 0 || hc.win || hc.reconsider ? "good" : (hc.mod < 0 || hc.delay || hc.lose ? "bad" : ""));
   yield { type: "show", p, card: hc, deck: label };
   if (hc.sanity) this.sanity(p, hc.sanity);
   if (p.out) return false;
-  if (hc.delay) p.skip += hc.delay;
+  if (hc.delay) { p.skip = hc.delay; this.log(p, `the ${label} is put off: expected in ${this.year() + hc.delay}.`, "bad"); yield { type: "suspend" }; if (p.out) return false; }
   if (hc.mod) { mod += hc.mod; parts.push(`${sg(hc.mod)} ${hc.title.charAt(0).toLowerCase() + hc.title.slice(1)}`); }
   if (p.aiGrounds) {
     p.aiGrounds = false;
@@ -1139,7 +1182,12 @@ G.challenge = function* (p, kind, how) {
     this.log(p, `wins the ${label}.`, "good");
     if (kind === "jr" && !p.route.legalAid) this.pay(p, JR_HEARING, "court fee for the full hearing", "ho");
     if (hc.hoAppeal) {
-      p.skip += 1; const r2 = this.d6();
+      p.skip = 1; p.court = { kind: "appeal", label: "Home Office’s appeal" };
+      const ht = `The Upper Tribunal hears it in ${this.year() + 1}. Until then, you wait.`;
+      yield { type: "show", p, card: { kind: "Court", id: "court_hoappeal", title: "The Home Office appeals", text: ht, line: ht, eff: "A year in the queue" } };
+      yield { type: "suspend" };
+      if (p.out) return false;
+      const r2 = this.d6();
       yield { type: "show", p, card: D(r2, "The Home Office’s appeal", r2 <= 2 ? "1 or 2: the Upper Tribunal sets your win aside." : "3 or more: your win stands.", r2 > 2) };
       this.log(p, `the Home Office appeals to the Upper Tribunal and rolls ${r2}.`, r2 <= 2 ? "bad" : "good");
       if (r2 <= 2) { this.log(p, "the Upper Tribunal sets the decision aside. Refused again.", "bad"); return false; }
@@ -1396,6 +1444,7 @@ G.advance = function (answer) {
   let res = this.gen.next(answer);
   while (!res.done) {
     const req = res.value;
+    if (req.type === "suspend") { this.suspendLeak = (this.suspendLeak || 0) + 1; res = this.gen.next(); continue; }
     if (req.type !== "ask" || !(String(req.key).startsWith("life:") || req.key === "ets" || req.key === "funeral")) this.fxDone();
     if (req.type === "show" && req.p && !req.p.ai) { req.fx = {}; this.fxT = { ev: req, p: req.p, money: req.p.money, sanity: req.p.sanity, wait: this.waitSum(req.p), out: req.p.out, won: req.p.won }; }
     if (req.type === "ask") { if (req.p.ai || req.p.auto) { res = this.gen.next(aiChoose(this, req)); continue; } return req; }

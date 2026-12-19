@@ -726,6 +726,7 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg .st-infb ul{padding-left:18px;margin:6px 0}#stg .st-infb li{margin-bottom:5px}#stg .st-infb p{margin:6px 0}
 #stg .st-infh .st-close{color:#15181a;border-color:#b9b2a0;min-height:0}
 @media (max-width:379px){#stg .st-info b{display:none}#stg .st-info{padding:3px}}
+#stg .st-track i.st-ct{background:repeating-linear-gradient(135deg,#8f7fd6 0 3px,#4b3f86 3px 6px)}
 </style>
 </head>
 <body>
@@ -808,7 +809,7 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
   <p>A <b>challenge</b> means an administrative review, an appeal or a judicial review. Some cards add to or take away from your challenge roll.</p>
   <ul><li><b>Reapply</b> in a later year: pay everything again and lose 1 Sanity.</li>
   <li><b>Administrative review</b> (Skilled Worker, Student, Global Talent): £80 plus your lawyer, takes a year, roll 6 to win.</li>
-  <li><b>Appeal</b> (other routes): £144 tribunal fee plus your lawyer, takes a year, roll 4 or more to win (asylum: 5 or more). Asylum seekers do not pay the tribunal fee, but legal aid for an appeal needs your lawyer to think it has more than a 45% chance: roll 3 or more, or appeal on your own with −2, or pay a lawyer if you can. After a final refusal an asylum seeker cannot simply reapply: a fresh claim needs new evidence (each year roll a 6, then another 6), takes at least a year to decide, and if it is refused you can appeal only if it is accepted as a fresh claim (roll 3 or more); otherwise judicial review is the only challenge. Once recognised as a refugee you cannot drop out: there is nowhere to go back to.</li>
+  <li><b>Appeal</b> (other routes): £144 tribunal fee plus your lawyer, waits two years for a hearing (sometimes three), roll 4 or more to win (asylum: 5 or more). Asylum seekers do not pay the tribunal fee, but legal aid for an appeal needs your lawyer to think it has more than a 45% chance: roll 3 or more, or appeal on your own with −2, or pay a lawyer if you can. After a final refusal an asylum seeker cannot simply reapply: a fresh claim needs new evidence (each year roll a 6, then another 6), takes at least a year to decide, and if it is refused you can appeal only if it is accepted as a fresh claim (roll 3 or more); otherwise judicial review is the only challenge. Once recognised as a refugee you cannot drop out: there is nowhere to go back to.</li>
   <li><b>Judicial review</b> (once per game): a £179 court fee plus your lawyer, and £897 more if it goes to a full hearing. A judicial review cannot succeed unless a judge first gives permission. 1–3 permission refused, and you pay the Home Office’s costs of £1,000; 4–5 permission granted, then the Home Office withdraws its decision and you reapply free (this is how many succeed); 6 you win at the full hearing.</li>
   <li><b>Court of Appeal</b> (once per game, after losing an appeal or judicial review): takes two years, 5–6 to win, and if you lose you pay the Home Office’s costs of £25,000.</li></ul>
   <p>Every review, appeal, judicial review or Court of Appeal case draws a <b>hearing card</b> first: an adjournment, a judge who has read the bundle, an interpreter who speaks another dialect, and so on.</p>
@@ -850,6 +851,7 @@ const SRC = {
   stats: ["Immigration system statistics, year ending September 2026 (gov.uk)", "https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026/summary-of-latest-statistics"],
   tables: ["Immigration system statistics data tables (gov.uk)", "https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables"],
   fmStats: ["Latest immigration statistics, 26 November 2026 (Free Movement)", "https://freemovement.org.uk/latest-immigration-statistics-net-migration/"],
+  fmBacklog: ["Asylum appeal backlog rises to 87,450 cases, 11 June 2026 (Free Movement)", "https://freemovement.org.uk/asylum-appeal-backlog-rises-to-87450-cases/"],
   tribStats: ["Tribunal statistics quarterly, July to September 2026 (gov.uk)", "https://www.gov.uk/government/statistics/tribunals-statistics-quarterly-july-to-september-2026/tribunal-statistics-quarterly-july-to-september-2026"],
   mj: ["Migrant journey: 2025 report (gov.uk)", "https://www.gov.uk/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report"],
   legalAid: ["Legal aid for immigration cases: what is in scope and how to apply (Free Movement)", "https://freemovement.org.uk/legal-aid-immigration-scope-and-how-to-apply/"],
@@ -914,9 +916,9 @@ const FACTS = [
     real: "38% of claims were granted at the first decision in the year to September 2026. Of claims made from 2014 to 2018 that have been decided, between 58% and 72% were granted in the end, many after an appeal.",
     short: "Real: 38% granted at first decision. Of decided claims from 2014 to 2018, 58% to 72% were granted in the end.", src: ["fmStats", "tables"] },
   { id: "appeals", sec: "odds", title: "Appeals",
-    game: "An asylum appeal needs a 5 or 6: about 39% win once lawyers and cards are counted. Other appeals need a 4 or more, about half. Each takes a year.",
-    real: "From July to September 2026 the tribunal allowed 38% of the asylum and protection appeals it decided and 40% of human rights appeals. Appeals took 71 weeks on average for asylum and 72 for human rights. Other appeals are a little easier in the game than in reality.",
-    short: "Real: 38% of asylum appeals and 40% of human rights appeals allowed. They take about 71 weeks.", src: ["tribStats"] },
+    game: "An asylum appeal needs a 5 or 6: about 39% win once lawyers and cards are counted. Other appeals need a 4 or more, about half. Each waits two years for a hearing, sometimes three.",
+    real: "From July to September 2026 the tribunal allowed 38% of the asylum and protection appeals it decided and 40% of human rights appeals. Appeals took 71 weeks on average for asylum and 72 for human rights, but those were lodged when the queue was shorter: in June 2026 Free Movement estimated about three years for appeals being lodged then. Other appeals are a little easier in the game than in reality.",
+    short: "Real: 38% of asylum appeals and 40% of human rights appeals allowed. They take about 71 weeks, and appeals lodged in 2026 face about three years.", src: ["tribStats", "fmBacklog"] },
   { id: "legalaid", sec: "odds", title: "Legal aid for an appeal", est: 1,
     game: "Your legal aid lawyer turns down the appeal on a 1 or 2 (one time in three).",
     real: "Legal aid for an appeal needs the lawyer to rate the chance of winning at 45% or more. How often it is refused is not published; the one-in-three is the game’s estimate.",
@@ -1092,7 +1094,7 @@ function nextApply(p) {
   if (p.out) return p.removed ? "Removed" : outShort(p);
   const st = p.route.stages[p.stage];
   if (!st) return "";
-  if (p.skip) return `In the courts until ${G.year() + p.skip}`;
+  if (p.skip) return p.court && p.court.kind === "review" ? `Review decided in ${G.year() + p.skip}` : `In the courts until ${G.year() + p.skip}`;
   if (p.pending || (req && req.type === "show" && pausable(req) && LETTER.includes(req.card.kind))) return "Waiting for a decision";
   if (p.refused) return p.are ? "Appeal rights exhausted" : "Refused";
   if (st.asylum) return "Waiting for an asylum decision";
@@ -1417,7 +1419,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null, newTurn = false, hoSeen = false;
-const SAVE_KEY = "mtg_save_v106"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v107"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
@@ -1792,7 +1794,7 @@ function tallyHTML(p) {
   const spend = {}; G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i).forEach(l => { const m = l.msg.match(/^pays (£[\d,]+) \((.+?)\)\.?$/); if (m) { const k = m[2].replace(/^the /, ""); spend[k] = (spend[k] || 0) + Number(m[1].replace(/[£,]/g, "")) / 1000; } });
   const where = Object.entries(spend).map(([k, v]) => `<li>${esc(k.charAt(0).toUpperCase() + k.slice(1))}: ${fmt(v)}</li>`).join("");
   const ts = turnStart && turnStart.p === p ? turnStart : null, stl = p.route.stages;
-  const outcome = !ts ? "" : p.won && !ts.won ? "Granted: British citizenship" : p.stage > ts.stage ? `Granted: ${stl.slice(ts.stage, p.stage).map(winLabel).join(", ")}` : p.refused ? `Refused: ${stl[p.stage].name}` : p.pending ? `Waiting for a decision` : "";
+  const outcome = !ts ? "" : p.won && !ts.won ? "Granted: British citizenship" : p.stage > ts.stage ? `Granted: ${stl.slice(ts.stage, p.stage).map(winLabel).join(", ")}` : p.cont && p.skip ? (p.court && p.court.kind === "review" ? `Review decided in ${G.year() + p.skip}` : `In the courts until ${G.year() + p.skip}`) : p.refused ? `Refused: ${stl[p.stage].name}` : p.pending ? `Waiting for a decision` : "";
   const row = (v, cls) => `<li class="${cls}">${v}</li>`;
   const rows = [got > 0.0005 ? row(`+${fmt(got)} in`, "up") : "", paid > 0.0005 ? row(`−${fmt(paid)} out`, "down") : "", ds ? row(`${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity`, ds > 0 ? "up" : "down") : "", !got && !paid && !ds ? row("Nothing in or out", "") : ""].join("");
   const more = where || lines.length ? `<details class="more"><summary>What happened</summary><div class="mp">${where ? `<ul>${where}</ul>` : ""}${lines.length ? `<ul>${lines.slice(-8).map(l => `<li>${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul>` : ""}</div></details>` : "";
@@ -2085,7 +2087,8 @@ function stTrack(p, n) {
     for (let i = segs.length; i < n; i++) { const e = document.createElement("i"); e.className = "st-new"; tr.appendChild(e); }
     tr.classList.remove("st-moved"); void tr.offsetWidth; tr.classList.add("st-moved");
     requestAnimationFrame(() => requestAnimationFrame(() => tr.querySelectorAll(".st-new").forEach(e => e.classList.remove("st-new")))); }
-  [...tr.children].forEach((e, i) => { e.classList.toggle("past", i < cur - 1); e.classList.toggle("now", i === cur - 1); });
+  const wait = p.cont || p.court && p.skip > 0 ? p.skip : 0; // years still to wait for a hearing, shaded
+  [...tr.children].forEach((e, i) => { e.classList.toggle("past", i < cur - 1); e.classList.toggle("now", i === cur - 1); e.classList.toggle("st-ct", i >= cur && i < cur + wait); });
   if (ST.trackYr && cur > ST.trackYr) { const e = tr.children[cur - 1]; if (e) { e.classList.remove("st-adv"); void e.offsetWidth; e.classList.add("st-adv"); } stNewYear(n); }
   ST.trackYr = cur;
 }
