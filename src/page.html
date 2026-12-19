@@ -982,6 +982,24 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 @media (min-width:900px) and (min-height:560px){
  #stg .st-stage::after{content:"";position:absolute;right:46px;bottom:70px;width:92px;height:92px;border-radius:50%;box-shadow:inset 0 0 0 5px rgba(60,35,15,.28),inset 0 0 0 9px rgba(60,35,15,.08);pointer-events:none;z-index:0}
 }
+
+/* ===== Office paperwork, phase 3 (19 December 2026): lawyers are index cards, court cards are briefs in pink tape ===== */
+/* lawyer cards: an index card from a card file, a coloured tab, ruled lines, the notch for the file rail */
+#stg .st-face>.card.d-law{background:radial-gradient(ellipse 16px 11px at 50% 100%,#2f382c 0 92%,transparent 100%),#fffef8;overflow:visible;margin-top:14px}
+#stg .st-face>.card.d-law .band{align-self:flex-start;width:auto;white-space:nowrap;margin:-14px 0 0 14px;border-radius:7px 7px 0 0;padding:6px 14px 5px;font-size:12px;position:relative}
+#stg .st-face>.card.d-law .band+*{border-top:2px solid #d9534f;padding-top:12px}
+/* the Cheap and Expensive piles in your hand: card-file boxes with tabbed cards standing up */
+#stg .st-grid .hcard.st-stack{border-radius:3px 3px 6px 6px;box-shadow:0 -5px 0 -1px #f3eedf,0 -10px 0 -2px #e9e2cf,0 4px 0 #b9ae93,0 8px 14px rgba(0,0,0,.35)}
+#stg .st-grid .hcard.st-stack{overflow:visible;margin-top:12px}#stg .st-grid .hcard.st-stack .hb{border-radius:7px 7px 0 0;margin:-12px auto 0 10px;padding:4px 10px;white-space:nowrap;align-self:flex-start;width:auto}
+#stg .st-grid .hcard.st-stack::before{content:attr(data-pick);position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font:700 9px/1 'Special Elite',monospace;letter-spacing:.15em;text-transform:uppercase;color:#3a2a14;background:linear-gradient(#e9cf8a,#b8933f);padding:2px 8px;border-radius:2px;z-index:2}
+#stg .st-grid .hcard.st-stack::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(#6b5236,#4d3a26);border-radius:0 0 6px 6px}
+#stg .st-grid .hcard.st-stack{position:relative;padding-bottom:16px}
+/* court cards: a brief, folded lengthwise, tied in pink tape */
+#stg .st-face>.card.d-court{background:linear-gradient(90deg,transparent 49.6%,rgba(0,0,0,.06) 50%,transparent 50.4%),#fffefb}
+#stg .st-face>.card.d-court .band{position:relative;overflow:visible}
+#stg .st-face>.card.d-court::before{content:"";position:absolute;top:0;right:34px;width:15px;height:100%;background:#e7a1b5;box-shadow:inset 3px 0 0 rgba(255,255,255,.35),inset -2px 0 0 rgba(120,30,60,.15),0 1px 2px rgba(0,0,0,.25);z-index:2;pointer-events:none}
+#stg .st-face>.card.d-court .band::after{content:"";position:absolute;right:16px;top:26px;width:52px;height:46px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 46'%3E%3Cg fill='none' stroke='%23e7a1b5' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M26 16c-6-9-18-12-20-6s10 9 20 6zM26 16c6-9 18-12 20-6s-10 9-20 6z'/%3E%3Cpath d='M24 18l-9 24M28 18l8 24'/%3E%3C/g%3E%3Ccircle cx='26' cy='16' r='4' fill='%23d98aa1'/%3E%3C/svg%3E") no-repeat}
+#stg .st-face>.card.d-court .t,#stg .st-face>.card.d-court .x{padding-right:58px}
 </style>
 </head>
 <body>
@@ -2407,8 +2425,10 @@ function stFaceHTML(t) {
   if (t.choice) return t.html;
   const wm = ST_WM[stFromDeck(t) ? t.deck : ""] || "";
   // each deck is a different kind of office paper: Home Office letters, Rule change memos, Life index cards
+  // lawyers are cards from a card index; tribunal and court cards are briefs tied in pink tape
+  const law = /^Lawyer(Cheap|Expensive|AI)$/.test(t.card.kind), court = t.card.kind === "Hearing" || t.card.kind === "Court";
   const dk = stFromDeck(t) ? stDeckKey(t) : "", ref = dk === "ho" && t.p ? caseRef(t.p).replace(/^.*\bref /, "") : "";
-  let h = cardHTML(t.card, false, true, t).replace('<div class="card', `<div${wm ? ` style="--wm:${esc(wm)}"` : ""}${ref ? ` data-ref="Our ref: ${esc(ref)}"` : ""} class="card${dk ? " d-" + dk : ""}`);
+  let h = cardHTML(t.card, false, true, t).replace('<div class="card', `<div${wm ? ` style="--wm:${esc(wm)}"` : ""}${ref ? ` data-ref="Our ref: ${esc(ref)}"` : ""} class="card${dk ? " d-" + dk : ""}${law ? " d-law" : court ? " d-court" : ""}`);
   // the Statement's number has been painted over with correction fluid and typed again
   if (dk === "rule") h = h.replace(/HC (\d+)</, (m, n) => `HC <span class="st-tipp">${n}</span><`);
   return h;
