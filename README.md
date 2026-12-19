@@ -20,7 +20,7 @@ A satirical browser game about the UK immigration system, made for Free Movement
 - It loads nothing from other sites. Its two typefaces (Public Sans and Special Elite, Latin characters only) are built into the file. Links to sources (gov.uk, freemovement.org.uk and others) open only when a player taps them.
 - It saves a game in progress in the player's own browser (`localStorage`), so a reload resumes the game. Nothing is sent to any server.
 - Its "share" button uses the address the page is served from, so it needs no change when moved.
-- **Except the link preview.** The `og:url` and `og:image` tags in `src/page.html` must be absolute addresses. They point at `https://colin268.github.io/moving-the-goalposts/`. When the game moves to `goalposts.freemovement.org.uk`, change both to the new address, rebuild and publish, and serve `og.png` alongside `index.html`.
+- **Except the link preview.** The `og:url` and `og:image` tags in `src/page.html` must be absolute addresses. They point at `https://goalposts.freemovement.org.uk/`, the game's address since 19 December 2026 (served by GitHub Pages; the `CNAME` file holds the address, so do not delete it). If the game ever moves, change both, rebuild and publish, and serve `og.png` alongside `index.html`.
 - Links to freemovement.org.uk carry `utm_source=goalposts` tags, so Free Movement's Google Analytics can count visits the game sends. The game itself contains no analytics or tracking.
 - The Free Movement logo is built into the page as a small white image.
 
