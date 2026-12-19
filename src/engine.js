@@ -383,7 +383,7 @@ G.pay = function (p, amt, why, kind) {
   this.log(p, `cannot pay ${this.fmt(amt)}${why ? " (" + why + ")" : ""}: pays what they have and loses ${s} Sanity.`, "bad");
   this.sanity(p, -s);
 };
-G.gain = function (p, amt) { p.money += amt; };
+G.gain = function (p, amt, why) { p.money += amt; if (why) this.log(p, `receives ${this.fmt(amt)} (${why}).`); };
 G.leaveUK = function (p, why, flag) {
   if (p.out || p.won) return;
   p.out = true; p.outRound = this.round; if (flag) p[flag] = true;
@@ -1295,10 +1295,10 @@ G.life0 = function* (p, c, alt, shown) {
     else this.log(p, "nothing happens.");
     return;
   }
-  if (c.id === "good_employer" && !(this.isSW(p) || p.routeKey === "gt")) { this.discard("life", c); this.gain(p, 1); return; }
+  if (c.id === "good_employer" && !(this.isSW(p) || p.routeKey === "gt")) { this.discard("life", c); this.gain(p, 1, c.title); return; }
   if (c.keep) { p.kept.push(c); if (c.sanity) this.sanity(p, c.sanity); return; }
   this.discard("life", c);
-  if (c.money > 0) this.gain(p, c.money);
+  if (c.money > 0) this.gain(p, c.money, c.title);
   if (c.money < 0) this.pay(p, -c.money, c.title.replace(/^(The|A|An|Your) /, "").replace(/^./, x => /[A-Z]{2}/.test(c.title.replace(/^(The|A|An|Your) /, "").slice(0, 2)) ? x : x.toLowerCase()));
   if (c.sanity) this.sanity(p, c.sanity);
   if (c.noIncome) { p.noIncome += c.noIncome; p.noIncomeWhy = `After “${c.title}”, your wages stopped.`; shown.note = (shown.note ? shown.note + " " : "") + "Next year: no wages."; }
@@ -1363,7 +1363,7 @@ G.life0 = function* (p, c, alt, shown) {
     this.log(p, `chooses: ${opts[ch].label}.`);
     if (shown && !shown.note) shown.note = "You chose: " + opts[ch].label.replace(/\s*\([^)]*\)$/, "") + ".";
     switch (c.id + ":" + ch) {
-      case "ch_ai_lawyer:0": if (!p.route.legalAid) this.gain(p, 1); p.aiGrounds = true; break;
+      case "ch_ai_lawyer:0": if (!p.route.legalAid) this.gain(p, 1, "the lower lawyer’s quote"); p.aiGrounds = true; break;
       case "ch_chatbot:0": p.chatbot = true; break;
       case "ch_chatbot:1": this.sanity(p, -1); break;
       case "ch_court:0": this.pay(p, 0.3, "magistrates’ fine"); this.convict(p); break;
@@ -1375,7 +1375,7 @@ G.life0 = function* (p, c, alt, shown) {
         else { this.log(p, `rolls ${r}: convicted.`, "bad"); this.pay(p, 0.6, "magistrates’ fine"); this.convict(p); }
         break;
       }
-      case "ch_overtime:0": this.gain(p, 3); this.sanity(p, -1); break;
+      case "ch_overtime:0": this.gain(p, 3, "overtime"); this.sanity(p, -1); break;
       case "ch_overtime:1": this.sanity(p, 1); break;
       case "ch_agent:0": {
         this.pay(p, 2, "a “guaranteed visa” consultant"); this.sanity(p, -1);
