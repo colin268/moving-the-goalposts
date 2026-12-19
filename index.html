@@ -707,6 +707,25 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg .st-newyr span{display:block;margin-top:6px;font-size:16px;font-weight:700;color:#fff;letter-spacing:.04em}
 @keyframes stnewyr{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1)}}
 @media (prefers-reduced-motion:reduce){#stg .st-newyr{animation:stnewyrR 1.6s steps(1,end) forwards}@keyframes stnewyrR{0%{opacity:1}100%{opacity:0}}#stg .st-track i{transition:none}}
+
+/* explanations live behind an "i" button, never inside a card that a tap moves on */
+#stg #stSlot details,#stg #stHand .hcard details{display:none}
+#stg .st-hintrow{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:7px;min-height:21px}
+#stg .st-hintrow .st-hint{margin-bottom:0}
+#stg .st-info{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 11px 3px 4px;border-radius:15px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:700 13px/1.1 inherit;font-family:inherit;white-space:nowrap}
+#stg .st-info span,#stg .st-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#0b2226;font:italic 800 14px/1 Georgia,serif}
+#stg .st-info[hidden]{display:none}
+#stg .st-i{position:absolute;top:5px;right:6px;min-height:0;padding:0;border:0;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+#stg #stHand .hcard .band{position:relative;padding-right:34px}
+#stg .st-inf{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:22;padding:18px}
+#stg .st-inf.on{display:flex}
+#stg .st-infc{background:#fffdf7;color:#15181a;border-radius:14px;max-width:420px;width:100%;max-height:80%;overflow:auto;box-shadow:0 12px 36px rgba(0,0,0,.5)}
+#stg .st-infh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 8px;border-bottom:1px solid #e3dccb;position:sticky;top:0;background:#fffdf7}
+#stg .st-infh b{font-size:16px}
+#stg .st-infb{padding:8px 16px 14px;font-size:15px;line-height:1.45}
+#stg .st-infb ul{padding-left:18px;margin:6px 0}#stg .st-infb li{margin-bottom:5px}#stg .st-infb p{margin:6px 0}
+#stg .st-infh .st-close{color:#15181a;border-color:#b9b2a0;min-height:0}
+@media (max-width:379px){#stg .st-info b{display:none}#stg .st-info{padding:3px}}
 </style>
 </head>
 <body>
@@ -3398,11 +3417,18 @@ function stBuild() {
     <div class="st-slot" id="stSlot" role="button" tabindex="0" aria-label="The card on the table"></div>
     <div class="st-res" id="stRes" aria-live="polite"></div>
     <div class="st-hand" id="stHand" hidden></div></div>
-  <div class="st-bot"><div class="st-hint" id="stHint" aria-live="polite"></div><div class="st-decks">${Object.entries(ST_DECK).map(([k, x]) => `<button type="button" class="st-pile" data-d="${k}" aria-label="${esc(x.name)} deck"><i style="background:${x.col}">${x.icon.replace(/width="\d+" height="\d+"/, 'width="24" height="20"')}</i>${esc(x.name)}</button>`).join("")}</div></div>
+  <div class="st-bot"><div class="st-hintrow"><div class="st-hint" id="stHint" aria-live="polite"></div><button type="button" class="st-info" id="stInfoBtn" hidden><span aria-hidden="true">i</span><b></b></button></div><div class="st-decks">${Object.entries(ST_DECK).map(([k, x]) => `<button type="button" class="st-pile" data-d="${k}" aria-label="${esc(x.name)} deck"><i style="background:${x.col}">${x.icon.replace(/width="\d+" height="\d+"/, 'width="24" height="20"')}</i>${esc(x.name)}</button>`).join("")}</div></div>
   <div class="st-ov" id="stOv" role="dialog" aria-label="A card from this year"><div class="st-ovc" id="stOvc"></div><p class="st-ovr" id="stOvr"></p><small>Tap anywhere to close</small></div>
+  <div class="st-inf" id="stInf" role="dialog" aria-modal="true" aria-labelledby="stInfT"><div class="st-infc"><div class="st-infh"><b id="stInfT"></b><button type="button" class="st-close" id="stInfClose">Close</button></div><div class="st-infb" id="stInfB"></div></div></div>
   <div class="st-mn" id="stMn" role="dialog" aria-label="Menu"><div class="st-mnh"><b>Your game</b><button type="button" class="st-close" id="stMnClose">Close</button></div><div class="st-mnb" id="stMnb"></div></div></div>`;
   document.body.appendChild(d);
   $("stSlot").addEventListener("click", e => { if (e.target.closest("details,summary,.rf,a,button")) return; stDo("card"); });
+  // explanations never open inside a card: a tap on a card always moves the game on, and "i" beside the instruction opens them
+  $("stInfoBtn").addEventListener("click", () => { const d = ST.infoEl; if (d && d.isConnected) stInfoOpen(d); });
+  $("stInfClose").addEventListener("click", stInfoClose);
+  $("stInf").addEventListener("click", e => { if (e.target === $("stInf")) stInfoClose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("stInf").classList.contains("on")) stInfoClose(); });
+  new MutationObserver(() => { if (!ST.infoQ) ST.infoQ = requestAnimationFrame(() => { ST.infoQ = 0; stInfoSync(); }); }).observe($("stSlot"), { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   $("stSlot").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === $("stSlot")) { e.preventDefault(); stDo("card"); } });
   d.querySelectorAll(".st-pile").forEach(p => p.addEventListener("click", () => stDo(p.dataset.d)));
   if (window.ResizeObserver) new ResizeObserver(() => { stFit(); stFitSheet(); }).observe($("stSlot"));
@@ -3456,6 +3482,16 @@ function stTop() {
   if (ST.top && ST.top.p === p) { const dm = v.m - ST.top.m, ds = v.s - ST.top.s; if (Math.abs(dm) > 0.0005) stFlash("stMoney", (dm > 0 ? "+" : "−") + fmt(Math.abs(dm)), dm > 0); if (ds) stFlash("stSan", (ds > 0 ? "+" : "−") + Math.abs(ds), ds > 0); }
   ST.top = { p, m: v.m, s: v.s };
 }
+function stInfoSync() {
+  const d = [...$("stSlot").querySelectorAll("details")].find(x => !x.closest(".st-card.down")), b = $("stInfoBtn");
+  ST.infoEl = d || null; b.hidden = !d; if (d) { const t = d.querySelector("summary").textContent.trim(); b.querySelector("b").textContent = t; b.setAttribute("aria-label", t); }
+}
+function stInfoOpen(d) {
+  $("stInfT").textContent = d.querySelector("summary").textContent.trim();
+  $("stInfB").innerHTML = [...d.children].filter(x => x.tagName !== "SUMMARY").map(x => x.outerHTML).join("");
+  $("stInf").classList.add("on"); ST.infoFrom = document.activeElement; $("stInfClose").focus();
+}
+function stInfoClose() { $("stInf").classList.remove("on"); if (ST.infoFrom && ST.infoFrom.focus) ST.infoFrom.focus(); }
 // the year tracker: one segment per year of the game; it re-divides when the game is extended
 function stTrack(p, n) {
   const tr = $("stTrack"), cur = G.round, segs = [...tr.children];
@@ -3709,10 +3745,13 @@ function stHand() {
   h.scrollTop = 0; requestAnimationFrame(cue); setTimeout(cue, stStill() ? 60 : 900); $("stCap").textContent = "";
   ST.act = null; ST.busy = false; $("stHint").textContent = "Tap a card to play it"; $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(x => x.classList.remove("act"));
   h.querySelectorAll('.hcard[data-pick="Cheap"],.hcard[data-pick="Expensive"]').forEach(c => { c.classList.add("st-stack"); c.insertAdjacentHTML("beforeend", `<span class="st-draw">Draw the top card</span>`); });
+  h.querySelectorAll(".hcard").forEach(c => { const d = c.querySelector("details"); if (!d) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "st-i"; b.setAttribute("aria-label", d.querySelector("summary").textContent.trim()); b.textContent = "i";
+    b.addEventListener("click", e => { e.stopPropagation(); stInfoOpen(d); }); (c.querySelector(".band") || c).appendChild(b); });
   h.querySelectorAll(".hcard").forEach(c => {
     c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("details")) { e.preventDefault(); c.click(); } });
     c.addEventListener("click", e => {
-      if (e.target.closest("details,.rf")) return;
+      if (e.target.closest(".st-i,.rf")) return;
       if (h.dataset.busy) return; h.dataset.busy = 1; $("stHint").textContent = "";
       try { navigator.vibrate?.(20); } catch (e2) {}
       const o = req.options.find(x => String(x.v) === c.dataset.pick);
