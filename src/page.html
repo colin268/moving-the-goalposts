@@ -2598,7 +2598,8 @@ function stHand() {
   h.insertAdjacentHTML("beforeend", `<button type="button" class="st-more">More cards below ▾</button>`);
   const cue = () => h.classList.toggle("more", h.scrollHeight - h.scrollTop - h.clientHeight > 12);
   h.onscroll = cue; h.querySelector(".st-more").onclick = () => h.scrollBy({ top: h.clientHeight * .6, behavior: stStill() ? "auto" : "smooth" });
-  h.scrollTop = 0; setTimeout(cue, stStill() ? 60 : 900); // not at once: cards dealt in from below the screen count as overflow until they land $("stCap").textContent = "";
+  h.scrollTop = 0; setTimeout(cue, stStill() ? 60 : 900); // not at once: cards dealt in from below the screen count as overflow until they land
+  $("stCap").textContent = "";
   ST.act = null; ST.busy = false; $("stHint").textContent = "Tap a card to play it"; $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(x => x.classList.remove("act"));
   h.querySelectorAll('.hcard[data-pick="Cheap"],.hcard[data-pick="Expensive"]').forEach(c => { c.classList.add("st-stack"); c.insertAdjacentHTML("beforeend", `<span class="st-draw">Draw the top card</span>`); });
   h.querySelectorAll(".hcard").forEach(c => { const d = c.querySelector("details"); if (!d) return;
