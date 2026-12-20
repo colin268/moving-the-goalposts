@@ -83,6 +83,8 @@ LAWYER_EFFECT.Chatbot = "No fees. Roll 1 on an application: Refused. At hearings
 const CHATBOT = { pile: "AI", type: "Chatbot", flavour: "Confident, polite and awake at 3am. Not a lawyer." };
 const isBot = p => !!(p.lawyer && p.lawyer.pile === "AI");
 const lawyerEffectText = l => LAWYER_EFFECT[l.type];
+// a stage name as it reads after "apply for"
+const applyName = n => n === "Graduate visa" ? "a Graduate visa" : n === "Switch to Skilled Worker" ? "Skilled Worker" : n;
 
 // ------------------------------------------------------------------ cards
 const C = (id, kind, title, text, extra) => Object.assign({ id, kind, title, text }, extra || {});
@@ -866,12 +868,12 @@ G.applyStep = function* (p) {
   const deadline = s.cit ? "You are settled: there is no deadline for citizenship." : strict ? "One chance: if you do not apply now, you wait five more years." : (p.idle >= 1 ? "Last chance: if you do not apply this year, your leave expires (lose 3 Sanity, go back a stage)." : "You may wait one year, but no longer.");
   const forced = p.forceApply; p.forceApply = false;
   const must = p.mustApply && !s.cit;
-  const ch = forced ? "apply" : yield* this.ask(p, "apply", `You can apply for ${s.name}.`, [
+  const ch = forced ? "apply" : yield* this.ask(p, "apply", `You can apply for ${applyName(s.name)}.`, [
     { v: "apply", label: `${/^Switch/.test(s.name) ? s.name : "Apply for " + s.name} (${this.fmt(c.total)})`, detail: breakdown + (fin ? ` You must also hold ${this.fmt(fin)} (financial requirement).` : "") + reap + (can ? "" : ` You are ${this.fmt(c.total + fin - p.money)} short.`), disabled: !can },
     { v: "priority", label: `Apply with Priority (${this.fmt(cp.total)})`, detail: "Any Delay card is discarded and you draw again." + (p.noPriority ? " Not available: Priority sold out." : ""), disabled: !canPri },
     must ? { v: "leave", label: "Do not apply: leave the UK", detail: "Your Graduate visa is running out. Without this application you cannot stay." } : { v: "wait", label: "Do not apply this year", detail: deadline },
   ], { total: c.total, pri: cp.total, fin, can, canPri, last: p.idle >= 1 || strict });
-  if (ch === "leave") { this.leaveUK(p, "does not apply, and leaves the UK when the Graduate visa ends."); return; }
+  if (ch === "leave") { p.gradDeclined = true; this.leaveUK(p, "does not apply, and leaves the UK when the Graduate visa ends.", "gradExpired"); return; }
   if (ch === "wait") {
     if (strict) { p.addWait[p.stage] += 5; p.waited = 0; this.log(p, "missed the one chance at settlement: five more years.", "bad"); this.addEarnedExt(p); return; }
     if (s.cit) { this.log(p, "is settled and decides to wait before applying for citizenship."); return; }

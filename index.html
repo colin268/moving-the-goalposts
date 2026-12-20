@@ -469,14 +469,10 @@ dialog.bk::backdrop{background:rgba(110,0,10,.6)}
 .ticker span{display:inline-block;padding-left:100%}
 @media(prefers-reduced-motion:no-preference){.ticker span{animation:tick 22s linear infinite}@keyframes tick{to{transform:translateX(-100%)}}}
 .bkb{padding:14px}#breakBtn{background:#fff;color:#c8102e;font-weight:800;font-size:17px;padding:12px 22px;border-radius:999px;white-space:nowrap}
-#coach{position:fixed;inset:0;z-index:70;pointer-events:none}
 .cfmore{margin:6px 0 0}.cfmore>summary{cursor:pointer;color:#1d4f7a;font-weight:600}.cfmore ul{margin-top:6px}
-#coach .ring{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);outline:3px solid #ffd166;transition:all .25s}
-#coach .tipbox{position:fixed;pointer-events:auto;background:#fff;color:#1a1a1a;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:16px;line-height:1.4}
-#coach .tipbox p{margin:0 0 10px}#coach .cb{display:flex;justify-content:space-between;align-items:center;gap:10px}
 /* ===== The table: one card at a time (18 December 2026) ===== */
 body.stmode{overflow:hidden}
-body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,body.stmode #jump,body.stmode #minibar,body.stmode #coach{display:none!important}
+body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,body.stmode #jump,body.stmode #minibar{display:none!important}
 #stg{position:fixed;inset:0;z-index:40;background:#082226;color:#fff;font-family:"Public Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #stg[hidden]{display:none}
 #stg button{font:inherit}
@@ -1013,7 +1009,8 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 #stg .st-sheet .tl li.ld i{flex:1;border-bottom:1.5px dotted #9c9481;transform:translateY(-3px);min-width:12px}
 #stg .st-sheet .tl li.ld b{font-family:"Public Sans",system-ui,sans-serif;font-weight:800;font-size:15.5px;white-space:nowrap}
 #stg .st-sheet .tl li.ld.up b{color:#1f7a3a}#stg .st-sheet .tl li.ld.down b{color:#c8102e}
-#stg .st-sheet .tl li.ld span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stg .st-sheet .tl li.ld span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#stg .st-sheet .tl li.ld b{flex-shrink:0}#stg .st-sheet .tl li.ld span{flex:0 1 auto}
 #stg .st-sheet .tsave{display:flex;justify-content:space-between;align-items:baseline}
 /* the ledger steps down with the sheet when space is short */
 #stg .st-sheet.tight .tl li.ld{font-size:13.5px;line-height:1.3}#stg .st-sheet.tight .tl li.ld b{font-size:14.5px}
@@ -1301,6 +1298,8 @@ LAWYER_EFFECT.Chatbot = "No fees. Roll 1 on an application: Refused. At hearings
 const CHATBOT = { pile: "AI", type: "Chatbot", flavour: "Confident, polite and awake at 3am. Not a lawyer." };
 const isBot = p => !!(p.lawyer && p.lawyer.pile === "AI");
 const lawyerEffectText = l => LAWYER_EFFECT[l.type];
+// a stage name as it reads after "apply for"
+const applyName = n => n === "Graduate visa" ? "a Graduate visa" : n === "Switch to Skilled Worker" ? "Skilled Worker" : n;
 
 // ------------------------------------------------------------------ cards
 const C = (id, kind, title, text, extra) => Object.assign({ id, kind, title, text }, extra || {});
@@ -2084,12 +2083,12 @@ G.applyStep = function* (p) {
   const deadline = s.cit ? "You are settled: there is no deadline for citizenship." : strict ? "One chance: if you do not apply now, you wait five more years." : (p.idle >= 1 ? "Last chance: if you do not apply this year, your leave expires (lose 3 Sanity, go back a stage)." : "You may wait one year, but no longer.");
   const forced = p.forceApply; p.forceApply = false;
   const must = p.mustApply && !s.cit;
-  const ch = forced ? "apply" : yield* this.ask(p, "apply", `You can apply for ${s.name}.`, [
+  const ch = forced ? "apply" : yield* this.ask(p, "apply", `You can apply for ${applyName(s.name)}.`, [
     { v: "apply", label: `${/^Switch/.test(s.name) ? s.name : "Apply for " + s.name} (${this.fmt(c.total)})`, detail: breakdown + (fin ? ` You must also hold ${this.fmt(fin)} (financial requirement).` : "") + reap + (can ? "" : ` You are ${this.fmt(c.total + fin - p.money)} short.`), disabled: !can },
     { v: "priority", label: `Apply with Priority (${this.fmt(cp.total)})`, detail: "Any Delay card is discarded and you draw again." + (p.noPriority ? " Not available: Priority sold out." : ""), disabled: !canPri },
     must ? { v: "leave", label: "Do not apply: leave the UK", detail: "Your Graduate visa is running out. Without this application you cannot stay." } : { v: "wait", label: "Do not apply this year", detail: deadline },
   ], { total: c.total, pri: cp.total, fin, can, canPri, last: p.idle >= 1 || strict });
-  if (ch === "leave") { this.leaveUK(p, "does not apply, and leaves the UK when the Graduate visa ends."); return; }
+  if (ch === "leave") { p.gradDeclined = true; this.leaveUK(p, "does not apply, and leaves the UK when the Graduate visa ends.", "gradExpired"); return; }
   if (ch === "wait") {
     if (strict) { p.addWait[p.stage] += 5; p.waited = 0; this.log(p, "missed the one chance at settlement: five more years.", "bad"); this.addEarnedExt(p); return; }
     if (s.cit) { this.log(p, "is settled and decides to wait before applying for citizenship."); return; }
@@ -2969,8 +2968,9 @@ function nextApply(p) {
   if (p.pending || (req && req.type === "show" && pausable(req) && LETTER.includes(req.card.kind))) return "Waiting for a decision";
   if (p.refused) return p.are ? "Appeal rights exhausted" : "Refused";
   if (st.asylum) return "Waiting for an asylum decision";
+  if (st.sponsor && !p.sponsorFound) return "Find a sponsor to switch to Skilled Worker";
   const after = req && req.type === "turnEnd" && req.p === p ? 1 : 0, left = Math.max(0, G.waitNeeded(p) - p.waited);
-  return left > 50 ? `${st.name}: never` : left + after === 0 ? `You can apply for ${st.name}` : `Next: ${st.name}, ${G.year() + after + left}`;
+  return left > 50 ? `${st.name}: never` : left + after === 0 ? `You can apply for ${applyName(st.name)}` : `Next: ${st.name}, ${G.year() + after + left}`;
 }
 function nowAction() {
   if (!req) return ["Finished", humans() > 1 ? "Scroll down to see how everyone did." : "Scroll down to see how you did, and how it compares with reality."];
@@ -2992,7 +2992,7 @@ function nowAction() {
     if (k === "studyEnd") return ["Your course is over: choose what next", "Go home, Graduate visa, or straight to Skilled Worker."];
     if (k === "lawyer0") return ["Choose a lawyer", "Cheap, Expensive, or a free chatbot. You won’t know if a lawyer is any good."];
     if (k === "changeLawyer") return ["Keep or change your lawyer", "A new year begins."];
-    if (k === "apply") return ["Choose: apply now, or wait", `You can apply for ${G.stageOf(p).name}.`];
+    if (k === "apply") return ["Choose: apply now, or wait", `You can apply for ${applyName(G.stageOf(p).name)}.`];
     if (k === "refused") return ["You’ve been refused. Choose what to do", "Fight it, or try again."];
     if (k === "quiet") return ["Tap a card to play it", ""];
     if (k === "ets") return ["Choose: fight it, or leave", "You’re accused of cheating."];
@@ -3092,35 +3092,9 @@ function maybeBreak() {
   showNear($("breakDlg"));
   try { navigator.vibrate?.([60, 40, 60]); } catch (e) {}
 }
-// ---- First-game pointers ----
-const COACH = [
-  ["#statusbar", "Your year, your money, your Sanity and your lawyer."],
-  ["#desk .journey", "Your route to British citizenship. Each stop costs money and takes years. Rule changes push the years back."],
-  ["#desk .hud", "Your savings and your Sanity. Run out of Sanity and you give up. Run out of money and you can’t apply, and every £1,000 you can’t pay costs 1 Sanity instead."],
-  ["#goBtn", "This button always does the next thing. When you have a choice, tap a card to play it."],
-];
-let coachI = -1;
-function coachDone() { try { return localStorage.getItem("mtg_coach1") === "1"; } catch (e) { return false; } }
-function startCoach() { if (coachDone() || coachI >= 0 || !req || req.type !== "intro") return; coachI = 0; showCoach(); }
-function endCoach() { const was = coachI >= 0; coachI = -1; try { localStorage.setItem("mtg_coach1", "1"); } catch (e) {} const c = $("coach"); if (c) c.hidden = true; if (was && req && req.type === "intro") toTop(); }
+// a stage name as it reads after "apply for"
+const applyName = n => n === "Graduate visa" ? "a Graduate visa" : n === "Switch to Skilled Worker" ? "Skilled Worker" : n;
 function toTop() { const d = $("desk"); if (d && $("game").style.display !== "none") d.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
-function showCoach() {
-  let c = $("coach");
-  if (!c) { c = document.createElement("div"); c.id = "coach"; c.innerHTML = `<div class="ring"></div><div class="tipbox" role="dialog" aria-label="How to play"><p></p><div class="cb"><button type="button" class="linkish" id="coachSkip">Skip</button><button type="button" class="rbtn" id="coachNext">Next</button></div></div>`; document.body.appendChild(c);
-    $("coachSkip").addEventListener("click", endCoach); $("coachNext").addEventListener("click", () => { coachI++; if (coachI >= COACH.length) endCoach(); else showCoach(); }); addEventListener("resize", () => { if (coachI >= 0) placeCoach(); }); addEventListener("scroll", () => { if (coachI >= 0) placeCoach(); }, { passive: true }); }
-  const [sel, txt] = COACH[coachI], el = document.querySelector(sel);
-  if (!el) { coachI++; if (coachI >= COACH.length) return endCoach(); return showCoach(); }
-  c.hidden = false; c.querySelector("p").textContent = txt; $("coachNext").textContent = coachI === COACH.length - 1 ? "Got it" : `Next (${coachI + 1} of ${COACH.length})`;
-  if (sel !== "#statusbar") el.scrollIntoView({ block: "center" });
-  setTimeout(placeCoach, 60); $("coachNext").focus({ preventScroll: true });
-}
-function placeCoach() {
-  const c = $("coach"), el = coachI >= 0 && document.querySelector(COACH[coachI][0]); if (!c || !el) return;
-  const r = el.getBoundingClientRect(), ring = c.querySelector(".ring"), tip = c.querySelector(".tipbox"), pad = 6;
-  Object.assign(ring.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
-  const w = Math.min(320, innerWidth - 24); tip.style.width = w + "px"; tip.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + "px";
-  const h = tip.offsetHeight; tip.style.top = (r.bottom + pad + 10 + h < innerHeight ? r.bottom + pad + 10 : Math.max(12, r.top - pad - 10 - h)) + "px";
-}
 
 function breakingHTML() {
   return `<div class="breakbar"><b>The goalposts have moved.</b> Ten years is no longer enough. The game now runs to ${G.v.firstYear + G.v.years - 1}.</div>`;
@@ -3335,7 +3309,7 @@ function begin(setup, seed, answers) {
   render();
   toTop();
 }
-function step(a) { if (coachI >= 0) endCoach(); feed(a); settle(); render(); }
+function step(a) { feed(a); settle(); render(); }
 // dice and decision letters wait for the player to tap them (no effect on the game: the result is already decided)
 let autoReveal = false; try { autoReveal = localStorage.getItem("ltr_auto") === "1"; } catch (e) {}
 const LETTER = ["Granted", "Refused", "Delay", "Lawyer"];
@@ -3500,7 +3474,7 @@ $("newBtn").addEventListener("click", () => {
   if (G && req && Date.now() - newArmed > 4000) { newArmed = Date.now(); const b = $("newBtn"), t = b.textContent; b.textContent = "Tap again to abandon this game"; setTimeout(() => { b.textContent = t; }, 4000); return; }
   newArmed = 0; $("newBtn").textContent = "New game";
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-  G = null; req = null; $("newBtn").hidden = true; const j = $("jump"); if (j) j.classList.remove("show"); endCoach(); $("game").style.display = "none"; $("setup").style.display = ""; statusBar(); window.scrollTo(0, 0); drumStart(); });
+  G = null; req = null; $("newBtn").hidden = true; const j = $("jump"); if (j) j.classList.remove("show"); $("game").style.display = "none"; $("setup").style.display = ""; statusBar(); window.scrollTo(0, 0); drumStart(); });
 $("breakBtn").addEventListener("click", () => { $("breakDlg").close(); const t = $("reveal") || $("desk").querySelector(".ask") || $("desk").querySelector(".next"); if (t) scrollToEl(t, true); });
 function openTop(d) { showNear(d); const i = d.querySelector(".in"); if (i) i.scrollTop = 0; const h = d.querySelector("h2"); if (h) { if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
 $("rulesBtn").addEventListener("click", () => openTop($("rules")));
@@ -3563,7 +3537,7 @@ function legacyRender() {
   const fresh = newTurn; newTurn = false;
   wireReveal(fresh || justOpened >= 0); wireHand();
   if (fresh) { toTop(); const s1 = $("desk").querySelector(".tableau .slot"); if (s1) s1.scrollIntoView({ block: "start" }); justOpened = -1; } else { followNewest(); }
-  statusBar(); actBar(); markTarget(); jumpPill(); maybeBreak(); startCoach();
+  statusBar(); actBar(); markTarget(); jumpPill(); maybeBreak();
   try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
 }
@@ -3718,7 +3692,7 @@ function yearSummary(p) {
 }
 function fileHTML(p, isCur) {
   const st = p.route.stages;
-  const status = p.won ? `British citizen (${G.v.firstYear + p.wonRound - 1})` : p.removed ? "Removed from the UK" : p.out ? outShort(p) : p.skip ? "A year in the courts" : p.pending ? "Waiting for a Home Office decision" : p.are ? "Appeal rights exhausted" : p.refused ? `Refused: may reapply for ${st[p.stage].name}` : st[p.stage].asylum ? "Waiting for an asylum decision" : p.convictBar && st[p.stage].settle ? "Settlement: barred by a conviction" : (l => l > 0 ? `${st[p.stage].name}: ${l} more year${l > 1 ? "s" : ""} to wait` : `You can apply for ${st[p.stage].name}`)(G.waitNeeded(p) - p.waited);
+  const status = p.won ? `British citizen (${G.v.firstYear + p.wonRound - 1})` : p.removed ? "Removed from the UK" : p.out ? outShort(p) : p.skip ? "A year in the courts" : p.pending ? "Waiting for a Home Office decision" : p.are ? "Appeal rights exhausted" : p.refused ? `Refused: may reapply for ${st[p.stage].name}` : st[p.stage].asylum ? "Waiting for an asylum decision" : p.convictBar && st[p.stage].settle ? "Settlement: barred by a conviction" : (l => l > 0 ? `${st[p.stage].name}: ${l} more year${l > 1 ? "s" : ""} to wait` : `You can apply for ${applyName(st[p.stage].name)}`)(G.waitNeeded(p) - p.waited);
   const pips = Array.from({ length: 10 }, (_, i) => `<i class="${i < p.sanity ? "" : "off"}"></i>`).join("");
   return `<div class="file${isCur && !p.ai ? " me" : ""}${p.out ? " out" : ""}${p.won ? " won" : ""}"><h3><span>${esc(p.name)}</span><span style="font-weight:400;font-size:13px">${p.ai ? "computer" : ""}</span></h3>
   <div class="rt">${esc(p.route.name)}${p.hh > 1 ? " · family of four" : ""}</div>
@@ -3783,7 +3757,7 @@ function deskHTML() {
   if (req.type === "turnEnd") {
     const next = G.players.filter(q => !q.ai && !q.out && !q.won);
     const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
-    return `${slimHTML(p, true)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML(tallyHTML(p))}<div class="next"><button class="red" data-a="">${label}</button></div>`;
+    return `${slimHTML(p, true)}${G.round === G.earnedRound ? breakingHTML() : ""}${p.out ? `<p class="ribbon${p.wentHome ? "" : " bad"}">${p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? (p.gradDeclined ? "You did not apply. Your Graduate visa ends and you leave the UK." : "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK.") : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK."}</p>` : `<p class="ribbon">${G.year()}</p>`}${winsHTML(p)}${tableHTML(tallyHTML(p))}<div class="next"><button class="red" data-a="">${label}</button></div>`;
   }
   if (req.type === "show" && pausable(req)) return `${slimHTML(p)}${tableHTML()}<p class="autobox"><label><input type="checkbox" id="autoReveal"> Roll dice and turn cards over for me</label></p>`;
   if (req.type === "show") return `${slimHTML(p)}${tableHTML()}<div class="next"><button class="red" data-a="">Continue</button></div>`;
@@ -3796,7 +3770,7 @@ function endHTML() {
   const hs = G.players.filter(p => !p.ai), me = hs[0];
   const made = G.players.filter(p => p.won).sort((a, b) => a.wonRound - b.wonRound);
   let head;
-  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? "Nobody would sponsor you before your Graduate visa ran out, so you left the UK." : me.out ? (me.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : me.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
+  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? (me.gradDeclined ? "You did not apply to switch before your Graduate visa ran out, so you left the UK." : "Nobody would sponsor you before your Graduate visa ran out, so you left the UK.") : me.out ? (me.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : me.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
   else head = made.length > 1 ? `${made.map(p => p.name).join(", ")} made it. ${made[0].name} got there first.` : made.length ? `${made[0].name} made it.` : "Nobody made it.";
   const yrs = me.won ? me.wonRound : me.hist.length;
   const tiles = [["Years", yrs], ["Home Office fees", fmt(me.stats.paidHO)], ["Health surcharge", fmt(me.stats.paidIHS)], ["Lawyers and costs", fmt(me.stats.paidLaw)], ["Total", fmt(me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw)], ["Refusals", me.stats.refusals]];
@@ -3978,7 +3952,7 @@ function stTop() { stSpace();
   $("stBoxes").innerHTML = Array.from({ length: 10 }, (_, i) => `<i${i >= v.s ? ' class="x"' : ""}></i>`).join("");
   $("stLawW").hidden = !p.lawyer; if (p.lawyer) $("stLaw").textContent = p.lawyer.pile === "AI" ? "chatbot" : p.revealed && !v.law && !lawyerSealed(p) ? p.lawyer.type : "?";
   $("stGoal").textContent = nextApply(p);
-  $("stR0").innerHTML = `<span><small>Route</small>${esc(p.route.name)}</span><span><small>Case ref</small>${esc(caseRef(p))}</span><span><small>Next</small>${esc((nextApply(p) || "—").replace(/^Next:\s*/, ""))}</span>`;
+  $("stR0").innerHTML = `<span><small>Route</small>${esc(p.route.name)}</span><span><small>Case ref</small>${esc(caseRef(p))}</span><span><small>${p.out || p.won ? "Outcome" : "Next"}</small>${esc((nextApply(p) || "—").replace(/^Next:\s*/, ""))}</span>`;
   if (ST.top && ST.top.p === p) { const dm = v.m - ST.top.m, ds = v.s - ST.top.s; if (Math.abs(dm) > 0.0005) stFlash("stMoney", (dm > 0 ? "+" : "−") + fmt(Math.abs(dm)), dm > 0); if (ds) stFlash("stSan", (ds > 0 ? "+" : "−") + Math.abs(ds), ds > 0); }
   ST.top = { p, m: v.m, s: v.s };
 }
@@ -4393,7 +4367,7 @@ function stSheet(p) {
   stCourt(null);
   const next = G.players.filter(q => !q.ai && !q.out && !q.won);
   const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
-  const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
+  const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? (p.gradDeclined ? "You did not apply. Your Graduate visa ends and you leave the UK." : "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK.") : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
   $("stCap").textContent = "The end of " + G.year(); ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.add("wide");
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}${stTicket(p)}</div>`;
   stFitSheet();
@@ -4424,7 +4398,7 @@ function stMenu() {
 }
 // a new game, or a game restored after a reload: every card dealt this year is put in front of you again
 function stRender() {
-  stShow(); if (coachI >= 0) endCoach();
+  stShow();
   ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; ST.trackYr = null; ST.rolled = false; $("stTrack").innerHTML = ""; stCourt(null);
   $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
   stNext();
