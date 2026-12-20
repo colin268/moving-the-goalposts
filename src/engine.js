@@ -79,7 +79,7 @@ const LAWYER_EFFECT = {
   Overworked: "No modifier. The first time you draw a Delay card, lose 1 extra Sanity: nobody answers your emails.",
   "Out of their depth": "−1 to every review, appeal and judicial review roll.",
 };
-LAWYER_EFFECT.Chatbot = "No fees. Applications: a 1 means it answered a question about someone else (Refused). Hearings: −1, and a 1 or 2 means it cited a case that does not exist (you lose). After a refusal you can hire a lawyer.";
+LAWYER_EFFECT.Chatbot = "No fees. Roll 1 on an application: Refused. At hearings −1, and on 1 or 2 it cites a case that does not exist. After a refusal you can hire a lawyer.";
 const CHATBOT = { pile: "AI", type: "Chatbot", flavour: "Confident, polite and awake at 3am. Not a lawyer." };
 const isBot = p => !!(p.lawyer && p.lawyer.pile === "AI");
 const lawyerEffectText = l => LAWYER_EFFECT[l.type];
@@ -907,7 +907,7 @@ G.studyEnd = function* (p) {
     const c = this.appCost(p, false), can = p.money >= c.total - 1e-9;
     const opts = [
       { v: "direct", label: "Switch straight to Skilled Worker", detail: p.triedDirect ? "Nobody would sponsor you straight from your course." : "Only if an employer will sponsor you now: roll 5 or 6. If nobody will, choose again.", disabled: !!p.triedDirect },
-      { v: "grad", label: `Apply for a Graduate visa (${this.fmt(c.total)})`, detail: `Home Office fee ${this.fmt(c.fee || 0)}, health surcharge ${this.fmt(c.ihs || 0)}, lawyer ${this.fmt(c.law)}. Eighteen months to work for anyone, no sponsor needed, but the time does not count towards settlement. You must find a sponsor and switch to Skilled Worker before it runs out.${can ? "" : ` You are ${this.fmt(c.total - p.money)} short.`}`, disabled: !can },
+      { v: "grad", label: `Apply for a Graduate visa (${this.fmt(c.total)})`, short: "18 months to work for anyone. It does not count towards settlement: find a sponsor and switch to Skilled Worker before it ends.", detail: `Home Office fee ${this.fmt(c.fee || 0)}, health surcharge ${this.fmt(c.ihs || 0)}, lawyer ${this.fmt(c.law)}. 18 months to work for anyone. It does not count towards settlement: find a sponsor and switch to Skilled Worker before it ends.${can ? "" : ` You are ${this.fmt(c.total - p.money)} short.`}`, disabled: !can },
       { v: "home", label: "Go home with your degree", detail: "You came to study, and you did. Most international students go home. The game ends." },
     ];
     const ch = yield* this.ask(p, "studyEnd", p.refused ? "Your Graduate visa was refused and your student leave is ending. What now?" : "Your course is over. What next?", opts);
