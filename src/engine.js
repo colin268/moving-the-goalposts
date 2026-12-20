@@ -79,7 +79,7 @@ const LAWYER_EFFECT = {
   Overworked: "No modifier. The first time you draw a Delay card, lose 1 extra Sanity: nobody answers your emails.",
   "Out of their depth": "−1 to every review, appeal and judicial review roll.",
 };
-LAWYER_EFFECT.Chatbot = "No fees. Applications: a 1 means it answered a question about someone else (Refused). Hearings: −1, and a 1 or 2 means it cited a case that does not exist (you lose). Hire a lawyer at the start of any year.";
+LAWYER_EFFECT.Chatbot = "No fees. Applications: a 1 means it answered a question about someone else (Refused). Hearings: −1, and a 1 or 2 means it cited a case that does not exist (you lose). After a refusal you can hire a lawyer.";
 const CHATBOT = { pile: "AI", type: "Chatbot", flavour: "Confident, polite and awake at 3am. Not a lawyer." };
 const isBot = p => !!(p.lawyer && p.lawyer.pile === "AI");
 const lawyerEffectText = l => LAWYER_EFFECT[l.type];
@@ -501,7 +501,7 @@ G.useChatbot = function* (p) {
 G.reveal = function* (p) {
   const l = p.lawyer;
   if (!p.revealed) {
-    p.revealed = true;
+    p.revealed = true; if (l.type !== "Excellent") p.askLawyer = true; // a disappointing lawyer: you may change at the start of next year
     this.log(p, `reveals their lawyer: ${l.type} (“${l.flavour}”).`, l.type === "Excellent" ? "good" : (l.type === "Out of their depth" ? "bad" : ""));
     const card = { kind: "Lawyer" + l.pile, title: l.type, text: l.flavour, sub: lawyerEffectText(l) };
     yield { type: "show", p, card };
@@ -528,7 +528,7 @@ G.main = function* () {
     const ch = yield* this.ask(p, "lawyer0", `${p.ai || p.name === "You" ? "You" : p.name + ", you"} are on the ${p.route.name} route${p.hh > 1 ? " with " + p.famWho : ""}, with ${this.fmt(p.money)}. Choose a lawyer.`, [
       { v: "Cheap", label: "Cheap lawyer", detail: `${this.fmt(fc.app)} an application, ${this.fmt(fc.appeal)} an appeal, ${this.fmt(fc.jr)} a judicial review. Pile: 4 Excellent, 3 Overworked, 1 Out of their depth.`, short: `${this.fmt(fc.app)} an application, ${this.fmt(fc.appeal)} an appeal. Usually good, often stretched thin.` },
       { v: "Expensive", label: "Expensive lawyer", detail: `${this.fmt(fe.app)} an application, ${this.fmt(fe.appeal)} an appeal, ${this.fmt(fe.jr)} a judicial review. Pile: 5 Excellent, 2 Overworked, 1 Out of their depth.`, short: `${this.fmt(fe.app)} an application, ${this.fmt(fe.appeal)} an appeal. More time for your case.` },
-      { v: "AI", label: "No lawyer: use a chatbot (free)", detail: "No lawyer’s fees, ever. On a 1 it gets an application wrong; at a hearing you have no representative (−1) and on a 1 or 2 it cites a case that does not exist. You can hire a lawyer at the start of any year.", short: "Free. Roll 1: it botches an application. At hearings −1, and it may invent a case." },
+      { v: "AI", label: "No lawyer: use a chatbot (free)", detail: "No lawyer’s fees, ever. On a 1 it gets an application wrong; at a hearing you have no representative (−1) and on a 1 or 2 it cites a case that does not exist. After a refusal you can hire a lawyer.", short: "Free. Roll 1: it botches an application. At hearings −1, and it may invent a case." },
     ]);
     p.stats.startPile = ch;
     if (ch === "AI") { yield* this.useChatbot(p); this.log(p, `starts on ${p.route.name} with a chatbot instead of a lawyer.`); continue; }
@@ -619,7 +619,7 @@ G.lifeStep = function* (p) {
   let lc = this.draw("life");
   for (let k = 0; k < 20 && !this.possible(p, lc); k++) { this.discard("life", lc); lc = this.draw("life"); }
   const lv = this.variant(p, lc);
-  this.log(p, `draws Life: ${lv.title}.`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
+  this.log(p, `draws Life: ${lv.title}${/[.?!”]$/.test(lv.title) ? "" : "."}`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
   yield { type: "show", p, card: lv, deck: "Life" };
   yield* this.life(p, lc, lv.alt, lv);
   this.fxDone();
@@ -648,7 +648,8 @@ G.turnBody = function* (p) {
   }
   const asks0 = p.stats.asks || 0;
   yield { type: "turnStart", p };
-  if (p.revealed && !p.route.legalAid && this.round > 1) {
+  if (p.revealed && !p.route.legalAid && this.round > 1 && p.askLawyer) { // only after something has gone wrong with your lawyer
+    p.askLawyer = false;
     const bot = isBot(p);
     const ch = yield* this.ask(p, "changeLawyer", bot ? "Start of your year: keep the chatbot or hire a lawyer?" : "Start of your year: keep your lawyer or change?", [
       { v: "keep", label: bot ? "Keep the chatbot" : "Keep your lawyer", detail: bot ? "Free, and confident." : `Your lawyer is ${p.lawyer.type} (${p.lawyer.pile}).` },
@@ -1044,6 +1045,7 @@ G.grant = function (p, c) {
 };
 G.refused = function* (p, c) {
   p.stats.refusals++; p.passport = false; const shown = c;
+  if (p.lawyer && p.lawyer.type !== "Excellent") p.askLawyer = true; // refused with a weak lawyer or a chatbot: you may change next year
   if (p.freshClaim) {
     p.freshClaim = false; const r = this.d6();
     yield { type: "show", p, card: Object.assign(D(r, "Is it a fresh claim?", r >= 3 ? "3 or more: your further submissions are accepted as a fresh claim. You can appeal." : "1 or 2: rejected as not a fresh claim. No right of appeal: only judicial review.", r >= 3, "Refused further submissions carry a right of appeal only if they are accepted as a fresh claim. You need 3 or more."), {}) };

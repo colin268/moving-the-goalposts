@@ -40,8 +40,8 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:s
 h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:800}
 h1 small{font-size:15px;font-weight:400;opacity:.75;margin-left:8px}
 h1 small{display:block;margin:6px 0 0}h1 small .nowrap{white-space:nowrap}h1 small a.fmby{margin-left:3px}
-@media(max-width:400px){h1 small{font-size:14px}h1 small .sep{display:none}h1 small .nowrap{display:block;margin-top:2px}h1 small a.fmby img{height:21px}.fan .card .x{font-size:11px}header nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}header nav button{padding:8px 4px}}
-@media(max-width:340px){header nav button{font-size:14px;white-space:nowrap}.fan .card .x{font-size:10px}.fan .card:nth-child(1) .t,.fan .card:nth-child(1) .x{padding-right:20px}.fan .card .band{font-size:9px}.fan .card .x{hyphens:auto;-webkit-hyphens:auto}}h1 small a.fmby img{display:inline-block;height:23px;width:auto;vertical-align:baseline;margin-bottom:-1px}
+@media(max-width:400px){h1 small{font-size:14px}h1 small .sep{display:none}h1 small .nowrap{display:block;margin-top:2px}h1 small a.fmby img{height:21px}header nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}header nav button{padding:8px 4px}}
+@media(max-width:340px){header nav button{font-size:14px;white-space:nowrap}}h1 small a.fmby img{display:inline-block;height:23px;width:auto;vertical-align:baseline;margin-bottom:-1px}
 .fmline{text-align:center;font-size:15px;margin:18px 0 6px;opacity:.9}.fmline a{color:#ffd166;font-weight:700}
 header nav{display:flex;gap:8px;flex-wrap:wrap}
 .ghost{background:transparent;color:var(--on);border:1px solid color-mix(in srgb,var(--on) 45%,transparent)}
@@ -70,10 +70,16 @@ input[type=text],select{font-size:16px;padding:9px 10px;border:1px solid #b9b2a0
 .pitch p{max-width:60ch}
 .pitch ul{padding-left:20px}
 .disc{border-left:3px solid color-mix(in srgb,var(--on) 50%,transparent);padding-left:12px;font-size:14px;opacity:.85}
-.fan{display:flex;justify-content:center;padding:8px 14px 18px;margin:0 0 8px;overflow:hidden}
-.fan .card{flex:0 1 180px;margin:0 -10px;min-height:0;padding-bottom:8px}.fan .card .t{font-size:16px}.fan .card .x{font-size:13px}
-.fan .card:nth-child(1){transform:rotate(-5deg) translateY(10px)}.fan .card:nth-child(2){transform:rotate(1deg);z-index:1}.fan .card:nth-child(3){transform:rotate(6deg) translateY(14px)}
-@media(max-width:600px){.fan .card{flex-basis:33%;margin:0 -5px}.tok b{font-size:14px}.tok span{font-size:11px}.tok{gap:6px}.coin{width:26px;height:26px}.fan .card .t{font-size:14px}.fan .card .x{font-size:12px;line-height:1.35}.fan .card .band{font-size:10px;padding:4px 8px}.fan .card .t,.fan .card .x{padding-left:8px;padding-right:8px}h1 small{display:block;margin:4px 0 0}.pitch h2{font-size:26px}}
+.fan{position:relative;height:calc(350px * var(--z) + 58px);margin:0 0 8px;overflow:hidden;--z:.62;--off:84px}
+.fan .fanc{position:absolute;top:12px;left:50%;width:calc(250px * var(--z));height:calc(350px * var(--z))}
+.fan .fanc:nth-child(1){transform:translateX(calc(-50% - var(--off))) translateY(14px) rotate(-8deg)}
+.fan .fanc:nth-child(2){z-index:2;transform:translateX(-50%) rotate(1deg)}
+.fan .fanc:nth-child(3){transform:translateX(calc(-50% + var(--off))) translateY(16px) rotate(7deg)}
+#fan .fanc>.st-card{inset:auto;left:0;top:0;width:250px;height:350px;transform:scale(var(--z));transform-origin:0 0;transition:none}
+@media(max-width:390px){.fan{--z:.58;--off:78px}}@media(min-width:900px){.fan{--z:.8;--off:150px}}
+
+
+@media(max-width:600px){.tok b{font-size:14px}.tok span{font-size:11px}.tok{gap:6px}.coin{width:26px;height:26px}h1 small{display:block;margin:4px 0 0}.pitch h2{font-size:26px}}
 /* game */
 #game{display:none}
 .trackwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
@@ -105,8 +111,8 @@ input[type=text],select{font-size:16px;padding:9px 10px;border:1px solid #b9b2a0
 .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
 .kv b{font-weight:600}
 .pips{display:flex;gap:2px;align-items:center}
-.pips i{width:9px;height:12px;border-radius:2px;background:#b03a2e}
-.pips i.off{background:#cdbf9b}
+.pips i{width:10px;height:10px;border:1.3px solid #2b2a26;display:block}
+.pips i.off{background:linear-gradient(45deg,transparent 43%,#b3261e 43% 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,#b3261e 43% 57%,transparent 57%)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .chips span{font-size:12px;background:#fffdf7;border:1px solid #bfae80;border-radius:10px;padding:1px 8px}
 .status{font-size:13px;margin-top:6px;color:#3b3526}
@@ -117,11 +123,11 @@ input[type=text],select{font-size:16px;padding:9px 10px;border:1px solid #b9b2a0
 .card .x{font-family:"Special Elite","Courier New",monospace;padding:0 12px 10px;font-size:15px;line-height:1.45}
 .card .sub{font-size:13px;color:var(--soft);padding:0 12px 12px}
 .card .eff{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 12px}.card .eff span{font:600 12.5px/1.3 system-ui,sans-serif;background:#f1e7d0;color:#3d3326;border:1px solid #e0d3b4;border-radius:6px;padding:2px 8px}
-.fan .card .eff{display:none}
+
 /* the middle card overlaps the inner edges of the outer cards: keep their text clear of it */
-.fan .card:nth-child(1) .t,.fan .card:nth-child(1) .x{padding-right:24px}
-.fan .card:nth-child(3) .band,.fan .card:nth-child(3) .t,.fan .card:nth-child(3) .x{padding-left:32px}
-@media(max-width:600px){.fan .card:nth-child(1) .t,.fan .card:nth-child(1) .x{padding-right:12px}.fan .card:nth-child(3) .band,.fan .card:nth-child(3) .t,.fan .card:nth-child(3) .x{padding-left:20px}}
+
+
+@media(max-width:600px){}
 .card .new{font-size:12px;background:#ffd166;color:#3a2a00;padding:3px 12px}
 .stamp{position:absolute;right:12px;bottom:14px;transform:rotate(-12deg);border:3px solid currentColor;border-radius:6px;padding:2px 10px;font-weight:800;font-size:22px;letter-spacing:.04em;opacity:.85}
 .big{max-width:420px;min-height:250px;margin:0 auto}
@@ -1069,6 +1075,46 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 #stg .st-hand:not(.st-formh) .st-grid .hcard.st-stack{grid-column:auto!important;width:100%!important;justify-self:stretch!important}
 #stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack):first-child::before{content:"FORM YC1 \00B7  TICK ONE BOX, OR DRAW A NEW LAWYER"}
 #stg .st-trackw.has-beyond{margin-bottom:13px}
+
+/* one card size all game: the dice area has a fixed height, its text shrinks to fit rather than the card; the line under the year track is always reserved on phones */
+#stg .st-res{min-height:0;height:64px;overflow-y:auto;overflow-x:hidden}
+#stg .st-tray{gap:10px}
+#stg .st-tray .st-die{width:48px;height:48px}
+#stg .st-tray .st-need{font-size:13.5px;line-height:1.3}
+@media (max-height:700px){#stg .st-res{height:60px}#stg .st-tray .st-die{width:42px;height:42px}#stg .st-tray .st-need{font-size:13px;line-height:1.25}}
+#stg .st-trackw{margin-bottom:13px}
+@media (min-width:900px) and (min-height:560px){#stg .st-trackw{margin-bottom:0}#stg .st-trackw.has-beyond{margin-bottom:13px}}
+#stg .st-tray .st-need.won b,#stg .st-tray .st-need.lost b{display:inline}
+#stg .st-tray .st-need .st-imp{margin-bottom:0}
+#stg .st-res{position:relative;z-index:4}
+/* the menu as a case file: buff paper, typed headings, ruled history */
+#stg .st-mn{background:#f3ecd9;color:#2b2a26}
+#stg .st-mnh{background:#e3d6b4;color:#2b2a26;border-bottom:2px solid #2b2a26}
+#stg .st-mnh b{font-family:"Special Elite",ui-monospace,monospace;font-weight:400;text-transform:uppercase;letter-spacing:.12em;font-size:15px}
+#stg .st-mnh .st-close{background:transparent;color:#2b2a26;border:1.5px solid #2b2a26;border-radius:4px}
+#stg .st-mnb h2{color:#2b2a26;font-family:"Special Elite",ui-monospace,monospace;font-weight:400;text-transform:uppercase;letter-spacing:.14em;font-size:13px;border-bottom:1.5px solid #2b2a26;padding-bottom:3px;margin:18px 0 8px}
+#stg .st-mnb .st-acts button{border:1.5px solid #2b2a26;background:#fffaf0;color:#2b2a26;border-radius:4px}
+#stg .st-mnb .st-acts button.warn{border-color:#b3261e;color:#b3261e}
+#stg .st-mnb p{color:#2b2a26}
+#stg .st-mnb .st-log p{border-bottom:1px dotted rgba(43,42,38,.35);padding-bottom:4px}
+#stg .st-mnb .st-log .r{opacity:1;font-family:"Special Elite",ui-monospace,monospace;color:#6b6250}
+#stg .st-mnb .st-log p.good{color:#145c2a}#stg .st-mnb .st-log p.bad{color:#8f0b20}
+#stg .st-mnb .journey{background:#fffaf0;border:1px solid rgba(43,42,38,.35);border-radius:3px;color:#2b2a26}
+#stg .st-mnb .journey .jline em,#stg .st-mnb .journey li em{color:#b3261e}
+#stg .st-mnb .journey li i{border-color:#2b2a26}
+#stg .st-mnb .journey li.done i{background:#145c2a;border-color:#145c2a}
+#stg .st-mnb .journey li.now i{background:#e0a400;border-color:#2b2a26;box-shadow:none}
+#stg .st-mnb .journey li.now b,#stg .st-mnb .journey li.now span{color:#7a3e00}
+#stg .st-mnb .st-fm{color:#2b2a26;opacity:1}
+#stg .st-mnb .st-fm img{filter:invert(1)}
+#stg .st-mnb .file{box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#stg .st-mnb .file.me{outline:2px solid #2b2a26}
+#stg .st-sheet details.more li.good{color:#145c2a}#stg .st-sheet details.more li.bad{color:#8f0b20}
+#stg .st-res{pointer-events:none}#stg .st-res .st-die,#stg .st-res button,#stg .st-res a,#stg .st-res details,#stg .st-res summary{pointer-events:auto}
+#stg .st-res{flex-shrink:0}
+/* the stamp, lifted to the middle of the table while it rolls */
+#stg .st-bigdie{position:fixed;z-index:40;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+#stg .st-bigdie svg{width:100%!important;height:100%!important;display:block}
 </style>
 </head>
 <body>
@@ -1144,7 +1190,7 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
   <li><b>Life.</b> A Life card happens to you. Some ask you to choose.</li>
   <li><b>Wait or apply.</b> Each stage of your route has a waiting period. When it is over, you may apply. You pay the Home Office fee (per person), the immigration health surcharge for the years of leave (per person), and your lawyer. <b>Priority</b> costs £500 more and ignores Delay cards. Once you can apply you must do so within 2 years, or your leave expires: you lose 3 Sanity and go back a stage.</li></ol><p>If you cannot pay a bill in full you pay what you have and lose 1 Sanity for every £1,000 you are short (3 at most).</p></details>
   <details class="more"><summary>Lawyers and their fees</summary>
-  <p>At the start you choose a <b>Cheap</b> or an <b>Expensive</b> lawyer. You pay them every time they act for you. You do not know what they are like until a card reveals them. Excellent lawyers add 1 to challenge rolls and quietly fix paperwork refusals. One who is out of their depth subtracts 1. The Expensive pile has more Excellent lawyers, but they are not all Excellent. You can change lawyer at the start of a year once yours has been revealed. Or skip the fees and use a <b>chatbot</b>: free, but at a hearing you have no representative (−1), and it sometimes answers a question about someone else or cites a case that does not exist. Asylum seekers have a legal aid lawyer and pay nothing for the claim or an appeal.</p>
+  <p>At the start you choose a <b>Cheap</b> or an <b>Expensive</b> lawyer. You pay them every time they act for you. You do not know what they are like until a card reveals them. Excellent lawyers add 1 to challenge rolls and quietly fix paperwork refusals. One who is out of their depth subtracts 1. The Expensive pile has more Excellent lawyers, but they are not all Excellent. If your lawyer turns out less than Excellent, or you are refused, you can change lawyer at the start of the next year. Or skip the fees and use a <b>chatbot</b>: free, but at a hearing you have no representative (−1), and it sometimes answers a question about someone else or cites a case that does not exist. Asylum seekers have a legal aid lawyer and pay nothing for the claim or an appeal.</p>
   <div id="feeTable" class="scroll"></div>
   </details>
   <details class="more"><summary>Refusals and challenges, in full</summary>
@@ -1250,7 +1296,7 @@ const LAWYER_EFFECT = {
   Overworked: "No modifier. The first time you draw a Delay card, lose 1 extra Sanity: nobody answers your emails.",
   "Out of their depth": "−1 to every review, appeal and judicial review roll.",
 };
-LAWYER_EFFECT.Chatbot = "No fees. Applications: a 1 means it answered a question about someone else (Refused). Hearings: −1, and a 1 or 2 means it cited a case that does not exist (you lose). Hire a lawyer at the start of any year.";
+LAWYER_EFFECT.Chatbot = "No fees. Applications: a 1 means it answered a question about someone else (Refused). Hearings: −1, and a 1 or 2 means it cited a case that does not exist (you lose). After a refusal you can hire a lawyer.";
 const CHATBOT = { pile: "AI", type: "Chatbot", flavour: "Confident, polite and awake at 3am. Not a lawyer." };
 const isBot = p => !!(p.lawyer && p.lawyer.pile === "AI");
 const lawyerEffectText = l => LAWYER_EFFECT[l.type];
@@ -1672,7 +1718,7 @@ G.useChatbot = function* (p) {
 G.reveal = function* (p) {
   const l = p.lawyer;
   if (!p.revealed) {
-    p.revealed = true;
+    p.revealed = true; if (l.type !== "Excellent") p.askLawyer = true; // a disappointing lawyer: you may change at the start of next year
     this.log(p, `reveals their lawyer: ${l.type} (“${l.flavour}”).`, l.type === "Excellent" ? "good" : (l.type === "Out of their depth" ? "bad" : ""));
     const card = { kind: "Lawyer" + l.pile, title: l.type, text: l.flavour, sub: lawyerEffectText(l) };
     yield { type: "show", p, card };
@@ -1699,7 +1745,7 @@ G.main = function* () {
     const ch = yield* this.ask(p, "lawyer0", `${p.ai || p.name === "You" ? "You" : p.name + ", you"} are on the ${p.route.name} route${p.hh > 1 ? " with " + p.famWho : ""}, with ${this.fmt(p.money)}. Choose a lawyer.`, [
       { v: "Cheap", label: "Cheap lawyer", detail: `${this.fmt(fc.app)} an application, ${this.fmt(fc.appeal)} an appeal, ${this.fmt(fc.jr)} a judicial review. Pile: 4 Excellent, 3 Overworked, 1 Out of their depth.`, short: `${this.fmt(fc.app)} an application, ${this.fmt(fc.appeal)} an appeal. Usually good, often stretched thin.` },
       { v: "Expensive", label: "Expensive lawyer", detail: `${this.fmt(fe.app)} an application, ${this.fmt(fe.appeal)} an appeal, ${this.fmt(fe.jr)} a judicial review. Pile: 5 Excellent, 2 Overworked, 1 Out of their depth.`, short: `${this.fmt(fe.app)} an application, ${this.fmt(fe.appeal)} an appeal. More time for your case.` },
-      { v: "AI", label: "No lawyer: use a chatbot (free)", detail: "No lawyer’s fees, ever. On a 1 it gets an application wrong; at a hearing you have no representative (−1) and on a 1 or 2 it cites a case that does not exist. You can hire a lawyer at the start of any year.", short: "Free. Roll 1: it botches an application. At hearings −1, and it may invent a case." },
+      { v: "AI", label: "No lawyer: use a chatbot (free)", detail: "No lawyer’s fees, ever. On a 1 it gets an application wrong; at a hearing you have no representative (−1) and on a 1 or 2 it cites a case that does not exist. After a refusal you can hire a lawyer.", short: "Free. Roll 1: it botches an application. At hearings −1, and it may invent a case." },
     ]);
     p.stats.startPile = ch;
     if (ch === "AI") { yield* this.useChatbot(p); this.log(p, `starts on ${p.route.name} with a chatbot instead of a lawyer.`); continue; }
@@ -1790,7 +1836,7 @@ G.lifeStep = function* (p) {
   let lc = this.draw("life");
   for (let k = 0; k < 20 && !this.possible(p, lc); k++) { this.discard("life", lc); lc = this.draw("life"); }
   const lv = this.variant(p, lc);
-  this.log(p, `draws Life: ${lv.title}.`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
+  this.log(p, `draws Life: ${lv.title}${/[.?!”]$/.test(lv.title) ? "" : "."}`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
   yield { type: "show", p, card: lv, deck: "Life" };
   yield* this.life(p, lc, lv.alt, lv);
   this.fxDone();
@@ -1819,7 +1865,8 @@ G.turnBody = function* (p) {
   }
   const asks0 = p.stats.asks || 0;
   yield { type: "turnStart", p };
-  if (p.revealed && !p.route.legalAid && this.round > 1) {
+  if (p.revealed && !p.route.legalAid && this.round > 1 && p.askLawyer) { // only after something has gone wrong with your lawyer
+    p.askLawyer = false;
     const bot = isBot(p);
     const ch = yield* this.ask(p, "changeLawyer", bot ? "Start of your year: keep the chatbot or hire a lawyer?" : "Start of your year: keep your lawyer or change?", [
       { v: "keep", label: bot ? "Keep the chatbot" : "Keep your lawyer", detail: bot ? "Free, and confident." : `Your lawyer is ${p.lawyer.type} (${p.lawyer.pile}).` },
@@ -2215,6 +2262,7 @@ G.grant = function (p, c) {
 };
 G.refused = function* (p, c) {
   p.stats.refusals++; p.passport = false; const shown = c;
+  if (p.lawyer && p.lawyer.type !== "Excellent") p.askLawyer = true; // refused with a weak lawyer or a chatbot: you may change next year
   if (p.freshClaim) {
     p.freshClaim = false; const r = this.d6();
     yield { type: "show", p, card: Object.assign(D(r, "Is it a fresh claim?", r >= 3 ? "3 or more: your further submissions are accepted as a fresh claim. You can appeal." : "1 or 2: rejected as not a fresh claim. No right of appeal: only judicial review.", r >= 3, "Refused further submissions carry a right of appeal only if they are accepted as a fresh claim. You need 3 or more."), {}) };
@@ -3152,8 +3200,17 @@ function cardHTML(c, big, mid, meta) {
   return `<div class="card${brk ? " breaking" : ""}${big ? " big" : ""}${mid ? " mid" : ""}"><div class="band" style="background:${col}">${mid && fact && FACT[fact] ? '<span class="rfm" title="Based on a real figure"></span>' : ""}${esc(kick)}</div>${mid ? "" : fxPart}<div class="t">${esc(c.title)}</div><div class="x">${esc(c.line || c.text)}</div>${mid ? fxPart : ""}${out}${effPart}${more}${st && (big || mid) ? `<div class="stamp" style="color:${st[1]}">${st[0]}${meta && meta.year ? `<small>${stampDate(c.id, meta.year, meta.seq)}</small>` : ""}</div>` : ""}</div>`;
 }
 // opening fan of sample cards
-const fanCards = [LTR.HOME_OFFICE.find(c => c.id === "r_identity"), LTR.RULES.find(c => c.id === "rule_tough"), LTR.HOME_OFFICE.find(c => c.id === "g_someone")];
-$("fan").innerHTML = fanCards.map(c => cardHTML(Object.assign({}, c, { noRF: 1 }, c.kind === "Rule" ? { kick: "Statement of Changes" } : {}), false)).join("");
+// drawn with the table's own card faces: a Home Office letter, a Rule change memo and a Life index card
+function fanRender() {
+  const conv = r => r.selectorText && r.selectorText.includes("#stg") && /\.st-face|\.st-card|\.card\b|st-tipp/.test(r.selectorText) ? r.cssText.replace(/#stg\b/g, "#fan") : "", out = [];
+  for (const ss of document.styleSheets) { let rules; try { rules = ss.cssRules; } catch (e) { continue; }
+    for (const r of rules) { if (r.conditionText && r.cssRules) { const inner = [...r.cssRules].map(conv).filter(Boolean); if (inner.length) out.push(`@media ${r.conditionText}{${inner.join("")}}`); } else { const t = conv(r); if (t) out.push(t); } } }
+  const st = document.createElement("style"); st.textContent = out.join("\n"); document.head.appendChild(st);
+  const fan = [["Rule", LTR.RULES.find(c => c.id === "rule_tough")], ["Home Office", LTR.HOME_OFFICE.find(c => c.id === "r_identity")], ["Life", LTR.LIFE.find(c => c.id === "bad_gp")]];
+  $("fan").innerHTML = fan.map(([deck, c]) => `<div class="fanc"><div class="st-card"><div class="st-face">${stFaceHTML({ deck, card: Object.assign({}, c, { noRF: 1 }) })}</div></div></div>`).join("");
+  stFit($("fan"));
+}
+setTimeout(fanRender, 0);
 // route select and table
 const R4 = LTR.ROUTES;
 // the route drum: flick it like a date picker, or press Spin. Spinning uses an ordinary random number (the game's own seed is untouched).
@@ -3250,7 +3307,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null, newTurn = false, hoSeen = false;
-const SAVE_KEY = "mtg_save_v111"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v112"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
@@ -3258,7 +3315,7 @@ function feed(a) {
   S.answers.push(a === undefined ? null : a);
   req = G.advance(a === null ? undefined : a);
   if (req && req.p && !turnStart) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: req.p.stats.paidHO + req.p.stats.paidIHS, law: req.p.stats.paidLaw, wages: req.p.stats.wages || 0, paid: req.p.stats.paid, sanity: req.p.sanity, logFrom: G.logLines.length };
-  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
+  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
   if (req && G.phase === "ho" && (req.type === "ask" || req.type === "show")) hoSeen = true;
 }
 function settle() { // move through anything that needs no decision; stop at a roll or a decision letter for a person to tap
@@ -3270,7 +3327,7 @@ function begin(setup, seed, answers) {
   G = new LTR.Game({ seed, players: setup.players }); $("newBtn").hidden = false;
   req = G.advance();
   if (req && req.p) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: 0, law: 0, wages: 0, sanity: req.p.sanity, logFrom: 0 };
-  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), fx: req.fx, p: req.p });
+  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p });
   for (const a of answers || []) feed(a);
   settle();
   $("setup").style.display = "none"; $("game").style.display = "block";
@@ -3620,7 +3677,7 @@ function winsHTML(p) {
   return `<div class="winbox${big ? " big" : ""}">${big ? `<div class="wk">Congratulations</div><h3>You are British.</h3><p>${G.year() - G.v.firstYear + 1} years, ${fmt(p.stats.paidHO + p.stats.paidIHS + p.stats.paidLaw)} and ${p.stats.refusals} refusal${p.stats.refusals === 1 ? "" : "s"}.</p>` : ""}<div class="wins">${got.map(s => `<span class="winstamp">GRANTED<small>${esc(winLabel(s))}</small></span>`).join("")}</div></div>`;
 }
 function tallyHTML(p) {
-  const lines = G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i && !/^draws |^pays |^saves |^receives |^works extra shifts|^reveals their lawyer/.test(l.msg));
+  const lines = G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i && !/^pays |^saves |^receives |^works extra shifts|^gets £/.test(l.msg)); // money lines are in the ledger; everything else that happened is listed
   const dm = p.money - (turnStart ? turnStart.money : p.money), paid = p.stats.paid - (turnStart ? turnStart.paid || 0 : 0), got = dm + paid, ds = p.sanity - (turnStart ? turnStart.sanity : p.sanity);
   const spend = {}; G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i).forEach(l => { const m = l.msg.match(/^pays (£[\d,]+) \((.+?)\)\.?$/); if (m) { const k = m[2].replace(/^the /, ""); spend[k] = (spend[k] || 0) + Number(m[1].replace(/[£,]/g, "")) / 1000; } });
   const where = Object.entries(spend).map(([k, v]) => `<li>${esc(k.charAt(0).toUpperCase() + k.slice(1))}: ${fmt(v)}</li>`).join("");
@@ -3641,11 +3698,11 @@ function tallyHTML(p) {
   if (outs.length > 4) { const rest = outs.splice(3).reduce((a, x) => a + x.v, 0); const o = outs.find(x => x.k === "Other costs"); if (o) o.v += rest; else outs.push({ k: "Other costs", v: rest }); }
   const lrow = (k, v, cls) => `<li class="${cls} ld"><span>${esc(k)}</span><i></i><b>${v}</b></li>`;
   const rows = [...ins.map(x => lrow(x.k, "+" + fmt(x.v), "up")), ...outs.map(x => lrow(x.k, "−" + fmt(-x.v), "down")), ds ? lrow("Sanity", `${ds > 0 ? "+" : "−"}${Math.abs(ds)}`, ds > 0 ? "up" : "down") : "", !ins.length && !outs.length && !ds ? row("Nothing in or out", "") : ""].join("");
-  const more = lines.length ? `<details class="more"><summary>What happened</summary><div class="mp">${lines.length ? `<ul>${lines.slice(-8).map(l => `<li>${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul>` : ""}</div></details>` : "";
+  const more = lines.length ? `<details class="more"><summary>What happened</summary><div class="mp">${lines.length ? `<ul>${lines.slice(-14).map(l => `<li class="${l.cls}">${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul>` : ""}</div></details>` : "";
   return `<div class="slot tally"><div class="lbl">The year</div><div class="card mid tallyc"><div class="band" style="background:#0b2226">Tally · ${G.year()}</div>${outcome ? `<div class="tout">${esc(outcome)}</div>` : ""}<ul class="tl">${rows}</ul><div class="tsave">Savings <b>${fmt(p.money)}</b></div>${more}</div></div>`;
 }
 function yearSummary(p) {
-  const lines = G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i && !/^draws |^pays |^saves |^receives |^works extra shifts|^reveals their lawyer/.test(l.msg));
+  const lines = G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i && !/^pays |^saves |^receives |^works extra shifts|^gets £/.test(l.msg)); // money lines are in the ledger; everything else that happened is listed
   const dm = p.money - (turnStart ? turnStart.money : p.money);
   const spentHO = p.stats.paidHO + p.stats.paidIHS - (turnStart ? turnStart.ho : 0), spentLaw = p.stats.paidLaw - (turnStart ? turnStart.law : 0);
   const wages = (p.stats.wages || 0) - (turnStart ? turnStart.wages || 0 : 0);
@@ -3656,7 +3713,7 @@ function yearSummary(p) {
   const ts = turnStart && turnStart.p === p ? turnStart : null, stl = p.route.stages;
   const outcome = !ts ? "" : p.won && !ts.won ? "Granted: British citizenship." : p.stage > ts.stage ? `Granted: ${stl.slice(ts.stage, p.stage).map(winLabel).join(", ")}.` : p.refused ? `Refused: ${stl[p.stage].name}.` : p.pending ? `Applied for ${stl[p.stage].name}: waiting for a decision.` : p.skip ? `In the courts until ${G.year() + p.skip}.` : p.lapsed && ts.stage > p.stage ? "Your leave expired." : "";
   return `<div class="summary">${outcome ? `<p class="outc">${esc(outcome)}</p>` : ""}<p class="money1"><b>This year:</b> ${parts.length ? parts.join(" · ") : "no money in or out"}. <b>Savings now ${fmt(p.money)}.</b></p>
-  ${lines.length ? `<details class="log1"><summary>What happened this year</summary><ul>${lines.slice(-8).map(l => `<li class="${l.cls}">${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul></details>` : ""}</div>`;
+  ${lines.length ? `<details class="log1"><summary>What happened this year</summary><ul>${lines.slice(-14).map(l => `<li class="${l.cls}">${esc(l.msg.charAt(0).toUpperCase() + l.msg.slice(1))}</li>`).join("")}</ul></details>` : ""}</div>`;
 }
 function fileHTML(p, isCur) {
   const st = p.route.stages;
@@ -3874,7 +3931,7 @@ function stSpace() {
   const cs = getComputedStyle(st), gl = getComputedStyle($("stGoal")), rs = getComputedStyle($("stRes"));
   const h = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(getComputedStyle($("stCap")).minHeight) - parseFloat(gl.minHeight) - parseFloat(gl.marginTop) - parseFloat(gl.marginBottom);
   g.style.setProperty("--sth", Math.max(200, Math.floor(h)) + "px");
-  g.style.setProperty("--stres", Math.ceil(parseFloat(rs.minHeight) + parseFloat(rs.marginTop)) + "px");
+  if (!$("stRes").style.height) g.style.setProperty("--stres", Math.ceil(parseFloat(rs.height) + parseFloat(rs.marginTop)) + "px"); // the reserved height, not a long result's stretched one
 }
 addEventListener("resize", () => stSpace()); window.visualViewport?.addEventListener("resize", () => stSpace());
 function stShow() { stBuild(); $("stg").hidden = false; document.body.classList.add("stmode"); stSpace(); $("setup").style.display = "none"; $("game").style.display = "none"; }
@@ -4031,7 +4088,7 @@ function stFit(root) { // as stFitSheet: one size smaller at a time, measuring b
 function stPut(t, down, how) {
   const el = document.createElement("div"); el.className = "st-card" + (down ? " down" : "") + (how === "fade" || stStill() ? " st-fade" : how === "deal" ? " st-deal" : "");
   el.innerHTML = `<div class="st-face">${stFaceHTML(t)}</div>${down ? stBackHTML(t) : ""}`;
-  $("stSlot").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").appendChild(el); $("stRes").innerHTML = ""; $("stSlot").classList.remove("wide"); stFit();
+  $("stSlot").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").appendChild(el); $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.remove("wide"); stFit();
   return el;
 }
 function stRefresh() { // the engine can change a card after you have seen it (a refusal withdrawn, a note added)
@@ -4056,7 +4113,7 @@ function stFlyFrom(el, a) {
 function stFlip(el, then) { requestAnimationFrame(() => el.classList.remove("down", "st-deal")); setTimeout(then, stStill() ? 50 : 600); }
 // moving on: the card flies up into the "This year" row
 function stLeave(then) {
-  const el = $("stSlot").querySelector(".st-card"), m = ST.cur && ST.cur.mini; $("stRes").innerHTML = ""; $("stHand").hidden = true;
+  const el = $("stSlot").querySelector(".st-card"), m = ST.cur && ST.cur.mini; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stHand").hidden = true;
   const done = () => { if (m) { m.style.opacity = ""; m.classList.add("landed"); } $("stSlot").innerHTML = ""; ST.cur = null; then(); };
   if (!el || !m || stStill()) return done();
   const a = el.getBoundingClientRect(), b = m.getBoundingClientRect();
@@ -4079,7 +4136,7 @@ function stKeep(t) { // this year's cards, small, along the top
 // two or more people on one device: before anything that belongs to someone else, ask for the device to be passed
 function stPass(p, then) {
   if (humans() < 2 || !p || p.ai || ST.holder === p) return then();
-  $("stCap").textContent = "Pass the device"; ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").classList.remove("wide");
+  $("stCap").textContent = "Pass the device"; ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.remove("wide");
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-banner st-fade"><div class="st-yr2" style="font-size:44px">${esc(p.name)}</div><div class="st-ln">It is your turn. Pass the device to ${esc(p.name)}.</div></div>`;
   stWant("card", "Tap to start " + p.name + "’s turn", () => { ST.holder = p; $("stSlot").innerHTML = ""; then(); });
 }
@@ -4102,7 +4159,9 @@ function stAfter() {
   const t = table[ST.n];
   const rolled = ST.rolled; ST.rolled = false;
   // a die straight after a die: hold the first result until you tap, then the next die sits on its own
-  if (t && t.card.kind === "Roll") return rolled ? stWant("card", "Tap the card to go on", () => stLeave(() => stRoll(t))) : stRoll(t);
+  // a die from another part of the year (the asylum decision after a Life card): read the card, tap it away, then the die sits on its own
+  const apart = t && t.card.kind === "Roll" && !!$("stSlot").querySelector(".st-card") && ST.cur && ST.cur.yp && t.yp && ST.cur.yp !== t.yp;
+  if (t && t.card.kind === "Roll") return rolled || apart ? stWant("card", "Tap the card to go on", () => stLeave(() => stRoll(t))) : stRoll(t);
   if (t && stFromDeck(t)) return stWant(stDeckKey(t), stDeckHint(t), () => stLeave(() => stDraw(t)));
   stWant("card", stNextHint(t), () => stLeave(stNext));
 }
@@ -4138,7 +4197,7 @@ function stDeal(t) {
 }
 // payday: coins fly into your money; it is not a card
 function stPay(t) {
-  $("stCap").textContent = t.card.cap || "Payday"; ST.cur = null; $("stHand").hidden = true; $("stRes").innerHTML = "";
+  $("stCap").textContent = t.card.cap || "Payday"; ST.cur = null; $("stHand").hidden = true; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = "";
   const c = t.card;
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-banner st-fade">${coinSVG(c.amt)}<h3>${esc(c.title)}</h3>${c.text ? `<div class="st-ln">${esc(c.text)}</div>` : ""}</div>`;
   stOpened(t);
@@ -4151,18 +4210,29 @@ function stPay(t) {
 }
 // on a short screen a long die result can run behind the decks: shrink the card on the table just enough to make room
 function stRoom() {
-  const sl = $("stSlot"), res = $("stRes"), bot = document.querySelector("#stg .st-bot"); if (!res.textContent.trim() || sl.classList.contains("wide")) return;
-  const rb = Math.max(res.getBoundingClientRect().bottom, ...[...res.querySelectorAll("*")].map(e => e.getBoundingClientRect().bottom));
-  const over = rb - Math.min(bot.getBoundingClientRect().top > sl.getBoundingClientRect().top ? bot.getBoundingClientRect().top : Infinity, $("stStage").getBoundingClientRect().bottom) + 6; if (over <= 0) return; // on a wide screen the decks are beside the card, not under it
-  const w = sl.getBoundingClientRect().width; sl.style.width = Math.max(150, w - over / 1.4 * 1.15) + "px";
+  const res = $("stRes"), n = res && res.querySelector(".st-need"), sl = $("stSlot"); if (!n) return;
+  res.style.height = res.style.transform = res.style.overflow = ""; n.style.fontSize = "";
+  // a ticked slip is shorter than a card: the die sits just under it, with room to grow, not at the foot of the empty space
+  const slip = sl.querySelector(".st-chosen");
+  if (slip) { const gap = sl.getBoundingClientRect().bottom - slip.getBoundingClientRect().bottom - 14; if (gap > 0) { res.style.transform = `translateY(${-gap}px)`; res.style.overflow = "visible"; return; } }
+  let f = parseFloat(getComputedStyle(n).fontSize);
+  while (res.scrollHeight > res.clientHeight + 1 && f > 12) { f -= 0.5; n.style.fontSize = f + "px"; }
+  if (res.scrollHeight <= res.clientHeight + 1) return;
+  // a rare long result: the card gives way rather than any text being hidden
+  const bot = document.querySelector("#stg .st-bot"); res.style.height = "auto";
+  if (sl.classList.contains("wide")) return;
+  const lim = bot.getBoundingClientRect().top > sl.getBoundingClientRect().top ? bot.getBoundingClientRect().top : $("stStage").getBoundingClientRect().bottom;
+  const over = res.getBoundingClientRect().bottom - lim + 4; if (over <= 0) return;
+  const w = sl.getBoundingClientRect().width; sl.style.width = Math.max(150, w - over / 1.4) + "px";
+  if (!stRoom.again) { stRoom.again = 1; requestAnimationFrame(() => { stRoom.again = 0; const o2 = res.getBoundingClientRect().bottom - lim + 4; if (o2 > 0) { const w2 = sl.getBoundingClientRect().width; sl.style.width = Math.max(150, w2 - o2 / 1.4 - 2) + "px"; } }); }
 }
 // a die drops onto the table under the card it belongs to; with no card on the table it sits on its own
 function stRoll(t) {
-  const c = t.card, onCard = !!$("stSlot").querySelector(".st-card");
+  const c = t.card, onCard = !!$("stSlot").querySelector(".st-card") && !(ST.cur && ST.cur.yp && t.yp && ST.cur.yp !== t.yp); // a roll from another part of the year (the asylum decision after a Life card) is not dropped under that card
   const need = `<b>${esc(c.title)}</b>${esc(c.need || "")}`;
   if (onCard) $("stRes").innerHTML = `<div class="st-tray"><button type="button" class="st-die" id="stDie" aria-label="Press the stamp to roll the die">${stStampSVG(0)}</button><span class="st-need" id="stNeed">${need}</span></div>`;
   if (onCard) requestAnimationFrame(stRoom);
-  else { ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-mat st-fade"><h3>${esc(c.title)}</h3><button type="button" class="st-die" id="stDie" aria-label="Press the stamp to roll the die">${stStampSVG(0)}</button><div class="st-need" id="stNeed">${esc(c.need || "")}</div></div>`; }
+  else { const cap = { ho: "The Home Office", move: "Your move", life: "Life happens", rule: "April · the rules change", court: "The courts" }[t.yp]; if (cap) $("stCap").textContent = cap; ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-mat st-fade"><h3>${esc(c.title)}</h3><button type="button" class="st-die" id="stDie" aria-label="Press the stamp to roll the die">${stStampSVG(0)}</button><div class="st-need" id="stNeed">${esc(c.need || "")}</div></div>`; }
   $("stDie").addEventListener("click", e => { e.stopPropagation(); stDo("die"); });
   stWant("die", "Press the stamp to roll", () => {
     const d = $("stDie"), col = c.good ? "#1f7a3a" : "#c8102e";
@@ -4175,6 +4245,20 @@ function stRoll(t) {
       stRefresh(); requestAnimationFrame(stRoom); ST.rolled = true; setTimeout(stAfter, 250);
     };
     if (stStill()) return land();
+    // under a card the stamp is small: it lifts to the middle of the table, stamps there at full size, then goes back with the result
+    if (onCard) {
+      const r0 = d.getBoundingClientRect(), sr = $("stSlot").getBoundingClientRect(), W = Math.round(Math.min(170, sr.width * .62)), cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
+      const f = document.createElement("div"); f.className = "st-bigdie"; f.innerHTML = stStampSVG(0);
+      Object.assign(f.style, { left: cx - W / 2 + "px", top: cy - W / 2 + "px", width: W + "px", height: W + "px" });
+      $("stg").appendChild(f); d.style.visibility = "hidden";
+      const home = `translate(${r0.left + r0.width / 2 - cx}px,${r0.top + r0.height / 2 - cy}px) scale(${r0.width / W})`;
+      const back = () => f.animate([{ transform: "none" }, { transform: home }], { duration: 280, easing: "ease-in" }).onfinish = () => { f.remove(); d.style.visibility = ""; land(); };
+      f.animate([{ transform: home }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3,1.3,.5,1)" }).onfinish = () => {
+        f.animate([{ transform: "none" }, { transform: "translateY(-18px)", offset: .2 }, { transform: "translateY(8px) scaleY(.9)", offset: .45 }, { transform: "translateY(-6px)", offset: .6 }, { transform: "translateY(4px) scaleY(.95)", offset: .8 }, { transform: "none" }], { duration: 700, easing: "ease-in-out" });
+        let k = 0; const tick = () => { if (k++ < 9) { f.innerHTML = stStampSVG(1 + Math.floor(Math.random() * 6)); setTimeout(tick, 75); } else { f.innerHTML = stStampSVG(c.die, col); try { navigator.vibrate?.(30); } catch (e) {} setTimeout(back, 650); } }; tick();
+      };
+      return;
+    }
     d.classList.add("tumble"); let k = 0; const tick = () => { if (k++ < 9) { d.innerHTML = stStampSVG(1 + Math.floor(Math.random() * 6)); setTimeout(tick, 75); } else land(); }; tick();
   });
 }
@@ -4210,7 +4294,7 @@ function stOpenFolder(then) {
 function stIntro(p) {
   const r = p.route, inc = p.income;
   const lawyer = r.legalAid ? "You have a legal aid lawyer, so the claim and any appeal cost you nothing. You do not yet know whether they are any good." : "Next you choose a lawyer, or a free chatbot instead. You will not know whether a lawyer is any good until a card reveals them.";
-  $("stCap").textContent = "Your case file"; ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").classList.add("wide");
+  $("stCap").textContent = "Your case file"; ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.add("wide");
   const ico = k => `<i class="cf-i" aria-hidden="true">${CF_ICON[k]}</i>`;
   const hhTxt = p.hh > 1 ? (p.routeKey === "spouse" ? "Your two children apply with you: every Home Office fee is paid three times. Your British partner pays nothing." : p.routeKey === "asylum" ? "Your partner and two children are dependants on your claim." : "A partner and two children: every Home Office fee is paid four times.") : "";
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet case folder st-fade"><div class="cf-tabrow"><span class="cf-tab">Home Office${humans() > 1 ? " · " + esc(p.name) : ""}</span></div><div class="cf-body">${CF_CLIP}
@@ -4237,7 +4321,7 @@ function stHand() {
     const r = d ? `you are ${d[1]} short` : na ? na[1] : full ? "your Sanity is full" : o.v === "jr" && p.jrUsed ? "you have used your one judicial review" : poor ? `${m[1]}: you are ${fmt(cost - p.money)} short` : !m && det && det.length < 90 ? det.replace(/\.$/, "").replace(/^./, x => x.toLowerCase()) : "";
     return esc(o.label.replace(/\s*\(.*\)\s*$/, "")) + (r ? ` (${esc(r)})` : ""); };
   const capT = ST_ASKCAP[req.key] || (String(req.key).startsWith("life:") ? "Life happens" : "Your choice");
-  $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; ST.cur = null;
+  $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; ST.cur = null;
   const h = $("stHand"); h.hidden = false;
   h.innerHTML = `<div class="st-cap">${esc(capT)}</div><p class="st-prompt">${esc(req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cant.length ? `<p class="st-cant">Not possible this year: ${cant.map(why).join(" · ")}.</p>` : ""}<div class="st-grid">${can.map(handCardHTML).join("")}</div>`;
   h.insertAdjacentHTML("beforeend", `<button type="button" class="st-more">More cards below ▾</button>`);
@@ -4288,7 +4372,7 @@ function stPlayed(o, capT) {
   label = label.replace(/\s*\(free\)/, "");
   const col = o.v === "Cheap" ? "#7a5c00" : o.v === "Expensive" ? "#5b2a86" : o.v === "AI" ? "#455a64" : "#b85c00";
   const html = `<div class="card mid st-chosen"><div class="band" style="background:${col}">Your choice</div><div class="t">${esc(label)}</div><div class="x">${esc(o.short || o.detail || "")}</div>${cost ? `<div class="fx"><span class="${cost.startsWith("+") ? "up" : "down"}">${cost.startsWith("+") ? cost : "−" + cost}</span></div>` : ""}</div>`;
-  const t = { choice: true, html, col, label, p: req.p };
+  const t = { choice: true, html, col, label, p: req.p, yp: G.phase };
   $("stCap").textContent = capT; ST.cur = t;
   stPut(t, false, "fade"); stKeep(t);
   stEngine(o.v);
@@ -4309,7 +4393,7 @@ function stSheet(p) {
   const next = G.players.filter(q => !q.ai && !q.out && !q.won);
   const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
   const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK." : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
-  $("stCap").textContent = "The end of " + G.year(); ST.cur = null; $("stRes").innerHTML = ""; $("stSlot").classList.add("wide");
+  $("stCap").textContent = "The end of " + G.year(); ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.add("wide");
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}${stTicket(p)}</div>`;
   stFitSheet();
   { const sh = $("stSlot").querySelector(".st-sheet"), d = sh.querySelector("details.more"); if (d) sh.appendChild(d); }
@@ -4341,7 +4425,7 @@ function stMenu() {
 function stRender() {
   stShow(); if (coachI >= 0) endCoach();
   ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; ST.trackYr = null; ST.rolled = false; $("stTrack").innerHTML = ""; stCourt(null);
-  $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
+  $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
   stNext();
 }
 
