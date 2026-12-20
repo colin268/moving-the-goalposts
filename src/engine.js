@@ -423,19 +423,20 @@ G.variant = function (p, c) {
   }
   const asylumNow = p.routeKey === "asylum" && !p.won && p.stage < p.route.stages.length - 1;
   const pending = p.pending || p.skip > 0;
+  const claim = !!(p.route.legalAid && p.stage === 0), noJob = !claim && !this.working(p); // claim: still waiting on the asylum claim; noJob: a refugee who has not found work
   let alt = null;
   switch (c.id) {
     case "r_genuine": { const s = this.stageOf(p); alt = p.routeKey === "spouse" && s && !s.cit ? "Your relationship is “not genuine” because you met online." : "Your reasons are “not credible”. Nobody says which reasons."; break; }
     case "r_ai_summary": alt = p.routeKey === "asylum" ? "An AI summary of your interview gave the wrong country. Nobody read the transcript." : "An AI summary of your bank statements found money you do not have, and missed the money you do."; break;
-    case "good_promotion": if (!this.working(p)) alt = "A café offers you a job. An asylum seeker may only ask to work after a year, and then only in a degree-level job, so you say no. Nothing happens."; break;
+    case "good_promotion": if (claim) alt = "A café offers you a job. An asylum seeker may only ask to work after a year, and then only in a degree-level job, so you say no. Nothing happens."; else if (noJob) alt = "You haven’t found a job yet, so there is nothing to be promoted in. Nothing happens."; break;
     case "good_employer": case "good_payrise": if (!this.working(p)) alt = "You don’t have an employer. Nothing happens."; break;
-    case "ch_overtime": if (!this.working(p)) alt = "Not for you: you cannot work while your asylum claim is pending. Nothing happens."; break;
+    case "ch_overtime": if (claim) alt = "Not for you: you cannot work while your asylum claim is pending. Nothing happens."; else if (noJob) alt = "Not for you: you haven’t found a job yet. Nothing happens."; break;
     case "bad_3c": if (!pending) alt = "You have no application pending, so your leave is not being extended by one. Nothing happens. This time."; break;
     case "bad_funeral": if (asylumNow) alt = "You fled that country. You cannot go back without losing your protection. Lose 3 Sanity."; break;
-    case "bad_evisa": case "bad_evisa_photo": if (!this.working(p)) alt = "You don’t have an eVisa yet. Nothing happens."; break;
-    case "bad_dvla": if (!this.working(p)) alt = "You don’t have a driving licence to revoke. Nothing happens."; break;
-    case "bad_rent": if (!this.working(p)) alt = "You live in Home Office accommodation, so there is no landlord to check you. There is mould. Lose 1 Sanity."; break;
-    case "bad_portal": if (!this.working(p)) alt = "An asylum claim is free, so there is nothing to pay. Nothing happens."; break;
+    case "bad_evisa": case "bad_evisa_photo": if (claim) alt = "You don’t have an eVisa yet. Nothing happens."; else if (noJob && c.id === "bad_evisa_photo") alt = "No employer is checking your eVisa yet, because you haven’t found a job. Nothing happens."; break;
+    case "bad_dvla": if (claim) alt = "You don’t have a driving licence to revoke. Nothing happens."; break;
+    case "bad_rent": if (claim) alt = "You live in Home Office accommodation, so there is no landlord to check you. There is mould. Lose 1 Sanity."; break;
+    case "bad_portal": if (claim) alt = "An asylum claim is free, so there is nothing to pay. Nothing happens."; else if (noJob) alt = "You have nothing to pay the Home Office this year. Nothing happens."; break;
     case "g_nrpf": if (this.permanent(p)) alt = "The letter imposes a condition of no recourse to public funds. It doesn’t apply to you. Nobody at the council will believe this."; break;
     case "g_shorter": if (this.permanent(p) && !(this.stageOf(p) || {}).asylum) alt = "The letter says your status expires in five years. It doesn’t: it is permanent. Your employer would like to see it in writing."; break;
   }
@@ -570,8 +571,16 @@ G.main = function* () {
   return { winner: this.winner };
 };
 
+// Recognised as a refugee: asylum support ends, and with it the Home Office accommodation
+G.moveOut = function* (p) {
+  if (!p.moveOn || p.out) return;
+  p.moveOn = false;
+  yield { type: "show", p, card: { kind: "Support", id: "move_on", title: "28 days to move out", text: "You have 28 days to leave your Home Office accommodation. Lose 2 Sanity.", line: "You have 28 days to leave your Home Office accommodation.", eff: "−2 Sanity" } };
+  this.sanity(p, -2); this.log(p, "has 28 days to leave Home Office accommodation: loses 2 Sanity.", "bad"); // after the card, so its effect shows on it
+};
 G.turn = function* (p) {
   this.fxDone();
+  yield* this.moveOut(p);
   let it, last = null;
   if (p.cont) { // a case is in the courts: the year still happens, and the hearing comes when its year arrives
     const hearing = p.skip <= 1; p.skip = Math.max(0, p.skip - 1);
@@ -660,6 +669,7 @@ G.turnBody = function* (p) {
   if (p.out || this.over) return;
   this.phase = "ho";
   yield* this.applyStep(p);
+  yield* this.moveOut(p);
   if (p.sponsorDue != null && (p.won || p.stage > this.settleIdx(p))) p.sponsorDue = null;
   if (p.sponsorDue != null && !p.out && p.sponsorDue <= this.round) {
     if (p.money >= 1) { this.pay(p, 1, "finding a new sponsor"); p.noIncome += 1; p.noIncomeWhy = "Between sponsors, your wages stopped."; this.log(p, "finds a new sponsor."); }
@@ -968,7 +978,7 @@ G.decide1 = function* (p, pri) {
     if (c.kind === "Refused") {
       if (c.paperwork && p.lawyer.type === "Excellent") {
         if (!p.revealed) { p.crookJust = null; yield* this.reveal(p); if (yield* this.crookStops(p, c)) return; }
-        c.overruled = "Your Excellent lawyer had already sent the missing document. The refusal is withdrawn: draw again.";
+        c.overruled = "Your lawyer had already sent the missing document. The refusal is withdrawn: draw again.";
         this.log(p, "the Excellent lawyer had already sent the missing document: draws again.", "good"); refuse = false; continue;
       }
       if (p.prepared) {
@@ -1017,7 +1027,7 @@ G.grant = function (p, c) {
   const s = this.stageOf(p);
   p.passport = false;
   this.log(p, `is granted ${s.asylum ? "refugee status" : s.review ? "continued protection at the safe return review" : s.cit ? "British citizenship" : s.settle ? "settlement" : s.name.replace(/^Switch to /, "a switch to ")}.`, "good");
-  if (s.asylum) { p.refugeeRound = this.round; p.pendingCore = !!p.coreTarget; p.income = 0; p.jobless = true; this.log(p, "is recognised as a refugee: 30 months’ leave and permission to work, but no job yet."); }
+  if (s.asylum) { p.refugeeRound = this.round; p.pendingCore = !!p.coreTarget; p.income = 0; p.jobless = true; p.moveOn = true; this.log(p, "is recognised as a refugee: 30 months’ leave and permission to work, but no job yet."); }
   if (s.graduate) { p.income = 4; this.log(p, `gets a Graduate visa and a job: saves ${this.fmt(p.income)} a year.`); }
   if (s.switchWork) { p.income = 6 * (p.hh > 1 ? 1.4 : 1); p.switched = true; this.log(p, `switches to Skilled Worker: saves ${this.fmt(p.income)} a year.`); if (p.studentEarned) { const si = this.settleIdx(p); p.addWait[si] += 5; p.earnedAdd = 5; p.wantEarnedExt = true; } }
   (p.grantYears || (p.grantYears = []))[p.stage] = this.year();
@@ -1347,7 +1357,7 @@ G.life0 = function* (p, c, alt, shown) {
       else this.remove(p, `loses the appeal (rolled ${r}) and is removed from the UK.`);
       break;
     }
-    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Out of their depth" ? `It is your lawyer’s firm. You find a new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer.` : `Not your lawyer’s firm (yours is ${t.toLowerCase()}). Relief.`; if (t === "Out of their depth") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, `it is their firm: new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer, −1 Sanity.`, "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
+    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Out of their depth" ? `It is your lawyer’s firm. You find a new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer.` : `Not your lawyer’s firm. Relief.`; if (t === "Out of their depth") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, `it is their firm: new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer, −1 Sanity.`, "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
     case "bad_nrpf": if (p.routeKey === "asylum" && p.stage === 0) this.sanity(p, -1); else { this.pay(p, 3, "lost job"); this.sanity(p, -1); } break;
     case "bad_legalaid": if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); this.log(p, "gets a new legal aid lawyer (unrevealed)."); } else this.pay(p, 0.5, "lawyer’s fee rise"); break;
     case "good_payrise": if (this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) { this.dropEarnedExt(p); p.addWait[this.settleIdx(p)] = Math.max(0, p.addWait[this.settleIdx(p)] - p.earnedAdd); p.earnedAdd = 0; this.log(p, "now earns over £50,271: back on the five-year route.", "good"); } else if (p.routeKey === "student" && p.studentEarned) { p.studentEarned = false; } else this.gain(p, 3); break;
@@ -1438,7 +1448,7 @@ G.bestCase = function (p) {
   });
   return { total, year: this.v.firstYear + r - 1 };
 };
-G.waitSum = function (p) { return p.addWait.reduce((a, b) => a + Math.min(b, 50), 0) + (p.skip || 0); };
+G.waitSum = function (p) { return p.addWait.reduce((a, b) => a + Math.min(b, 50), 0) + (p.skip || 0) + p.route.stages.reduce((a, s) => a + (s.earnedExt ? s.wait + 1 : 0), 0); }; // an inserted earned-settlement extension counts as added wait
 G.fxDone = function () {
   const t = this.fxT; if (!t) return; this.fxT = null;
   const p = t.p, f = t.ev.fx;

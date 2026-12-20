@@ -997,8 +997,8 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 /* court cards: a brief, folded lengthwise, tied in pink tape */
 #stg .st-face>.card.d-court{background:linear-gradient(90deg,transparent 49.6%,rgba(0,0,0,.06) 50%,transparent 50.4%),#fffefb}
 #stg .st-face>.card.d-court .band{position:relative;overflow:visible}
-#stg .st-face>.card.d-court::before{content:"";position:absolute;top:0;right:34px;width:15px;height:100%;background:#e7a1b5;box-shadow:inset 3px 0 0 rgba(255,255,255,.35),inset -2px 0 0 rgba(120,30,60,.15),0 1px 2px rgba(0,0,0,.25);z-index:2;pointer-events:none}
-#stg .st-face>.card.d-court .band::after{content:"";position:absolute;right:16px;top:26px;width:52px;height:46px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 46'%3E%3Cg fill='none' stroke='%23e7a1b5' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M26 16c-6-9-18-12-20-6s10 9 20 6zM26 16c6-9 18-12 20-6s-10 9-20 6z'/%3E%3Cpath d='M24 18l-9 24M28 18l8 24'/%3E%3C/g%3E%3Ccircle cx='26' cy='16' r='4' fill='%23d98aa1'/%3E%3C/svg%3E") no-repeat}
+#stg .st-face>.card.d-court::before{content:"";position:absolute;top:0;right:34px;width:15px;height:100%;background:#c4486e;box-shadow:inset 3px 0 0 rgba(255,255,255,.35),inset -2px 0 0 rgba(120,30,60,.15),0 1px 2px rgba(0,0,0,.25);z-index:2;pointer-events:none}
+#stg .st-face>.card.d-court .band::after{content:"";position:absolute;right:16px;top:26px;width:52px;height:46px;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 46'%3E%3Cg fill='none' stroke='%23c4486e' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M26 16c-6-9-18-12-20-6s10 9 20 6zM26 16c6-9 18-12 20-6s-10 9-20 6z'/%3E%3Cpath d='M24 18l-9 24M28 18l8 24'/%3E%3C/g%3E%3Ccircle cx='26' cy='16' r='4' fill='%23a3355a'/%3E%3C/svg%3E") no-repeat}
 #stg .st-face>.card.d-court .t,#stg .st-face>.card.d-court .x{padding-right:58px}
 
 /* the year sheet is a ledger: what each sum was for, dotted leaders, amounts to the right */
@@ -1052,12 +1052,29 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 #stg .st-face:has(>.card.st-chosen){box-shadow:none;background:transparent}
 #stg .st-face>.card.st-chosen{bottom:auto;padding-bottom:12px;box-shadow:0 2px 0 #ddd5bf,0 8px 18px rgba(0,0,0,.35)}
 @media (min-width:900px) and (min-height:560px){#stg .st-hand.st-formh .st-grid{max-width:520px;zoom:1.15}#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack){zoom:1}}
+
+/* menu buttons stay on one row; the quit confirmation is short enough not to wrap */
+#stg .st-mnb .st-acts{flex-wrap:nowrap}
+#stg .st-mnb .st-acts button{flex:1 1 0;min-width:0;white-space:nowrap;padding:8px 6px;font-size:13.5px;text-align:center}
+
+/* the settlement or citizenship year, when it falls after the game ends: written just past the end flag */
+#stg .st-trackw{position:relative}
+#stg .st-beyond{position:absolute;right:0;top:100%;margin-top:2px;font:11px/1 "Special Elite",ui-monospace,monospace;color:#c8102e;white-space:nowrap}
+
+/* the gold "tap here" frame goes round the ticked slip itself, not the empty card-sized space behind it */
+#stg .st-slot.act .st-card:not(.down) .st-face:has(>.card.st-chosen){box-shadow:none;animation:none}
+#stg .st-slot.act .st-face>.card.st-chosen{box-shadow:0 0 0 4px #ffd166,0 10px 30px rgba(0,0,0,.45);animation:stglow 1.6s infinite}
+
+/* lawyer screens: the two piles always sit side by side; a tick row above the piles is headed as a form, a row below them as the alternative */
+#stg .st-hand:not(.st-formh) .st-grid .hcard.st-stack{grid-column:auto!important;width:100%!important;justify-self:stretch!important}
+#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack):first-child::before{content:"FORM YC1 \00B7  TICK ONE BOX, OR DRAW A NEW LAWYER"}
+#stg .st-trackw.has-beyond{margin-bottom:13px}
 </style>
 </head>
 <body>
 <header>
   <h1>Moving the Goalposts<small>The UK immigration game<span class="sep"> · </span><span class="nowrap">by <a class="fmby" href="https://freemovement.org.uk/?utm_source=goalposts&utm_medium=referral&utm_campaign=moving_the_goalposts&utm_content=byline" target="_blank" rel="noopener"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAABVCAYAAACRpDfnAAAr3klEQVR42u19eZicVZX+e6qqEyAhIYQkIBAYMWwSQAE1CCiKKIgwrCqioKKiouPgNhNFHQRUBp3nN27DD2QXBVmGXdnBIESUVWJYgsoSlrBlT3dXfe/88Z2TOn35vqqvqrq6O537Pk893V1ddb97zz33bPfcc4GIjkGyrD9PY4o9SIq+9y8kaySn6t8SKRYRERERETEIypekkJxJchXJxSSn6f/eTHIFyedIrqufq0SqRUREREREdK6AS/rzWvV+r9S/J5N8TN+71j4XERERERERMXje71s1zEyS79f/Xc06PqLvbUjy/5F8t1feERERERERES0qYP15JcmE5J/179lO+d6p772F5CP63nZRAUdERERERHSmfGeRrKpifRfJ3fX3GsnlGorei+Qr+v416jn3RCpGRERERES0r4BvU8V6C8kpmnBlCvnrJA8m2a9/ryC5faReREREREREe8q3oj8/6kLNn9dQtHm/K0hepn8n+vMg/d5hJI/W32MYOiIiIiIiooDyFX1NJfm8KteE5LOBsrWfVVXIP9EQ9R36/qVemUdEREREREQU834vcQqWgdKl84QTDUH/Jfjce7SdcqRqREREREREMeX7SVWk/Q2Ubxb6VClfFJVvREREREREMeVrSVdv0v3dakGl671h85bvITnRwtmRuhEREREREdnK16pdTSW5wCnUdmDfe1f0giMiIiIiIhooX/VU1yE5J2PftxWYx7yI5IbafvSAIyIiItZCxCMwzT1fAhAAvwHwdgBVAO16rYn+/L2IvEyyLCKMlI6IiIiICjjCKV8RSVTZXgzgAFW+nRwbMmV7s/6M3m9ERERERIRXvhp2HkvyuoyMZ3a4//uA7ifHJKyIiIiIiAhVvlZoYwzJ693xocHGNqbsI9UjIiIiIqLyrV8xeFkXlK8lb90QlW9ERETE2o2oAAaiLCI1AGcAOARAP4Bu3Fp0TqR/REREREQEBlS5+kYXw86JesE76bPiGeCIiIiI6AGv3cpXRKp6W9HJ6DzbOQ81pFnVh+rfMQErIiIiIirgtVb5llX5boU0NJwoXaSL9L7BHh9ZMCIiIiJibVS+dtxoHMn7O6xyVTQB6xp7dpyBiIiIiOgBr43KV5yXexGAnVAPEXcDoh7vT/TZUQFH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" alt="Free Movement" width="130" height="23"></a></span></small></h1>
-  <nav><button class="ghost" id="rulesBtn" type="button">How to play</button><button class="ghost" id="factsBtn" type="button">Real figures</button><button class="ghost" id="newBtn" type="button">New game</button></nav>
+  <nav><button class="ghost" id="rulesBtn" type="button">How to play</button><button class="ghost" id="factsBtn" type="button">Real figures</button><button class="ghost" id="newBtn" type="button" hidden>New game</button></nav>
 </header>
 <main>
 <section id="setup">
@@ -1577,19 +1594,20 @@ G.variant = function (p, c) {
   }
   const asylumNow = p.routeKey === "asylum" && !p.won && p.stage < p.route.stages.length - 1;
   const pending = p.pending || p.skip > 0;
+  const claim = !!(p.route.legalAid && p.stage === 0), noJob = !claim && !this.working(p); // claim: still waiting on the asylum claim; noJob: a refugee who has not found work
   let alt = null;
   switch (c.id) {
     case "r_genuine": { const s = this.stageOf(p); alt = p.routeKey === "spouse" && s && !s.cit ? "Your relationship is “not genuine” because you met online." : "Your reasons are “not credible”. Nobody says which reasons."; break; }
     case "r_ai_summary": alt = p.routeKey === "asylum" ? "An AI summary of your interview gave the wrong country. Nobody read the transcript." : "An AI summary of your bank statements found money you do not have, and missed the money you do."; break;
-    case "good_promotion": if (!this.working(p)) alt = "A café offers you a job. An asylum seeker may only ask to work after a year, and then only in a degree-level job, so you say no. Nothing happens."; break;
+    case "good_promotion": if (claim) alt = "A café offers you a job. An asylum seeker may only ask to work after a year, and then only in a degree-level job, so you say no. Nothing happens."; else if (noJob) alt = "You haven’t found a job yet, so there is nothing to be promoted in. Nothing happens."; break;
     case "good_employer": case "good_payrise": if (!this.working(p)) alt = "You don’t have an employer. Nothing happens."; break;
-    case "ch_overtime": if (!this.working(p)) alt = "Not for you: you cannot work while your asylum claim is pending. Nothing happens."; break;
+    case "ch_overtime": if (claim) alt = "Not for you: you cannot work while your asylum claim is pending. Nothing happens."; else if (noJob) alt = "Not for you: you haven’t found a job yet. Nothing happens."; break;
     case "bad_3c": if (!pending) alt = "You have no application pending, so your leave is not being extended by one. Nothing happens. This time."; break;
     case "bad_funeral": if (asylumNow) alt = "You fled that country. You cannot go back without losing your protection. Lose 3 Sanity."; break;
-    case "bad_evisa": case "bad_evisa_photo": if (!this.working(p)) alt = "You don’t have an eVisa yet. Nothing happens."; break;
-    case "bad_dvla": if (!this.working(p)) alt = "You don’t have a driving licence to revoke. Nothing happens."; break;
-    case "bad_rent": if (!this.working(p)) alt = "You live in Home Office accommodation, so there is no landlord to check you. There is mould. Lose 1 Sanity."; break;
-    case "bad_portal": if (!this.working(p)) alt = "An asylum claim is free, so there is nothing to pay. Nothing happens."; break;
+    case "bad_evisa": case "bad_evisa_photo": if (claim) alt = "You don’t have an eVisa yet. Nothing happens."; else if (noJob && c.id === "bad_evisa_photo") alt = "No employer is checking your eVisa yet, because you haven’t found a job. Nothing happens."; break;
+    case "bad_dvla": if (claim) alt = "You don’t have a driving licence to revoke. Nothing happens."; break;
+    case "bad_rent": if (claim) alt = "You live in Home Office accommodation, so there is no landlord to check you. There is mould. Lose 1 Sanity."; break;
+    case "bad_portal": if (claim) alt = "An asylum claim is free, so there is nothing to pay. Nothing happens."; else if (noJob) alt = "You have nothing to pay the Home Office this year. Nothing happens."; break;
     case "g_nrpf": if (this.permanent(p)) alt = "The letter imposes a condition of no recourse to public funds. It doesn’t apply to you. Nobody at the council will believe this."; break;
     case "g_shorter": if (this.permanent(p) && !(this.stageOf(p) || {}).asylum) alt = "The letter says your status expires in five years. It doesn’t: it is permanent. Your employer would like to see it in writing."; break;
   }
@@ -1724,8 +1742,16 @@ G.main = function* () {
   return { winner: this.winner };
 };
 
+// Recognised as a refugee: asylum support ends, and with it the Home Office accommodation
+G.moveOut = function* (p) {
+  if (!p.moveOn || p.out) return;
+  p.moveOn = false;
+  yield { type: "show", p, card: { kind: "Support", id: "move_on", title: "28 days to move out", text: "You have 28 days to leave your Home Office accommodation. Lose 2 Sanity.", line: "You have 28 days to leave your Home Office accommodation.", eff: "−2 Sanity" } };
+  this.sanity(p, -2); this.log(p, "has 28 days to leave Home Office accommodation: loses 2 Sanity.", "bad"); // after the card, so its effect shows on it
+};
 G.turn = function* (p) {
   this.fxDone();
+  yield* this.moveOut(p);
   let it, last = null;
   if (p.cont) { // a case is in the courts: the year still happens, and the hearing comes when its year arrives
     const hearing = p.skip <= 1; p.skip = Math.max(0, p.skip - 1);
@@ -1814,6 +1840,7 @@ G.turnBody = function* (p) {
   if (p.out || this.over) return;
   this.phase = "ho";
   yield* this.applyStep(p);
+  yield* this.moveOut(p);
   if (p.sponsorDue != null && (p.won || p.stage > this.settleIdx(p))) p.sponsorDue = null;
   if (p.sponsorDue != null && !p.out && p.sponsorDue <= this.round) {
     if (p.money >= 1) { this.pay(p, 1, "finding a new sponsor"); p.noIncome += 1; p.noIncomeWhy = "Between sponsors, your wages stopped."; this.log(p, "finds a new sponsor."); }
@@ -2122,7 +2149,7 @@ G.decide1 = function* (p, pri) {
     if (c.kind === "Refused") {
       if (c.paperwork && p.lawyer.type === "Excellent") {
         if (!p.revealed) { p.crookJust = null; yield* this.reveal(p); if (yield* this.crookStops(p, c)) return; }
-        c.overruled = "Your Excellent lawyer had already sent the missing document. The refusal is withdrawn: draw again.";
+        c.overruled = "Your lawyer had already sent the missing document. The refusal is withdrawn: draw again.";
         this.log(p, "the Excellent lawyer had already sent the missing document: draws again.", "good"); refuse = false; continue;
       }
       if (p.prepared) {
@@ -2171,7 +2198,7 @@ G.grant = function (p, c) {
   const s = this.stageOf(p);
   p.passport = false;
   this.log(p, `is granted ${s.asylum ? "refugee status" : s.review ? "continued protection at the safe return review" : s.cit ? "British citizenship" : s.settle ? "settlement" : s.name.replace(/^Switch to /, "a switch to ")}.`, "good");
-  if (s.asylum) { p.refugeeRound = this.round; p.pendingCore = !!p.coreTarget; p.income = 0; p.jobless = true; this.log(p, "is recognised as a refugee: 30 months’ leave and permission to work, but no job yet."); }
+  if (s.asylum) { p.refugeeRound = this.round; p.pendingCore = !!p.coreTarget; p.income = 0; p.jobless = true; p.moveOn = true; this.log(p, "is recognised as a refugee: 30 months’ leave and permission to work, but no job yet."); }
   if (s.graduate) { p.income = 4; this.log(p, `gets a Graduate visa and a job: saves ${this.fmt(p.income)} a year.`); }
   if (s.switchWork) { p.income = 6 * (p.hh > 1 ? 1.4 : 1); p.switched = true; this.log(p, `switches to Skilled Worker: saves ${this.fmt(p.income)} a year.`); if (p.studentEarned) { const si = this.settleIdx(p); p.addWait[si] += 5; p.earnedAdd = 5; p.wantEarnedExt = true; } }
   (p.grantYears || (p.grantYears = []))[p.stage] = this.year();
@@ -2501,7 +2528,7 @@ G.life0 = function* (p, c, alt, shown) {
       else this.remove(p, `loses the appeal (rolled ${r}) and is removed from the UK.`);
       break;
     }
-    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Out of their depth" ? `It is your lawyer’s firm. You find a new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer.` : `Not your lawyer’s firm (yours is ${t.toLowerCase()}). Relief.`; if (t === "Out of their depth") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, `it is their firm: new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer, −1 Sanity.`, "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
+    case "bad_referred": { const t = yield* this.reveal(p); shown.note = t === "Out of their depth" ? `It is your lawyer’s firm. You find a new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer.` : `Not your lawyer’s firm. Relief.`; if (t === "Out of their depth") { this.hireLawyer(p, "Cheap"); this.sanity(p, -1); this.log(p, `it is their firm: new ${p.route.legalAid ? "legal aid" : "Cheap"} lawyer, −1 Sanity.`, "bad"); } else { this.sanity(p, 1); this.log(p, "it is another firm. +1 Sanity.", "good"); } break; }
     case "bad_nrpf": if (p.routeKey === "asylum" && p.stage === 0) this.sanity(p, -1); else { this.pay(p, 3, "lost job"); this.sanity(p, -1); } break;
     case "bad_legalaid": if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); this.log(p, "gets a new legal aid lawyer (unrevealed)."); } else this.pay(p, 0.5, "lawyer’s fee rise"); break;
     case "good_payrise": if (this.isSW(p) && p.earnedAdd && p.stage <= this.settleIdx(p)) { this.dropEarnedExt(p); p.addWait[this.settleIdx(p)] = Math.max(0, p.addWait[this.settleIdx(p)] - p.earnedAdd); p.earnedAdd = 0; this.log(p, "now earns over £50,271: back on the five-year route.", "good"); } else if (p.routeKey === "student" && p.studentEarned) { p.studentEarned = false; } else this.gain(p, 3); break;
@@ -2592,7 +2619,7 @@ G.bestCase = function (p) {
   });
   return { total, year: this.v.firstYear + r - 1 };
 };
-G.waitSum = function (p) { return p.addWait.reduce((a, b) => a + Math.min(b, 50), 0) + (p.skip || 0); };
+G.waitSum = function (p) { return p.addWait.reduce((a, b) => a + Math.min(b, 50), 0) + (p.skip || 0) + p.route.stages.reduce((a, s) => a + (s.earnedExt ? s.wait + 1 : 0), 0); }; // an inserted earned-settlement extension counts as added wait
 G.fxDone = function () {
   const t = this.fxT; if (!t) return; this.fxT = null;
   const p = t.p, f = t.ev.fx;
@@ -2666,7 +2693,7 @@ const SRC = {
   belfast: ["Free Movement newsletter #125, June 2026", "https://freemovement.org.uk/free-movement-weekly-immigration-newsletter-125/"],
   aiHO: ["The Home Office’s use of AI in asylum decisions (Free Movement)", "https://freemovement.org.uk/cost-of-efficiency-ai-in-asylum-decisions/"],
   hoxha: ["Free Movement: Upper Tribunal reaffirms Tanveer Ahmed as AI makes forged documents easier to produce (October 2026)", "https://freemovement.org.uk/tanveer-ahmed-ai-makes-forged-documents-easier/", 1],
-  toolkit: ["Free Movement: Free Movement Toolkit now available for immigration law research (June 2026)", "https://freemovement.org.uk/fm-toolkit-available-immigration-law-research/"],
+  toolkit: ["Free Movement: Toolkit now available for immigration law research (June 2026)", "https://freemovement.org.uk/fm-toolkit-available-immigration-law-research/"],
   budget26: ["2026 Budget brings lower salary thresholds and reprieve for some graduates (Free Movement, November 2026)", "https://freemovement.org.uk/2026-budget-salary-thresholds-graduates/", 1],
   suitability: ["Suitability refusals: criminal convictions, public good, character, conduct and associations (Free Movement, June 2026)", "https://freemovement.org.uk/suitability-refusal-criminal-convictions-public-good-character-conduct-associations/"],
   naturalisation: ["Applying for British citizenship by naturalisation (Free Movement, July 2026)", "https://freemovement.org.uk/naturalisation-as-a-british-citizen/"],
@@ -2897,7 +2924,7 @@ function nextApply(p) {
   return left > 50 ? `${st.name}: never` : left + after === 0 ? `You can apply for ${st.name}` : `Next: ${st.name}, ${G.year() + after + left}`;
 }
 function nowAction() {
-  if (!req) return ["Game over", humans() > 1 ? "Scroll down to see how everyone did." : "Scroll down to see how you did, and how it compares with reality."];
+  if (!req) return ["Finished", humans() > 1 ? "Scroll down to see how everyone did." : "Scroll down to see how you did, and how it compares with reality."];
   const p = req.p;
   if (req.type === "intro") return humans() > 1 ? [`Pass the device to ${p.name}`, `${p.name}: read your case file, then tap the red button.`] : ["Read your case file", `Then tap the red button at the bottom.`];
   if (req.type === "turnStart") return [`Pass the device to ${p.name}`, "Then tap “Start my year”."];
@@ -2963,7 +2990,7 @@ function statusBar() {
   if (lastBar && lastBar.p === p && req && req.type !== "turnEnd") { const dm = p.money - lastBar.money, ds = p.sanity - lastBar.sanity; if (Math.abs(dm) > 0.0005) flash += `<em class="${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${fmt(Math.abs(dm))}</em>`; if (ds) flash += `<em class="${ds > 0 ? "up" : "down"}">${ds > 0 ? "+" : "−"}${Math.abs(ds)} Sanity</em>`; }
   lastBar = { p, money: p.money, sanity: p.sanity };
   const col = p.sanity > 6 ? "#5cc47a" : p.sanity > 3 ? "#ffb347" : "#ff6b6b";
-  b.innerHTML = `<div class="sb1">${humans() > 1 && !G.over ? `<span class="sbwho">${esc(p.name)}</span>` : ""}<span><b>${G.over ? "Game over" : G.year()}</b>${G.over ? "" : ` · year ${G.round} of ${G.v.years}`}</span>${G.over && humans() > 1 ? "" : `<span>£<b>${fmt(p.money).replace("£", "")}</b></span><span>Sanity <b style="color:${col}">${p.sanity}</b>/10</span>${p.lawyer ? `<span>Lawyer <b>${esc(p.lawyer.pile === "AI" ? "chatbot" : p.revealed && !lawyerSealed(p) ? p.lawyer.type : "?")}</b></span>` : ""}<span class="sbgoal">${esc(nextApply(p))}</span>`}${flash ? `<span class="flash">${flash}</span>` : ""}</div>
+  b.innerHTML = `<div class="sb1">${humans() > 1 && !G.over ? `<span class="sbwho">${esc(p.name)}</span>` : ""}<span><b>${G.over ? "Finished" : G.year()}</b>${G.over ? "" : ` · year ${G.round} of ${G.v.years}`}</span>${G.over && humans() > 1 ? "" : `<span>£<b>${fmt(p.money).replace("£", "")}</b></span><span>Sanity <b style="color:${col}">${p.sanity}</b>/10</span>${p.lawyer ? `<span>Lawyer <b>${esc(p.lawyer.pile === "AI" ? "chatbot" : p.revealed && !lawyerSealed(p) ? p.lawyer.type : "?")}</b></span>` : ""}<span class="sbgoal">${esc(nextApply(p))}</span>`}${flash ? `<span class="flash">${flash}</span>` : ""}</div>
   ${yearSteps()}<div class="sb2">${act ? `<button type="button" class="act" id="sbGo">▶ ${esc(act)}</button>` : ""}</div>`;
   document.documentElement.style.setProperty("--sbh", b.offsetHeight + "px");
 }
@@ -3067,7 +3094,7 @@ function statusLine(p) {
   if (p.routeKey === "asylum") return ["Refugee status: 30-month grants, each one reviewed", "ok"];
   if (left > 5) return ["Permission to stay, renewed as you go", "ok"];
   if (left === 0 && p.idle >= 1) return ["Permission to stay: ends this year", "wait"];
-  return [`Permission to stay until ${G.year() + after + left}`, "ok"];
+  return [`Permission to stay until ${G.year() + after + left + 1}`, "ok"];
 }
 function fxHTML(c, meta) {
   const f = meta && meta.fx; if (!f || !f.done) return "";
@@ -3077,6 +3104,7 @@ function fxHTML(c, meta) {
   if (f.years) parts.push([(f.years > 0 ? "+" : "−") + Math.abs(f.years) + (Math.abs(f.years) === 1 ? " year" : " years") + " to wait", f.years < 0]);
   if (f.out) parts.push([meta.p && meta.p.removed ? "Removed" : "You leave the UK", false]);
   // cards whose effect lands later (a missed income, a dearer next fee) must not say "No change for you", unless the card is not for your route
+  if (c.id === "rule_earned" && G && G.v.extendedIn) parts.push([`The game now runs to ${G.v.firstYear + G.v.years - 1}`, false]);
   if (!parts.length && !c.alt && !/Not your route/.test(c.text || "")) return c.keep ? `<div class="fx none">Kept for later</div>` : "";
   if (!parts.length) return (c.kind === "Rule" || c.kind === "Good" || c.kind === "Bad") && !c.keep ? `<div class="fx none">No change for you</div>` : c.keep ? `<div class="fx none">Kept for later</div>` : "";
   return `<div class="fx">${parts.map(([t, g]) => `<span class="${g ? "up" : "down"}">${esc(t)}</span>`).join("")}</div>`;
@@ -3222,7 +3250,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null, newTurn = false, hoSeen = false;
-const SAVE_KEY = "mtg_save_v110"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v111"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
@@ -3239,7 +3267,7 @@ function settle() { // move through anything that needs no decision; stop at a r
 }
 function begin(setup, seed, answers) {
   S = { setup, seed, answers: [] }; table = []; turnStart = null;
-  G = new LTR.Game({ seed, players: setup.players });
+  G = new LTR.Game({ seed, players: setup.players }); $("newBtn").hidden = false;
   req = G.advance();
   if (req && req.p) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: 0, law: 0, wages: 0, sanity: req.p.sanity, logFrom: 0 };
   if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), fx: req.fx, p: req.p });
@@ -3414,7 +3442,7 @@ $("newBtn").addEventListener("click", () => {
   if (G && req && Date.now() - newArmed > 4000) { newArmed = Date.now(); const b = $("newBtn"), t = b.textContent; b.textContent = "Tap again to abandon this game"; setTimeout(() => { b.textContent = t; }, 4000); return; }
   newArmed = 0; $("newBtn").textContent = "New game";
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-  G = null; req = null; const j = $("jump"); if (j) j.classList.remove("show"); endCoach(); $("game").style.display = "none"; $("setup").style.display = ""; statusBar(); window.scrollTo(0, 0); drumStart(); });
+  G = null; req = null; $("newBtn").hidden = true; const j = $("jump"); if (j) j.classList.remove("show"); endCoach(); $("game").style.display = "none"; $("setup").style.display = ""; statusBar(); window.scrollTo(0, 0); drumStart(); });
 $("breakBtn").addEventListener("click", () => { $("breakDlg").close(); const t = $("reveal") || $("desk").querySelector(".ask") || $("desk").querySelector(".next"); if (t) scrollToEl(t, true); });
 function openTop(d) { showNear(d); const i = d.querySelector(".in"); if (i) i.scrollTop = 0; const h = d.querySelector("h2"); if (h) { if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
 $("rulesBtn").addEventListener("click", () => openTop($("rules")));
@@ -3456,7 +3484,7 @@ addEventListener("scroll", () => handHint(), { passive: true });
 function render() { if (G && req) return stRender(); stHide(); legacyRender(); }
 function legacyRender() {
   const v = G.v, end = v.years;
-  $("round").textContent = G.over ? "Game over" : "Year " + G.round + " of " + end;
+  $("round").textContent = G.over ? "Finished" : "Year " + G.round + " of " + end;
   $("track").style.setProperty("--n", end);
   $("track").innerHTML = Array.from({ length: end }, (_, i) => { const n = i + 1; return `<div class="${n < G.round ? "past" : n === G.round ? "now" : ""}${n === end ? " end" : ""}${n > 10 ? " added" + (G.round === G.earnedRound ? " fresh" : "") : ""}">${v.firstYear + i}<small>${n === end ? "last year" : "year " + n}</small></div>`; }).join("");
   $("ruleNow").textContent = `${G.feeIdx > 1.001 ? "Fees are now " + Math.round((G.feeIdx - 1) * 100) + "% above 2026 levels" : "Fees are at 2026 levels"}${G.ihsIdx > 1 ? "; the health surcharge is up two thirds" : ""}${G.finreq > 5 && G.players.some(q => !q.ai && q.routeKey === "spouse") ? "; partners must hold £10,000" : ""}${G.deletedRoute ? "; the " + G.routes[G.deletedRoute].name + " route is deleted this year" : ""}.`;
@@ -3556,7 +3584,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 function deckHTML() {
   const all = LTR.HOME_OFFICE, cnt = k => all.filter(c => c.kind === k).length, tot = all.length;
   const seg = [["Granted", "grant", "#1f7a3a"], ["Refused", "refuse", "#c8102e"], ["Delay", "delay", "#b85c00"], ["Lawyer", "depend on your lawyer", "#37474f"]];
-  return `<div class="chartbox"><h3>How ${G.players.filter(p => !p.ai).length > 1 ? "the" : "your"} applications were decided</h3><p class="note2">Every decision was a card drawn from a shuffled deck of ${tot}. None of them looks at your case.</p>
+  return `<div class="chartbox"><h3>What was in the Home Office deck</h3><p class="note2">Every decision was a card drawn from a shuffled deck of ${tot}. None of them looks at your case.</p>
   <div class="comp" role="img" aria-label="Home Office deck: ${seg.map(s => cnt(s[0]) + " " + s[1]).join(", ")}">${seg.map(s => `<span style="flex:${cnt(s[0])};background:${s[2]}" title="${cnt(s[0])} cards ${s[1]}"></span>`).join("")}</div>
   <p class="complbl">${seg.map(s => `<span><i style="background:${s[2]}"></i>${cnt(s[0])} ${s[1]}</span>`).join("")}</p></div>`;
 }
@@ -3724,8 +3752,8 @@ function endHTML() {
   else if (me.wentHome) doc = `<div class="doc cert"><div class="dk">Certificate of award</div><p class="dt">Master of Science</p><p>This is to certify that ${me.name === "You" ? "<b>you</b> have" : `<b>${esc(me.name)}</b> has`} been awarded the degree of Master of Science.</p><p class="small">You came to study, and you did.${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? ` You paid ${tot} to the Home Office and lawyers along the way.` : ""} Most international students go home after their course.</p></div>`;
   else if (me.gradExpired) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>Home</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">A UK degree, a Graduate visa and ${tot} spent. Nobody would sponsor you in time.</p></div>`;
   else if (me.out) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">You spent ${tot} over ${yrs} years${me.leftAccused ? " before you were accused of cheating on an English test and left rather than fight it" : " before you ran out of Sanity"}.</p></div>`;
-  else doc = `<div class="doc letter waiting"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}.` : ""}</p>${me.routeKey === "asylum" ? `<p>${me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;
-  return `<div class="end"><h2>${esc(head)}</h2>${hs.length === 1 ? doc : ""}<p>The Home Office thanks you for your contribution.</p>
+  else doc = `<div class="doc letter waiting"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}${G.citizenshipYear(me) < 9999 ? `, and on citizenship in or around ${G.citizenshipYear(me)}` : ""}.` : ""}</p>${me.routeKey === "asylum" ? `<p>${me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;
+  return `<div class="end"><h2>${esc(head)}</h2>${hs.length === 1 ? doc : ""}${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? "<p>The Home Office thanks you for your contribution.</p>" : ""}
   ${hs.length > 1 ? "" : `<div class="tiles">${tiles.map(t => `<div><span>${t[0]}</span><b>${t[1]}</b></div>`).join("")}</div>`}
   ${hs.length === 1 ? (() => { const bc = G.bestCase(me); return `<p class="bestcase">The best case on your route, with every application granted first time, no delays and no rule changes: British in <b>${bc.year}</b>, for <b>${fmt(bc.total)}</b> in fees and lawyers${me.hh > 1 ? " for your family" : ""}.${me.won && paidAll < bc.total ? " You paid less than that because some fees were paid for you, or you changed or dropped your lawyer." : ""}</p>`; })() : ""}
   ${deckHTML()}
@@ -3922,7 +3950,19 @@ function stInfoClose() { $("stInf").classList.remove("on"); if (ST.infoFrom && S
 // the year tracker: one segment per year of the game; it re-divides when the game is extended
 function stTrack(p, n) {
   const tr = $("stTrack"), cur = G.round, segs = [...tr.children];
-  $("stTlbl").textContent = `Year ${cur} of ${n}`; $("stYr").setAttribute("aria-label", `${G.year()}, year ${cur} of ${n}`);
+  $("stTlbl").textContent = `Year ${cur} of ${n}`;
+  { // when settlement or citizenship now falls after the game ends, say so beyond the end flag
+    let tag = ""; const last = G.v.firstYear + G.v.years - 1, si = G.settleIdx(p);
+    const st = p.route.stages[p.stage], left = st ? Math.max(0, G.waitNeeded(p) - p.waited) : 0; // the same year the caption gives as "Next:"
+    if (!p.won && !p.out && !p.convictBar && st && !st.asylum && left <= 50) {
+      let y = 0, what = "";
+      if (st.settle || st.cit) { y = G.year() + left; what = st.settle ? "Settlement" : "Citizenship"; }
+      else if (si >= 0 && p.stage < si) { y = G.year() + G.yearsToSettle(p, false); what = "Settlement"; }
+      if (y > last) tag = `${what} ${y} →`;
+    }
+    let b = $("stBeyond"); if (!b) { b = document.createElement("span"); b.id = "stBeyond"; b.className = "st-beyond"; $("stTlbl").parentNode.appendChild(b); }
+    b.textContent = tag; b.hidden = !tag; b.parentNode.classList.toggle("has-beyond", !!tag);
+  } $("stYr").setAttribute("aria-label", `${G.year()}, year ${cur} of ${n}`);
   if (segs.length > n || !segs.length) { tr.innerHTML = ""; for (let i = 0; i < n; i++) tr.appendChild(Object.assign(document.createElement("i"), {})); }
   else if (segs.length < n) { // the goalposts move: new years push in from the right and everything else shrinks
     for (let i = segs.length; i < n; i++) { const e = document.createElement("i"); e.className = "st-new"; tr.appendChild(e); }
@@ -3966,6 +4006,7 @@ function stFaceHTML(t) {
   let h = cardHTML(t.card, false, true, t).replace('<div class="card', `<div${wm ? ` style="--wm:${esc(wm)}"` : ""}${ref ? ` data-ref="Our ref: ${esc(ref)}"` : ""} class="card${dk ? " d-" + dk : ""}${law ? " d-law" : court ? " d-court" : ""}`);
   // the Statement's number has been painted over with correction fluid and typed again
   if (dk === "rule") h = h.replace(/HC (\d+)</, (m, n) => `HC <span class="st-tipp">${n}</span><`);
+  if (dk === "ho") h = h.replace(/(<div class="t">)([^<:]+): ([^<]+)</, "$1$2 ($3)<"); // a letter headed "Re:" reads "Re: Refused (format)", not "Re: Refused: format"
   return h;
 }
 function stBackHTML(t) {
@@ -4065,10 +4106,10 @@ function stAfter() {
   if (t && stFromDeck(t)) return stWant(stDeckKey(t), stDeckHint(t), () => stLeave(() => stDraw(t)));
   stWant("card", stNextHint(t), () => stLeave(stNext));
 }
-function stDeckHint(t) { const k = stDeckKey(t); return k === "rule" ? "Tap the Rule change deck" : k === "life" ? "Tap the Life deck" : table.slice(0, ST.n).some(x => x.deck === "Home Office" && LETTER.includes(x.card.kind) && x.p === t.p) ? "Tap the Home Office deck again" : "Tap the Home Office deck for your decision"; }
+function stDeckHint(t) { const k = stDeckKey(t); return k === "rule" ? "Tap the Rule change deck" : k === "life" ? "Tap the Life deck" : table.slice(0, ST.n).some(x => x.deck === "Home Office" && LETTER.includes(x.card.kind) && x.p === t.p) ? "Tap the Home Office deck again" : "Tap the Home Office deck"; }
 function stNextHint(t) {
-  if (t && t.card.kind === "Pay") return "Tap the card: payday";
-  if (t && stDown(t)) return t.card.kind === "Hearing" ? "Tap the card: to court" : "Tap the card to meet your lawyer";
+  if (t && t.card.kind === "Pay") return "Tap the card for payday";
+  if (t && stDown(t)) return t.card.kind === "Hearing" ? "Tap the card: to court" : "Tap to meet your lawyer";
   if (!t && req && req.type === "turnEnd") return "Tap the card to end the year";
   return "Tap the card to go on";
 }
@@ -4089,7 +4130,7 @@ function stDeal(t) {
   if (stDown(t)) {
     const lw = $("stLawW"), from = /^Lawyer(Cheap|Expensive)$/.test(t.card.kind) && !lw.hidden ? lw.getBoundingClientRect() : null;
     const el = stPut(t, true, from ? "none" : "deal"); if (from) stFlyFrom(el, from);
-    stWant("card", t.card.kind === "Hearing" ? "Tap the card: all rise" : /^Lawyer/.test(t.card.kind) ? "Tap the card to meet your lawyer" : "Tap the card to turn it over", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); });
+    stWant("card", t.card.kind === "Hearing" ? "Tap the card: all rise" : /^Lawyer/.test(t.card.kind) ? "Tap to meet your lawyer" : "Tap the card to turn it over", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); });
     return;
   }
   stPut(t, false, "deal"); stOpened(t); stRefresh(); stKeep(t);
@@ -4186,7 +4227,7 @@ function stIntro(p) {
   <li>${lawyer}</li>
   <li>Some cards can have you removed.</li></ul></details></div></div>`;
   stFitSheet();
-  stWant("card", r.legalAid ? "Tap the folder to start " + G.v.firstYear : "Tap the folder to choose a lawyer", () => stOpenFolder(() => { $("stSlot").classList.remove("wide"); stEngine(null); stLeave(stNext); }));
+  stWant("card", r.legalAid ? "Tap the folder to start " + G.v.firstYear : "Tap the folder to begin", () => stOpenFolder(() => { $("stSlot").classList.remove("wide"); stEngine(null); stLeave(stNext); }));
 }
 const ST_ASKCAP = { lawyer0: "Choose a lawyer", changeLawyer: "Start of your year", quiet: "Your move", apply: "Your application", refused: "Refused · what now?", delay: "Still waiting", studyEnd: "Your course is over", pws: "Your status", ets: "Life happens", funeral: "Life happens" };
 function stHand() {
@@ -4246,7 +4287,7 @@ function stPlayed(o, capT) {
   let label = o.label, cost = null; const m = label.match(/\s*\((\+?£[\d,]*\d)(?:,\s*([^)]*))?\)/); if (m) { cost = m[1]; label = label.replace(m[0], ""); }
   label = label.replace(/\s*\(free\)/, "");
   const col = o.v === "Cheap" ? "#7a5c00" : o.v === "Expensive" ? "#5b2a86" : o.v === "AI" ? "#455a64" : "#b85c00";
-  const html = `<div class="card mid st-chosen"><div class="band" style="background:${col}">${esc(capT)} · your choice</div><div class="t">${esc(label)}</div><div class="x">${esc(o.short || o.detail || "")}</div>${cost ? `<div class="fx"><span class="${cost.startsWith("+") ? "up" : "down"}">${cost.startsWith("+") ? cost : "−" + cost}</span></div>` : ""}</div>`;
+  const html = `<div class="card mid st-chosen"><div class="band" style="background:${col}">Your choice</div><div class="t">${esc(label)}</div><div class="x">${esc(o.short || o.detail || "")}</div>${cost ? `<div class="fx"><span class="${cost.startsWith("+") ? "up" : "down"}">${cost.startsWith("+") ? cost : "−" + cost}</span></div>` : ""}</div>`;
   const t = { choice: true, html, col, label, p: req.p };
   $("stCap").textContent = capT; ST.cur = t;
   stPut(t, false, "fade"); stKeep(t);
@@ -4272,7 +4313,7 @@ function stSheet(p) {
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}${stTicket(p)}</div>`;
   stFitSheet();
   { const sh = $("stSlot").querySelector(".st-sheet"), d = sh.querySelector("details.more"); if (d) sh.appendChild(d); }
-  stWant("card", "Tap the sheet: " + label.charAt(0).toLowerCase() + label.slice(1), () => {
+  stWant("card", label === "See how it ended" ? "Tap to see the end" : "Tap the sheet: " + label.charAt(0).toLowerCase() + label.slice(1), () => {
     $("stSlot").classList.remove("wide"); $("stSlot").innerHTML = "";
     stEngine(null); ST.n = 0; ST.strip = []; ST.cur = null; $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove());
     if (!req) return stEnd();
@@ -4289,11 +4330,11 @@ function stMenu() {
   $("stMnb").innerHTML = `<div class="st-acts"><button type="button" id="stHow">How to play</button><button type="button" id="stFacts">Real figures</button><button type="button" class="warn" id="stNew">New game</button></div>
   <h2>Your route${humans() > 1 ? " · " + esc(p.name) : ""}</h2><div class="st-route">${slimHTML(p, true)}</div>${track}<p>${esc(ruleNow)}</p>
   ${G.players.length > 1 ? `<h2>Everyone</h2><div class="files">${G.players.map(q => fileHTML(q, q === p)).join("")}</div>` : ""}
-  <h2>Case history</h2><div class="st-log">${G.logLines.slice(-60).reverse().map(l => `<p class="${l.cls}"><span class="r">${G.v.firstYear + l.round - 1}</span>${l.who ? `<b>${esc(l.who)}:</b> ` : ""}${esc(l.msg)}</p>`).join("")}</div>
+  <h2>Case history</h2><div class="st-log">${G.logLines.slice(-60).reverse().map(l => `<p class="${l.cls}"><span class="r">${G.v.firstYear + l.round - 1}</span>${l.who && l.who !== "You" ? `<b>${esc(l.who)}:</b> ` : ""}${esc(l.who === "You" ? l.msg.replace(/^./, x => x.toUpperCase()) : l.msg)}</p>`).join("")}</div>
   <a class="st-fm" href="https://freemovement.org.uk/?utm_source=goalposts&utm_medium=referral&utm_campaign=moving_the_goalposts&utm_content=menu" target="_blank" rel="noopener">A game by ${logo ? `<img src="${logo.src}" alt="Free Movement">` : "Free Movement"}</a>`;
   $("stHow").addEventListener("click", () => openTop($("rules")));
   $("stFacts").addEventListener("click", () => openFacts());
-  $("stNew").addEventListener("click", () => { const b = $("stNew"); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Tap again to abandon this game"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "New game"; } }, 4000); return; } $("stMn").classList.remove("on"); newArmed = Date.now(); $("newBtn").click(); });
+  $("stNew").addEventListener("click", () => { const b = $("stNew"); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Really quit?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "New game"; } }, 4000); return; } $("stMn").classList.remove("on"); newArmed = Date.now(); $("newBtn").click(); });
   $("stMn").classList.add("on"); $("stMnb").scrollTop = 0;
 }
 // a new game, or a game restored after a reload: every card dealt this year is put in front of you again
