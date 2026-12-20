@@ -1013,6 +1013,45 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 #stg .st-sheet.tighter .tl li.ld{font-size:12.5px;line-height:1.22;margin-bottom:0}#stg .st-sheet.tighter .tl li.ld b{font-size:13.5px}
 #stg .st-sheet.tightest .tl li.ld{font-size:12px;line-height:1.15}#stg .st-sheet.tightest .tl li.ld b{font-size:12.5px}
 #stg .st-sheet.tighter .tsave{padding-top:3px;font-size:14px}#stg .st-sheet.tightest .tl{margin-bottom:4px}
+
+/* Choices are a form, not cards: one sheet, one row per option, tick one box */
+#stg .st-hand.st-formh .st-grid{display:block;max-width:440px;margin:auto;background:#fffef8;border:1px solid #cfc6ad;border-radius:2px;box-shadow:0 2px 0 #ddd5bf,0 8px 18px rgba(0,0,0,.35);padding:30px 14px 8px;position:relative}
+#stg .st-hand.st-formh .st-grid::before{content:"FORM YC1 \00B7  TICK ONE BOX ONLY";position:absolute;left:14px;right:14px;top:8px;font:12px/1 'Special Elite',monospace;letter-spacing:.06em;color:#6b6250;border-bottom:1.5px solid #1d1d1d;padding-bottom:6px}
+#stg .st-grid .hcard{}
+#stg .st-hand.st-formh .st-grid .hcard{min-height:0;height:auto;width:auto!important;zoom:1;background:transparent;box-shadow:none;border:0;border-bottom:1.5px dotted #9c9481;border-radius:0;margin:0;padding:0;animation:stformrow .3s ease-out backwards;display:block}
+#stg .st-hand.st-formh .st-grid .hcard:last-child{border-bottom:0}
+#stg .st-hand.st-formh .st-grid .hcard>.hb{display:none}
+#stg .st-hand.st-formh .st-grid .hcard .hin{padding:11px 2px 11px 0;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:3px;align-items:baseline}
+#stg .st-hand.st-formh .st-grid .hcard .hin>b{grid-column:1;font-size:16.5px}
+#stg .st-hand.st-formh .st-grid .hcard .hin>.d{grid-column:1;padding-left:28px;font-size:14px;line-height:1.35}
+#stg .st-hand.st-formh .st-grid .hcard .hin>.tag{grid-column:1;padding-left:28px}
+#stg .st-hand.st-formh .st-grid .hcard .hin>.cost{grid-column:2;grid-row:1;align-self:start;margin:0}
+#stg .st-hand.st-formh .st-grid .hcard .hin>.cost.none{display:none}
+#stg .st-hand.st-formh .st-grid .hcard:hover,#stg .st-hand.st-formh .st-grid .hcard:focus-visible{background:rgba(255,209,102,.25);outline:none}
+#stg .st-hand.st-formh .st-grid .hcard.played{transform:none;opacity:1;background:rgba(34,57,138,.07)}
+#stg .st-hand.st-formh .st-grid .hcard.gone{opacity:.35}
+#stg .st-hand.st-formh .st-grid .hcard .st-i{position:absolute;right:0;top:9px}
+#stg .st-hand.st-formh .st-grid .hcard{position:relative}
+#stg .st-hand.st-formh .st-grid .hcard:has(.st-i) .hin{padding-right:34px}
+@keyframes stformrow{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#stg .st-hand.st-formh .st-grid .hcard{animation:none}}
+/* the choice you ticked sits on the table as a torn-off form slip, not a card */
+#stg .st-face>.card.st-chosen{background:#fffef8;border:1px solid #cfc6ad;border-radius:2px;outline:0}
+#stg .st-face>.card.st-chosen .band{background:transparent!important;color:#6b6250;font:12px/1 'Special Elite',monospace;letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid #1d1d1d;margin:0 14px;padding:12px 0 6px}
+#stg .st-face>.card.st-chosen .t{padding-left:44px;position:relative}
+#stg .st-face>.card.st-chosen .t::before{content:"\2713";position:absolute;left:14px;top:50%;width:19px;height:19px;margin-top:-11px;border:1.8px solid #1d1d1d;background:#fff;border-radius:2px;font:700 22px/15px 'Special Elite',monospace;color:#22398a;text-indent:1px}
+
+/* on the lawyer screen the two piles are decks; going without a lawyer is a form row beneath them */
+#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack){grid-column:1/-1!important;justify-self:stretch!important;width:auto!important;min-height:0;zoom:1;background:#fffef8;border:1px solid #cfc6ad;border-radius:2px;box-shadow:0 2px 0 #ddd5bf,0 6px 14px rgba(0,0,0,.3);position:relative;padding-top:24px;margin-top:6px}
+#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack)::before{content:"OR TICK THIS BOX";position:absolute;left:12px;right:12px;top:7px;font:11.5px/1 'Special Elite',monospace;letter-spacing:.06em;color:#6b6250;border-bottom:1.5px solid #1d1d1d;padding-bottom:5px}
+#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack)>.hb{display:none}
+#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack) .hin{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:3px;padding:9px 12px 10px}
+#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack) .hin>.d{padding-left:28px;font-size:13.5px}
+#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack) .hin>.cost{grid-column:2;grid-row:1;align-self:start;margin:0}
+#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack) .st-i{position:absolute;right:8px;top:2px}
+#stg .st-face:has(>.card.st-chosen){box-shadow:none;background:transparent}
+#stg .st-face>.card.st-chosen{bottom:auto;padding-bottom:12px;box-shadow:0 2px 0 #ddd5bf,0 8px 18px rgba(0,0,0,.35)}
+@media (min-width:900px) and (min-height:560px){#stg .st-hand.st-formh .st-grid{max-width:520px;zoom:1.15}#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack){zoom:1}}
 </style>
 </head>
 <body>
@@ -2695,7 +2734,8 @@ function stHand() {
   h.onscroll = cue; h.querySelector(".st-more").onclick = () => h.scrollBy({ top: h.clientHeight * .6, behavior: stStill() ? "auto" : "smooth" });
   h.scrollTop = 0; setTimeout(cue, stStill() ? 60 : 900); // not at once: cards dealt in from below the screen count as overflow until they land
   $("stCap").textContent = "";
-  ST.act = null; ST.busy = false; $("stHint").textContent = "Tap a card to play it"; $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(x => x.classList.remove("act"));
+  h.classList.toggle("st-formh", !h.querySelector('.hcard[data-pick="Cheap"],.hcard[data-pick="Expensive"]'));
+  ST.act = null; ST.busy = false; $("stHint").textContent = h.classList.contains("st-formh") ? "Tick one box" : "Pick a pile, or tick the box"; $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(x => x.classList.remove("act"));
   h.querySelectorAll('.hcard[data-pick="Cheap"],.hcard[data-pick="Expensive"]').forEach(c => { c.classList.add("st-stack"); c.insertAdjacentHTML("beforeend", `<span class="st-draw">Draw the top card</span>`); });
   h.querySelectorAll(".hcard").forEach(c => { const d = c.querySelector("details"); if (!d) return;
     const b = document.createElement("button"); b.type = "button"; b.className = "st-i"; b.setAttribute("aria-label", d.querySelector("summary").textContent.trim()); b.textContent = "i";
@@ -2736,7 +2776,7 @@ function stPlayed(o, capT) {
   let label = o.label, cost = null; const m = label.match(/\s*\((\+?£[\d,]*\d)(?:,\s*([^)]*))?\)/); if (m) { cost = m[1]; label = label.replace(m[0], ""); }
   label = label.replace(/\s*\(free\)/, "");
   const col = o.v === "Cheap" ? "#7a5c00" : o.v === "Expensive" ? "#5b2a86" : o.v === "AI" ? "#455a64" : "#b85c00";
-  const html = `<div class="card mid"><div class="band" style="background:${col}">${esc(capT)} · your card</div><div class="t">${esc(label)}</div><div class="x">${esc(o.short || o.detail || "")}</div>${cost ? `<div class="fx"><span class="${cost.startsWith("+") ? "up" : "down"}">${cost.startsWith("+") ? cost : "−" + cost}</span></div>` : ""}</div>`;
+  const html = `<div class="card mid st-chosen"><div class="band" style="background:${col}">${esc(capT)} · your choice</div><div class="t">${esc(label)}</div><div class="x">${esc(o.short || o.detail || "")}</div>${cost ? `<div class="fx"><span class="${cost.startsWith("+") ? "up" : "down"}">${cost.startsWith("+") ? cost : "−" + cost}</span></div>` : ""}</div>`;
   const t = { choice: true, html, col, label, p: req.p };
   $("stCap").textContent = capT; ST.cur = t;
   stPut(t, false, "fade"); stKeep(t);
