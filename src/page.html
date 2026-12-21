@@ -1187,6 +1187,44 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 .end .give .gsm{font:12px "Special Elite",monospace;color:#4b4433;text-align:center}
 /* print-and-play link (approved 21 Dec 2026) */
 .pnpl{margin:6px 0}.pnpl a{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+/* review fixes, 21 Dec 2026 */
+#stg .st-r1 .st-yr{display:flex;align-items:center;gap:7px}
+#stg .st-r1 .st-yr b{flex:none}
+#stg .st-r1 .st-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+#stg .st-res{box-sizing:border-box;height:78px;margin-top:12px;padding:7px 6px 0}
+#stg .st-goal{margin-bottom:12px}
+@media (max-height:700px){#stg .st-res{height:66px;margin-top:9px;padding-top:6px}#stg .st-goal{margin-bottom:9px}}
+@media (min-width:900px) and (min-height:460px){
+ #stg .st-cap{min-height:30px}
+ #stg .st-hand:not(.st-formh) .st-grid{grid-template-columns:repeat(2,minmax(0,250px));zoom:1}
+ #stg .st-r1 .st-nm{font-size:18px}
+}
+/* the end of the game as paperwork */
+.end h2,.end .chartbox h3,.end .realbox h3{font-family:"Special Elite",monospace;font-weight:400}
+.end .doc,.end .chartbox,.end .realbox,.end .tiles div,.end table{background:#fbf7ec;color:#1d1d1d;border-radius:2px}
+.end .efold{max-width:760px;margin:0 0 10px;background:#e3d6b4;color:#1d1d1d;border:1.5px solid #1d1d1d;border-radius:2px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.end .efold>summary{list-style:none;cursor:pointer;padding:13px 44px 11px 14px;font:16px/1.25 "Special Elite",monospace;position:relative}
+.end .efold>summary::-webkit-details-marker{display:none}
+.end .efold>summary::after{content:"+";position:absolute;right:16px;top:8px;font-size:24px;line-height:1.1}
+.end .efold[open]>summary::after{content:"\2212"}
+.end .efold[open]>summary{border-bottom:1.5px solid #1d1d1d}
+.end .efold>div{padding:2px 12px 6px}
+.end .efold .bestcase{color:#1d1d1d}
+.end .realbox{border:1px solid #cfc6ad}
+.end .chartbox{border:1px solid #cfc6ad}.end .tiles div{border:1px solid #cfc6ad}
+.end .tiles b{font-family:"Special Elite",monospace;font-weight:400}
+.end .sharebox{max-width:760px;margin:0 0 14px;box-sizing:border-box;background:#fbf7ec;color:#1d1d1d;border:1.5px dashed #1d1d1d;border-radius:2px}
+/* help pages as printed leaflets */
+dialog:not(.bk){background:#fbf7ec;color:#1d1d1d;border:2px solid #1d1d1d;border-radius:2px;box-shadow:8px 8px 0 rgba(0,0,0,.4)}
+#rules::before,#facts::before{display:block;padding:9px 24px 7px;background:#1d1d1d;color:#fbf7ec;font:12px "Special Elite",monospace;letter-spacing:.14em}
+#rules::before{content:"LEAFLET MTG/2 \00B7  NOTES FOR APPLICANTS"}
+#facts::before{content:"LEAFLET MTG/3 \00B7  THE REAL FIGURES"}
+#rules h2,#facts h2{font-family:"Special Elite",monospace;font-weight:400;font-size:26px}
+#rules h3,#facts h3{font-family:"Special Elite",monospace;font-weight:400;font-size:18px;border-bottom:1.5px solid #1d1d1d;padding-bottom:3px}
+dialog:not(.bk) .close{background:#e3d6b4;border-top:1.5px solid #1d1d1d}
+dialog:not(.bk) .close button{border-radius:2px;font-family:"Special Elite",monospace;font-weight:400;text-transform:uppercase;letter-spacing:.06em}
+.end .sharebox .solid{background:#1d1d1d;color:#fbf7ec;border-radius:2px}
+#stg .st-hand.st-formh .st-grid .hcard:last-child:nth-child(odd){justify-self:stretch!important;grid-column:auto}
 </style>
 </head>
 <body>
@@ -1315,6 +1353,13 @@ const SRC = {
   fmBacklog: ["Asylum appeal backlog rises to 87,450 cases, 11 June 2026 (Free Movement)", "https://freemovement.org.uk/asylum-appeal-backlog-rises-to-87450-cases/"],
   tribStats: ["Tribunal statistics quarterly, July to September 2026 (gov.uk)", "https://www.gov.uk/government/statistics/tribunals-statistics-quarterly-july-to-september-2026/tribunal-statistics-quarterly-july-to-september-2026"],
   mj: ["Migrant journey: 2025 report (gov.uk)", "https://www.gov.uk/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report"],
+  earnHO: ["Work-related visa holder earnings, year ending March 2026 (gov.uk)", "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026/work-related-visa-holder-earnings-employment-and-income-tax-year-ending-march-2026"],
+  earnTalent: ["Migration Advisory Committee: talent routes review (gov.uk)", "https://www.gov.uk/government/publications/talent-routes-review"],
+  earnFam: ["Migration Advisory Committee: family visa financial requirements review (gov.uk)", "https://www.gov.uk/government/publications/family-visa-financial-requirements-review"],
+  earnArt8: ["Estimated lifetime net fiscal impact of Article 8 main applicants, June 2026 (gov.uk)", "https://www.gov.uk/government/publications/estimated-lifetime-net-fiscal-impact-of-article-8-main-applicants"],
+  earnGrad: ["Migration Advisory Committee: Graduate route rapid review (gov.uk)", "https://www.gov.uk/government/publications/graduate-route-rapid-review"],
+  earnRef: ["How much do refugees earn from employment? (gov.uk)", "https://www.gov.uk/government/publications/refugee-integration-outcomes-rio-employment-from-2015-to-2023/how-much-do-refugees-earn-from-employment"],
+  saveONS: ["Quarterly sector accounts, April to June 2026 (ONS)", "https://www.ons.gov.uk/economy/nationalaccounts/uksectoraccounts/bulletins/quarterlysectoraccounts/apriltojune2026"],
   legalAid: ["Legal aid for immigration cases: what is in scope and how to apply (Free Movement)", "https://freemovement.org.uk/legal-aid-immigration-scope-and-how-to-apply/"],
   unhcr: ["UNHCR report on the further submissions process (Free Movement)", "https://freemovement.org.uk/new-unhcr-report-recommends-changes-in-the-further-submissions-process/", 1],
   freshGuide: ["A guide to making fresh asylum and human rights claims (Free Movement)", "https://freemovement.org.uk/a-guide-to-fresh-claims/", 1],
@@ -1344,6 +1389,10 @@ const FACTS = [
     game: "Skilled Worker extension £943, other leave to remain £1,407, settlement £3,226, citizenship £1,839 (including the £130 ceremony). Per person.",
     real: "The same: the Home Office’s official fees table of 8 October 2026, for applications made in the UK.",
     short: "These are the real Home Office fees, from the official table of 8 October 2026.", src: ["fees"] },
+  { id: "savings", sec: "cost", title: "Earnings and savings", est: 1,
+    game: "What you save each year: Skilled Worker £4,000, Global Talent £3,500, partner of a British citizen £3,500, Private Life £2,000, Graduate visa £2,000, refugee with a job £1,500, student £1,000.",
+    real: "Official median earnings are £51,600 for Skilled Workers and £45,500 for Global Talent (year to March 2026), £21,200 for partners in work by their fourth year, about £21,000 on the Graduate visa, and £13,000 for refugees in work eight years after their grant (£23,000 if full time). For Family and Private Life the figure is a starting average of £19,619. The game takes off Income Tax and National Insurance and assumes about a tenth of the rest is saved: across the UK, households saved 8.8% of their income in April to June 2026. The partner route adds a British partner earning £29,000. The student figure, and what everyone starts with, are guesses.",
+    short: "Yearly savings are about a tenth of take-home pay, worked out from official earnings for each route.", src: ["earnHO", "earnTalent", "earnFam", "earnArt8", "earnGrad", "earnRef", "saveONS"] },
   { id: "feerise", sec: "cost", title: "Fees going up every year", est: 1,
     game: "Every fee rises 6.5% a year, and 10% more if the “Fees increase above inflation” card comes up.",
     real: "In April 2026 most fees rose by 6 or 7%. That the rises carry on every year is the game’s assumption.",
@@ -1465,7 +1514,7 @@ const FACTS = [
   { id: "s_timing", sec: "simple", title: "When the rules change",
     game: "Rule changes arrive at random.", real: "The real changes have set dates (earned settlement for Skilled Workers from 27 January 2027, for example). The game makes them a surprise, because for most people they are.", src: ["hc791"] },
   { id: "s_family", sec: "simple", title: "Families and money",
-    game: "A family starts with 50% more savings and saves 40% more a year. Partners show cash in hand rather than an income.", real: "Real finances vary enormously. These are game simplifications.", src: [] },
+    game: "A family starts with 50% more savings and saves 30% more a year (on the partner route, your British partner’s wages are already counted). Partners show cash in hand rather than an income.", real: "Real finances vary enormously. These are game simplifications.", src: [] },
 ];
 const FACT = Object.fromEntries(FACTS.map(f => [f.id, f]));
 // which fact a card or dice roll points to
@@ -1688,7 +1737,7 @@ const applyName = n => n === "Graduate visa" ? "a Graduate visa" : n === "Switch
 function toTop() { const d = $("desk"); if (d && $("game").style.display !== "none") d.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
 
 function breakingHTML() {
-  return `<div class="breakbar"><b>The goalposts have moved.</b> Ten years is no longer enough. The game now runs to ${G.v.firstYear + G.v.years - 1}.</div>`;
+  return `<div class="breakbar"><b>The goalposts have moved.</b> The game now runs to ${G.v.firstYear + G.v.years - 1}.</div>`;
 }
 const hsh = str => { let h = 2166136261; for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -1838,7 +1887,7 @@ function drumStart() { requestAnimationFrame(() => { drumList.scrollTop = (Math.
 drumStart();
 const stageTxt = s => s.asylum ? "roll 4–6 each year for a decision" : s.review ? "free" : (s.free ? "free" : fmt(s.fee) + (s.ihs ? " + " + s.ihs + " years’ surcharge" : "")) + (s.wait ? `, after ${s.wait} more year${s.wait > 1 ? "s" : ""}` : "");
 $("routeTable").innerHTML = `<div class="routes">${Object.values(R4).map(r => `<section><h4>${esc(r.name)}</h4><p>${esc(r.blurb)}</p><p><b>Savings:</b> ${fmt(r.start)} at the start, then ${fmt(r.income)} a year.</p><ul>${r.stages.map(s => `<li><b>${esc(s.name)}</b>: ${stageTxt(s)}</li>`).join("")}</ul></section>`).join("")}</div>
-<p style="font-size:14px">Partner of a British citizen: in place of the £29,000 income requirement, you must have £5,000 in hand when you apply. Student: after a one-year master’s, choose to go home, take an 18-month Graduate visa (savings £4,000 a year; two chances to find a sponsor, roll 4 or more), or switch straight to Skilled Worker if an employer sponsors you now (roll 5 or 6). Savings rise to £6,000 a year once you switch. Asylum: in practice no work while you wait; £3,000 a year once granted. Private Life: if you cannot afford an extension, the fee and surcharge are waived. A family starts with 50% more and saves 40% more a year.</p>`;
+<p style="font-size:14px">Partner of a British citizen: in place of the £29,000 income requirement, you must have £5,000 in hand when you apply. Student: after a one-year master’s, choose to go home, take an 18-month Graduate visa (savings £4,000 a year; two chances to find a sponsor, roll 4 or more), or switch straight to Skilled Worker if an employer sponsors you now (roll 5 or 6). Savings rise to £6,000 a year once you switch. Asylum: in practice no work while you wait; £3,000 a year once granted. Private Life: if you cannot afford an extension, the fee and surcharge are waived. A family starts with 50% more and saves 30% more a year (on the partner route, your British partner’s wages are already counted).</p>`;
 const LF = LTR.LAWYER_FEES;
 $("feeTable").innerHTML = `<table class="feet"><thead><tr><th>Lawyer’s fee (estimate)</th><th>Cheap</th><th>Expensive</th></tr></thead><tbody>${[["Application", "app"], ["Administrative review", "review"], ["Appeal", "appeal"], ["Judicial review", "jr"], ["Court of Appeal", "coa"]].map(([n, k]) => `<tr><td>${n}</td><td>${fmt(LF.Cheap[k])}</td><td>${fmt(LF.Expensive[k])}</td></tr>`).join("")}</tbody></table><p style="font-size:14px">All including VAT. A family pays half as much again for an application. Plus court fees: ${fmt(LTR.JR_COURT)} for a judicial review (${fmt(LTR.JR_HEARING)} more for a full hearing), ${fmt(LTR.COA_COURT)} for the Court of Appeal. If you lose you pay the Home Office’s costs: ${fmt(LTR.JR_ADVERSE_PERM)} when a judicial review is refused permission, ${fmt(LTR.COA_ADVERSE)} in the Court of Appeal.</p>`;
 // setup form behaviour
@@ -2130,7 +2179,7 @@ function legacyRender() {
     if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     navigator.clipboard?.writeText(text + " " + url).then(() => { share.textContent = "Copied, with the link"; }, () => { share.textContent = "Select the text above to copy it"; });
   });
-  if (!req) { drawChart(); othersRun(); }
+  if (!req) { drawChart(); othersRun(); const fc = $("foldCost"); if (fc) fc.addEventListener("toggle", () => { if (fc.open) drawChart(); }); }
   // a new year opens at the top of the desk, not wherever last year's page was left
   const fresh = newTurn; newTurn = false;
   wireReveal(fresh || justOpened >= 0); wireHand();
@@ -2382,7 +2431,7 @@ function endHTML() {
   else if (me.wentHome) doc = `<div class="doc cert"><div class="dk">Certificate of award</div><p class="dt">Master of Science</p><p>This is to certify that ${me.name === "You" ? "<b>you</b> have" : `<b>${esc(me.name)}</b> has`} been awarded the degree of Master of Science.</p><p class="small">You came to study, and you did.${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? ` You paid ${tot} to the Home Office and lawyers along the way.` : ""} Most international students go home after their course.</p></div>`;
   else if (me.gradExpired) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>Home</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">A UK degree, a Graduate visa and ${tot} spent. Nobody would sponsor you in time.</p></div>`;
   else if (me.out) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">You spent ${tot} over ${yrs} years${me.leftAccused ? " before you were accused of cheating on an English test and left rather than fight it" : " before you ran out of Sanity"}.</p></div>`;
-  else doc = `<div class="doc letter waiting"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}${G.citizenshipYear(me) < 9999 ? `, and on citizenship in or around ${G.citizenshipYear(me)}` : ""}.` : ""}</p>${me.routeKey === "asylum" ? `<p>${me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;
+  else doc = `<div class="doc letter waiting"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}${G.citizenshipYear(me) < 9999 ? `, and on citizenship in or around ${G.citizenshipYear(me)}` : ""}.` : ""}</p>${me.routeKey === "asylum" && !me.convictBar && !(me.pws && !me.irregular) ? `<p>${me.pws ? "As you arrived irregularly, any later citizenship application will normally be refused on good character grounds." : me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;
   return `<div class="end"><h2>${esc(head)}</h2>${hs.length === 1 ? doc : ""}${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? "<p>The Home Office thanks you for your contribution.</p>" : ""}
 <div class="give"><div class="gk">Notice · this part is real</div>
 <h3>You can press New game.<br>They can’t.</h3>
@@ -2390,23 +2439,22 @@ function endHTML() {
 <p><b>Bristol Refugee Rights</b> supports people seeking asylum and refugees.</p>
 <a class="gbtn" href="https://donate.justgiving.com/charity/bristolrefugeerights/donation-amount" target="_blank" rel="noopener">Donate to Bristol Refugee Rights</a>
 <div class="gsm">Registered charity 1126646 · opens JustGiving in a new tab</div></div>
-<p class="pnpl"><a href="print-and-play.pdf">Print and play it at home: board, cards and rules (PDF, 8 pages)</a></p>
-  ${hs.length > 1 ? "" : `<div class="tiles">${tiles.map(t => `<div${t[0] === "Total" ? ' class="tot"' : ""}><span>${t[0]}</span><b>${t[1]}</b></div>`).join("")}</div>`}
+  ${hs.length > 1 ? "" : `<div class="sharebox"><p id="shareText">${esc(share)}</p><button class="solid" id="share">Share your result</button></div>`}
+  <details class="efold" id="foldCost"${hs.length > 1 ? " hidden" : ""}><summary>What it cost you</summary><div>${hs.length > 1 ? "" : `<div class="tiles">${tiles.map(t => `<div${t[0] === "Total" ? ' class="tot"' : ""}><span>${t[0]}</span><b>${t[1]}</b></div>`).join("")}</div>`}
   ${hs.length === 1 ? (() => { const bc = G.bestCase(me); return `<p class="bestcase">The best case on your route, with every application granted first time, no delays and no rule changes: British in <b>${bc.year}</b>, for <b>${fmt(bc.total)}</b> in fees and lawyers${me.hh > 1 ? " for your family" : ""}.${me.won && paidAll < bc.total ? " You paid less than that because some fees were paid for you, or you changed or dropped your lawyer." : ""}</p>`; })() : ""}
-  ${deckHTML()}
-  <div${hs.length > 1 ? " hidden" : ""}>${realBoxHTML(me)}
-  <div class="chartbox"><h3>Where ${hs.length > 1 ? esc(me.name) + "’s" : "your"} money went, year by year</h3><div id="chart"></div></div>
-  <div class="chartbox" id="others"><h3>Same route, 300 other applicants</h3><p class="note2">Working it out…</p></div>
-  <div class="sharebox"><p id="shareText">${esc(share)}</p><button class="solid" id="share">Share your result</button></div></div>
+    <div class="chartbox"><h3>Where ${hs.length > 1 ? esc(me.name) + "’s" : "your"} money went, year by year</h3><div id="chart"></div></div></div></details>
+  <details class="efold"${hs.length > 1 ? " hidden" : ""}><summary>How everyone else did</summary><div><div class="chartbox" id="others"><h3>Same route, 300 other applicants</h3><p class="note2">Working it out…</p></div></div></details>
+  <details class="efold"><summary>How it was decided, and what is real</summary><div>${deckHTML()}${hs.length > 1 ? "" : realBoxHTML(me)}</div></details>
   
   <div class="scroll"${G.players.length === 1 ? " hidden" : ""}><table class="stack"><thead><tr><th>Applicant</th><th>Route</th><th>Outcome</th><th>Home Office and surcharge</th><th>Lawyers and costs</th><th>Refusals</th></tr></thead><tbody>${G.players.map(p => `<tr><td data-l="Applicant"><b>${esc(p.name)}</b></td><td data-l="Route">${esc(p.route.name)}</td><td data-l="Outcome">${p.won ? "Citizen, " + (G.v.firstYear + p.wonRound - 1) : p.removed ? "Removed from the UK" : p.out ? outShort(p) : "Still waiting: " + esc(p.route.stages[p.stage].name)}</td><td data-l="Home Office and surcharge">${fmt(p.stats.paidHO + p.stats.paidIHS)}</td><td data-l="Lawyers and costs">${fmt(p.stats.paidLaw)}</td><td data-l="Refusals">${p.stats.refusals}</td></tr>`).join("")}</tbody></table></div>
   <p class="fmline">The rules really do change this often. Free&nbsp;Movement explains them: <a href="https://freemovement.org.uk/?utm_source=goalposts&utm_medium=referral&utm_campaign=moving_the_goalposts&utm_content=endscreen" target="_blank" rel="noopener">freemovement.org.uk</a></p>
+  <p class="pnpl"><a href="print-and-play.pdf">Print and play it at home: board, cards and rules (PDF, 8 pages)</a></p>
   <div class="next" style="gap:10px;flex-wrap:wrap"><button class="red" id="again">Play again, same players</button></div></div>`;
 }
 // stacked bars: Home Office fees, health surcharge, lawyers and costs, per year (labels and the table above carry the numbers)
 const SER = [["ho", "Home Office fees", "#257de0"], ["ihs", "Health surcharge", "#f47230"], ["law", "Lawyers and costs", "#00b894"]];
 // the link people are sent: the page's own address, unless it is being shown inside Claude
-const GAME_URL = "https://claude.ai/artifact/Bke65zrfTcEG4Atek6EcEZ";
+const GAME_URL = "https://goalposts.freemovement.org.uk/";
 function shareURL() { return /claude|anthropic/.test(location.hostname) || location.protocol === "file:" ? GAME_URL : location.origin + location.pathname; }
 function drawChart() {
   const box = $("chart"); if (!box) return;
@@ -2524,7 +2572,7 @@ function stWant(where, hint, fn) {
   const d = $("stDie"); if (d) d.classList.toggle("act", where === "die");
 }
 function stDo(where) {
-  if (!ST.act || ST.busy || ST.act.where !== where) return;
+  if (!ST.act || ST.busy || ST.act.where !== where && ST.act.alt !== where) return;
   const fn = ST.act.fn; ST.act = null; ST.busy = true; $("stHint").textContent = "";
   $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(p => p.classList.remove("act")); const d = $("stDie"); if (d) d.classList.remove("act");
   try { navigator.vibrate?.(15); } catch (e) {}
@@ -2550,7 +2598,7 @@ function stTop() { stSpace();
   // the top bar belongs to whoever owns the card on the table, not to whoever the game has moved on to
   const own = ST.cur && ST.cur.p || table[ST.n] && table[ST.n].p, p = own && !own.ai ? own : req && req.p || G.players.find(q => !q.ai); if (!p) return;
   const v = stShown(p);
-  $("stYr").innerHTML = `${humans() > 1 ? `<b>${esc(p.name)}</b> · ` : ""}<b>${G.year()}</b>`;
+  $("stYr").innerHTML = `<b>${G.year()}</b>${humans() > 1 ? `<span class="st-nm">${esc(p.name)}</span>` : ""}`;
   stTrack(p, v.yrs);
   $("stMoney").textContent = fmt(v.m).replace("£", "");
   const col = v.s > 6 ? "#1f6b3a" : v.s > 3 ? "#9a5a00" : "#b3261e"; $("stSan").textContent = v.s; $("stSan").style.color = col;
@@ -2817,7 +2865,7 @@ function stRoll(t) {
   stWant("die", "Press the stamp to roll", () => {
     const d = $("stDie"), col = c.good ? "#1f7a3a" : "#c8102e";
     const land = () => {
-      d.classList.remove("tumble"); d.innerHTML = stStampSVG(c.die, col); try { navigator.vibrate?.(30); } catch (e) {}
+      d.classList.remove("tumble"); d.innerHTML = stStampSVG(c.die, col); d.style.pointerEvents = "none"; /* a used stamp is part of the card: a tap on it moves the game on */ try { navigator.vibrate?.(30); } catch (e) {}
       stOpened(t);
       const fx = fxHTML(c, t).replace('<div class="fx', '<div class="st-fxs fx').replace(/<div class="st-fxs fx none">.*?<\/div>/, "");
       const n = $("stNeed"); n.className = "st-need " + (c.good ? "won" : "lost"); const same = !onCard || ST.cur && ST.cur.card && ST.cur.card.title === c.title; n.innerHTML = `<span class="st-imp ${c.good ? "won" : "lost"}">Rolled ${c.die}</span>${same ? "" : `<b>${esc(c.title)}</b> `}${esc(c.text)}${fx}`;
@@ -2884,7 +2932,7 @@ function stIntro(p) {
   <ul class="cf-facts"><li>${ico("money")}<span>${inc > 0 ? `Start with <b>${fmt(p.money)}</b>; save about <b>${fmt(inc)}</b> a year` : (p.routeKey === "asylum" ? `Start with <b>${fmt(p.money)}</b>. You <b>cannot work</b>; after a year you may ask, for degree-level jobs only` : `Start with <b>${fmt(p.money)}</b>; you <b>cannot work</b> until you are granted`)}</span></li>
   ${hhTxt ? `<li>${ico("family")}<span>${esc(hhTxt)}</span></li>` : ""}${p.routeKey === "asylum" ? `<li>${ico("plane")}<span>${p.irregular ? "You arrived irregularly, like most people who claim asylum." : "You came on a visa, then claimed asylum."}</span></li>` : ""}${p.overstayed ? `<li>${ico("clock")}<span>Years ago you overstayed a visa for a few months. Nothing turns on it. Yet.</span></li>` : ""}
   <li>${ico("head")}<span>Sanity <b>${p.sanity}</b>/10${p.routeKey === "asylum" ? ", one short: many arrive traumatised" : ""}. Run out and you give up and leave.</span></li>
-  <li>${ico("flag")}<span>British citizen by <b>${G.v.firstYear + G.v.years - 1}</b>. For now.</span></li></ul>
+  <li>${ico("flag")}<span>${G.citizenshipYear(p) > G.v.firstYear + G.v.years - 1 ? `Settlement by <b>${G.year() + G.yearsToSettle(p, true)}</b>` : `British citizen by <b>${G.v.firstYear + G.v.years - 1}</b>`}. For now.</span></li></ul>
   <details><summary>How a year works</summary><ul>
   <li>Your route to citizenship is in the menu (☰), with the year you could reach each stop if every application is granted first time. Rule changes can push those years back.</li>
   <li>Every year: a Statement of Changes, something happens in your life, and when the wait is over you decide whether to apply. When you are refused you decide whether to fight it.</li>
@@ -2977,12 +3025,17 @@ function stSheet(p) {
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}${stTicket(p)}</div>`;
   stFitSheet();
   { const sh = $("stSlot").querySelector(".st-sheet"), d = sh.querySelector("details.more"); if (d) sh.appendChild(d); }
-  stWant("card", label === "See how it ended" ? "Tap to see the end" : "Tap the sheet: " + label.charAt(0).toLowerCase() + label.slice(1), () => {
+  // playing alone, next year opens on the Rule change deck: tap it straight from the sheet, with no empty table between
+  const direct = /^On to/.test(label);
+  stWant(direct ? "rule" : "card", label === "See how it ended" ? "Tap to see the end" : direct ? `Tap the Rule change deck for ${G.year() + 1}` : "Tap the sheet: " + label.charAt(0).toLowerCase() + label.slice(1), () => {
     $("stSlot").classList.remove("wide"); $("stSlot").innerHTML = "";
     stEngine(null); ST.n = 0; ST.strip = []; ST.cur = null; $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove());
     if (!req) return stEnd();
+    const t = table[0];
+    if (direct && t && t.deck === "Rule" && stFromDeck(t)) { stTop(); return setTimeout(() => stDraw(t), 1500); } // the calendar turns first
     stNext();
   });
+  if (direct) { ST.act.alt = "card"; $("stSlot").classList.add("alt"); }
 }
 function stEnd() { stHide(); $("game").style.display = "block"; legacyRender(); window.scrollTo(0, 0); }
 // ---------- the menu: your route, the other players, the case history ----------

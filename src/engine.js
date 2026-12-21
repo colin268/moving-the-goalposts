@@ -36,24 +36,28 @@ const ANNUAL_RISE = 0.065; // "most fees increasing by 6 or 7%" (April 2026)
 
 // ------------------------------------------------------------------ routes
 const S = (name, wait, x) => Object.assign({ name, wait }, x || {});
+// Yearly savings by route: official median earnings, less Income Tax and National Insurance, and about a tenth of the
+// rest saved (ONS household saving ratio 8.8%, April to June 2026), to the nearest £500. Sources: Real figures, "Earnings and savings".
+// Skilled Worker £51,600; Global Talent £45,500; partner £21,200 plus a British partner on £29,000; private life £19,619; graduate £21,000; refugee £13,000.
+const FAMILY_SAVE = 1.3; // a second earner: 52% of Skilled Workers' dependants have PAYE earnings, median £26,500 or more
 const ROUTES = {
-  sw: { name: "Skilled Worker", start: 3, income: 6, challenge: "review", sponsored: true,
+  sw: { name: "Skilled Worker", start: 3, income: 4, challenge: "review", sponsored: true,
     blurb: "Sponsored by your employer. Five years to settlement, then citizenship a year later.",
     stages: [S("Extension", 2, { fee: FEES.swUpTo3, ihs: 2 }), S("Settlement", 1, { fee: FEES.ilr, settle: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
-  spouse: { name: "Partner of a British citizen", start: 4, income: 5, challenge: "appeal", finreq: true, famPay: 3, famWho: "your two children",
+  spouse: { name: "Partner of a British citizen", start: 3, income: 3.5, challenge: "appeal", finreq: true, famPay: 3, famWho: "your two children",
     blurb: "Two grants of 30 months, then settlement. Meet the £29,000 income requirement each time: in the game, £5,000 in hand.",
     stages: [S("Extension", 2, { fee: FEES.flrOther, ihs: 2.5, finreq: 1 }), S("Settlement", 1, { fee: FEES.ilr, settle: 1, finreq: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
-  student: { name: "Student", start: 5, income: 2, solo: true, challenge: "review",
+  student: { name: "Student", start: 5, income: 1, solo: true, challenge: "review",
     blurb: "A one-year master’s. Then go home like most students, take an 18-month Graduate visa, or switch to Skilled Worker if an employer will sponsor you. Your five years to settlement start when you switch. You come alone.",
     stages: [S("Graduate visa", 1, { fee: FEES.graduate, ihs: 1.5, graduate: 1 }), S("Switch to Skilled Worker", 1, { fee: FEES.swUpTo3, ihs: 3, switchWork: 1, sponsor: 1 }), S("Extension", 2, { fee: FEES.swUpTo3, ihs: 2 }), S("Settlement", 1, { fee: FEES.ilr, settle: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
-  gt: { name: "Global Talent", start: 8, income: 9, challenge: "review", talent: true,
+  gt: { name: "Global Talent", start: 5, income: 3.5, challenge: "review", talent: true,
     blurb: "Endorsed as an exceptional talent. No sponsor, settlement after three years. Most rule changes pass you by.",
     stages: [S("Settlement", 2, { fee: FEES.ilr, settle: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
   asylum: { name: "Asylum", start: 0, income: 0, challenge: "appeal", legalAid: true,
     blurb: "You have claimed asylum. Now you wait, and you cannot work: after a year you may ask, but only for degree-level jobs. Refugees get 30 months at a time, then a review. Many arrive traumatised: you start with 9 Sanity, not 10.",
     stages: [S("Decision", 0, { asylum: 1, free: 1 }), S("Safe return review", 1, { review: 1, free: 1 }), S("Settlement", 2, { settle: 1, free: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
-  private: { name: "Private Life (10-year route)", start: 1, income: 3, solo: true, challenge: "appeal", waiver: true,
-    blurb: "Ten years: four grants of 30 months, each with a full fee and surcharge. Citizenship comes after the game ends.",
+  private: { name: "Private Life (10-year route)", start: 1, income: 2, solo: true, challenge: "appeal", waiver: true,
+    blurb: "Ten years: four grants of 30 months, each with a full fee and surcharge. Then settlement, then citizenship.",
     stages: [S("Extension 1", 2, { fee: FEES.flrOther, ihs: 2.5, ext: 1 }), S("Extension 2", 1, { fee: FEES.flrOther, ihs: 2.5, ext: 1 }), S("Extension 3", 2, { fee: FEES.flrOther, ihs: 2.5, ext: 1 }),
              S("Settlement", 1, { fee: FEES.ilr, settle: 1 }), S("Citizenship", 0, { fee: FEES.natz, cit: 1 })] },
 };
@@ -269,7 +273,7 @@ function Game(opts) {
     const rk = pl.route || keys[i % keys.length], R = routes[rk], hh = R.solo ? 1 : (pl.household || 1);
     return {
       i, name: pl.name, ai: !!pl.ai, policy: pl.policy || {}, routeKey: rk, route: R, hh, payers: hh > 1 ? (R.famPay || hh) : 1, famWho: R.famWho || "your partner and two children",
-      stage: 0, waited: 0, addWait: R.stages.map(() => 0), money: R.start * (hh > 1 ? 1.5 : 1), income: R.income * (hh > 1 ? 1.4 : 1), sanity: R.legalAid ? this.v.sanity - 1 : this.v.sanity,
+      stage: 0, waited: 0, addWait: R.stages.map(() => 0), money: R.start * (hh > 1 ? 1.5 : 1), income: R.income * (hh > 1 && !R.finreq ? FAMILY_SAVE : 1), sanity: R.legalAid ? this.v.sanity - 1 : this.v.sanity,
       lawyer: null, revealed: false, kept: [], pending: null, idle: 0, skip: 0, noIncome: 0, refunds: [],
       refused: false, freeReapply: false, deception: false, noPriority: false, oldAddress: 0, overworkedHit: false,
       jrUsed: false, switched: false, sponsorDue: null, passport: false, aiGrounds: false, chatbot: false, earnedAdd: 0,
@@ -473,6 +477,7 @@ G.possible = function (p, c) {
   if (c.id === "ch_court") { const si = this.settleIdx(p); if (!(this.round > this.earnedRound && !p.won && !p.blocked && si >= 0 && p.stage <= si && !p.pending && !p.skip && !p.refused && !(p.routeKey === "asylum" && p.stage === 0))) return false;
     if (!(p.routeKey === "sw" || p.routeKey === "student" || (p.routeKey === "asylum" && this.earned2Done) || (p.routeKey === "private" && p.overstayed && this.earned2Done))) return false; }
   if (isBot(p) && ["good_guardian", "good_mail", "bad_anygood", "bad_closes", "bad_referred", "bad_legalaid", "ch_ai_lawyer", "ch_chatbot"].includes(c.id)) return false;
+  if (c.id === "good_lifetest" && ((this.stageOf(p) || {}).asylum || p.won)) return false; // nobody sits it before their asylum claim is decided
   if (c.id === "bad_bank" && !(p.income > 0)) return false;
   if (c.id === "good_mp" && !p.pending) return false; // the MP chases an application, so there must be one
   if (c.id === "bad_portal" && !(p.stats.paidHO + p.stats.paidIHS > 0 && this.round + 2 <= this.v.years)) return false; // it took a payment twice: there must have been one, and the refund must come in the game
@@ -701,18 +706,27 @@ G.citizenshipYear = function (p) {
   if (p.stage <= ci) y += (p.stage === ci ? 0 : 1 + st[ci].wait + p.addWait[ci]);
   return y;
 };
+// How far short of the next fee this player will be when it falls due, on wages alone (0 if they will have enough).
+G.feeShort = function (p) {
+  const s = this.stageOf(p); if (!s || s.free || p.won || p.pending || p.cont) return 0;
+  const yrs = Math.max(0, this.waitNeeded(p) - p.waited - 1), need = this.appCost(p, false).total + this.finNeed(p);
+  return Math.max(0, Math.round((need - p.money - (p.income || 0) * yrs) * 1000) / 1000);
+};
 // Every year, before the Life card: the player chooses how to spend it.
 G.quietYear = function* (p) {
   const work = this.working(p), la = p.route.legalAid;
   const prepCost = la ? 0 : Math.round(LAWYER_FEES[p.lawyer.pile || "Cheap"].app * 0.4 * 10) / 10, bot = isBot(p);
   const shifts = Math.round(2 * (p.hh > 1 ? 1.4 : 1) * 10) / 10;
+  const short = work ? this.feeShort(p) : 0;
+  const shiftOpt = { v: "shifts", label: `Work extra shifts (+${this.fmt(shifts)})`, detail: short > 0 ? `On your wages alone you will be about ${this.fmt(short)} short of your next fee. Lose 1 Sanity.` : "You are on course to afford your next fee without them. Lose 1 Sanity." };
   const opts = [
-    work ? { v: "shifts", label: `Work extra shifts (+${this.fmt(shifts)})`, detail: "More savings for the next fee. Lose 1 Sanity." }
+    work ? shiftOpt
          : p.jobless ? { v: "job", label: "Look for work", detail: `Roll 5 or 6 to find a job${p.sanity <= 5 ? " (with your Sanity at 5 or less, you need a 6)" : "; with Sanity 5 or less you need a 6"}. Many refugees struggle: interrupted education, English still improving, trauma, and employers wary of 30-month permission. Roll a 1 and you lose 1 Sanity.`, short: `Employers are wary of 30-month permission. Roll 5 or 6 for a job${p.sanity <= 5 ? " (6, with your Sanity this low)" : ""}. Roll 1: −1 Sanity.` }
          : { v: "volunteer", label: "Volunteer at a food bank", detail: "You cannot work. +1 Sanity, and the food bank writes you a letter: keep it for +1 to one review, appeal or judicial review roll.", short: "+1 Sanity, and a letter of support: +1 on one appeal or review roll." },
     { v: "rest", label: "Rest", detail: p.sanity >= this.v.sanity ? "Your Sanity is full: you are as well as you are going to get." : "Roll 4 or more: you actually switch off. +1 Sanity.", disabled: p.sanity >= this.v.sanity },
     { v: "help", label: "Ask for help (free)", detail: "A charity, a community group, a friend of a friend. Roll 5 or 6: draw a good Life card.", short: "A friend of a friend. Roll 5 or 6: a good Life card." },
   ];
+  if (work && !short) opts.push(opts.shift()); // extra shifts come first only when the money is needed
   const palCost = la ? 0 : LAWYER_FEES[p.lawyer.pile || "Cheap"].review;
   const firstClaim = p.routeKey === "asylum" && !!(this.stageOf(p) || {}).asylum && !p.refused && !p.freshClaim && !p.won;
   if (p.pending) {
@@ -721,7 +735,7 @@ G.quietYear = function* (p) {
   }
   else if (!p.prepared && this.stageOf(p) && !p.cont) opts.push(firstClaim ? { v: "prep", label: "Send more evidence for your claim", detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot drafts a statement. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your claim is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", short: (la ? "−1 Sanity chasing your lawyer. " : "") + "If refused, roll 4+: the caseworker reads it. Draw again.", disabled: !la && p.money < prepCost } : { v: "prep", label: la || bot ? "Get ready early" + (bot ? " (free)" : "") : `Get ready early (${this.fmt(prepCost)})`, detail: (la ? "Your legal aid lawyer squeezes you in. Lose 1 Sanity chasing them. " : bot ? "The chatbot prepares a bundle. It looks perfect. " : "Your lawyer prepares a perfect bundle. ") + "If your next application is refused, roll: 4 or more and the caseworker actually reads it, so draw again.", short: (la ? "−1 Sanity chasing your lawyer. " : bot ? "A chatbot bundle. " : "A perfect bundle. ") + "If refused, roll 4+: the caseworker reads it. Draw again.", disabled: !la && p.money < prepCost });
   const citYear = this.citizenshipYear(p), lastYear = this.v.firstYear + this.v.years - 1;
-  if (this.round > this.earnedRound && (p.blocked || citYear > lastYear)) opts.push({ v: "ff", label: "Skip to the end", detail: p.blocked ? "You can never become British on this route. The game plays out the remaining years for you: wages, fees and events still happen." : `At this rate you cannot become British before the game ends. The game plays out the remaining years for you: wages, fees and events still happen.` , short: p.blocked ? "You can never become British on this route. The game plays out the rest." : "You cannot become British in time. The game plays out the rest." });
+  if (this.round > this.earnedRound && (p.blocked || citYear > lastYear)) opts[this.earned2Done && p.stage <= this.settleIdx(p) || p.blocked ? "unshift" : "push"]({ v: "ff", label: "Skip to the end", detail: p.blocked ? "You can never become British on this route. The game plays out the remaining years for you: wages, fees and events still happen." : `At this rate you cannot become British before the game ends. The game plays out the remaining years for you: wages, fees and events still happen.` , short: p.blocked ? "You can never become British on this route. The game plays out the rest." : "You cannot become British in time. The game plays out the rest." });
   const waitHead = p.cont ? `your ${p.court && p.court.kind === "review" ? "review" : "case"} is waiting in the queue. How do you spend the year?` : firstClaim ? "your asylum claim is with the Home Office. How do you spend the year while you wait?" : p.pending ? "your application is with the Home Office. How do you spend the year while you wait?" : "how do you spend this year?";
   const ch = yield* this.ask(p, "quiet", `${this.year()}: ${waitHead}`, opts);
   if (ch === "ff") { p.auto = true; this.log(p, "skips to the end of the game."); return; }
@@ -753,7 +767,7 @@ G.quietYear = function* (p) {
   else if (ch === "job") {
     const need = p.sanity <= 5 ? 6 : 5, r = this.d6();
     yield { type: "show", p, card: D(r, "Looking for work", r >= need ? `${need === 6 ? "6" : "5 or 6"}: you find a job.` : r === 1 ? "1: another rejection, and this one hurts. Lose 1 Sanity." : "Nothing yet.", r >= need, `You need ${need === 6 ? "a 6, because your Sanity is 5 or less" : "5 or 6"}.`) };
-    if (r >= need) { p.jobless = false; p.income = 3 * (p.hh > 1 ? 1.4 : 1); this.log(p, `rolls ${r}: finds a job (saves ${this.fmt(p.income)} a year).`, "good"); }
+    if (r >= need) { p.jobless = false; p.income = 1.5 * (p.hh > 1 ? FAMILY_SAVE : 1); this.log(p, `rolls ${r}: finds a job (saves ${this.fmt(p.income)} a year).`, "good"); }
     else if (r === 1) { this.sanity(p, -1); this.log(p, `rolls ${r}: no job, and loses 1 Sanity.`, "bad"); }
     else this.log(p, `rolls ${r}: no job yet.`);
   }
@@ -1031,8 +1045,8 @@ G.grant = function (p, c) {
   p.passport = false;
   this.log(p, `is granted ${s.asylum ? "refugee status" : s.review ? "continued protection at the safe return review" : s.cit ? "British citizenship" : s.settle ? "settlement" : s.name.replace(/^Switch to /, "a switch to ")}.`, "good");
   if (s.asylum) { p.refugeeRound = this.round; p.pendingCore = !!p.coreTarget; p.income = 0; p.jobless = true; p.moveOn = true; this.log(p, "is recognised as a refugee: 30 months’ leave and permission to work, but no job yet."); }
-  if (s.graduate) { p.income = 4; this.log(p, `gets a Graduate visa and a job: saves ${this.fmt(p.income)} a year.`); }
-  if (s.switchWork) { p.income = 6 * (p.hh > 1 ? 1.4 : 1); p.switched = true; this.log(p, `switches to Skilled Worker: saves ${this.fmt(p.income)} a year.`); if (p.studentEarned) { const si = this.settleIdx(p); p.addWait[si] += 5; p.earnedAdd = 5; p.wantEarnedExt = true; } }
+  if (s.graduate) { p.income = 2; this.log(p, `gets a Graduate visa and a job: saves ${this.fmt(p.income)} a year.`); }
+  if (s.switchWork) { p.income = 3.5 * (p.hh > 1 ? FAMILY_SAVE : 1); p.switched = true; this.log(p, `switches to Skilled Worker: saves ${this.fmt(p.income)} a year.`); if (p.studentEarned) { const si = this.settleIdx(p); p.addWait[si] += 5; p.earnedAdd = 5; p.wantEarnedExt = true; } }
   (p.grantYears || (p.grantYears = []))[p.stage] = this.year();
   p.stage++; p.waited = 0; p.idle = 0; p.refused = false; p.freeReapply = false; p.pending = null; p.freshClaim = false; p.freshReady = false;
   if (p.wantEarnedExt) { p.wantEarnedExt = false; this.addEarnedExt(p); }
@@ -1422,7 +1436,7 @@ function aiChoose(g, req) {
       if (pol.coa !== false && has("coa") && p.money >= req.info.coa + COA_ADVERSE) return "coa";
       return "reapply";
     case "delay": return p.sanity > 4 ? "letter" : "wait";
-    case "quiet": if (p.sanity <= 5 && has("rest")) return "rest"; if (has("pal") && p.money > 4) return "pal"; if (has("prep") && p.money > 6) return "prep"; return has("job") ? "job" : has("shifts") ? "shifts" : has("volunteer") ? "volunteer" : "rest";
+    case "quiet": if (p.sanity <= 5 && has("rest")) return "rest"; if (has("pal") && p.money > 4) return "pal"; if (has("prep") && p.money > 6) return "prep"; return has("job") ? "job" : has("shifts") && g.feeShort(p) > 0 ? "shifts" : has("volunteer") ? "volunteer" : "help";
     case "pws": return pol.stayCore ? "stay" : "switch";
     case "funeral": return p.money >= 1.5 ? "go" : "stay";
     case "ets": return has("appeal") ? "appeal" : "leave";
