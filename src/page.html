@@ -1185,6 +1185,8 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
 .end .give p{margin:0 0 10px;font-size:16px;line-height:1.45;color:#1d1d1d}
 .end .give .gbtn{display:block;text-align:center;background:#c8102e;color:#fff;font-weight:800;font-size:19px;padding:15px 16px;border-radius:4px;text-decoration:none;margin:14px 0 8px}
 .end .give .gsm{font:12px "Special Elite",monospace;color:#4b4433;text-align:center}
+/* print-and-play link (approved 21 Dec 2026) */
+.pnpl{margin:6px 0}.pnpl a{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1198,6 +1200,7 @@ body{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,tran
     <h2>Get to British citizenship within 10 years. The rules will change while you try.</h2>
     <div class="fan" id="fan"></div>
     <p>Real Home Office fees. Decisions drawn from a deck. About ten minutes.</p>
+    <p class="pnpl"><a href="print-and-play.pdf">Print and play at home (PDF)</a></p>
   </div>
   <form class="form" id="setupForm">
     <h2>Start a game</h2>
@@ -2387,6 +2390,7 @@ function endHTML() {
 <p><b>Bristol Refugee Rights</b> supports people seeking asylum and refugees.</p>
 <a class="gbtn" href="https://donate.justgiving.com/charity/bristolrefugeerights/donation-amount" target="_blank" rel="noopener">Donate to Bristol Refugee Rights</a>
 <div class="gsm">Registered charity 1126646 · opens JustGiving in a new tab</div></div>
+<p class="pnpl"><a href="print-and-play.pdf">Print and play it at home: board, cards and rules (PDF, 8 pages)</a></p>
   ${hs.length > 1 ? "" : `<div class="tiles">${tiles.map(t => `<div${t[0] === "Total" ? ' class="tot"' : ""}><span>${t[0]}</span><b>${t[1]}</b></div>`).join("")}</div>`}
   ${hs.length === 1 ? (() => { const bc = G.bestCase(me); return `<p class="bestcase">The best case on your route, with every application granted first time, no delays and no rule changes: British in <b>${bc.year}</b>, for <b>${fmt(bc.total)}</b> in fees and lawyers${me.hh > 1 ? " for your family" : ""}.${me.won && paidAll < bc.total ? " You paid less than that because some fees were paid for you, or you changed or dropped your lawyer." : ""}</p>`; })() : ""}
   ${deckHTML()}
