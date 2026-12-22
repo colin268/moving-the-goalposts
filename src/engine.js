@@ -85,6 +85,7 @@ const LAWYER_EFFECT = {
 };
 LAWYER_EFFECT.Chatbot = "No fees. Roll 1 on an application: Refused. At hearings −1, and on 1 or 2 it cites a case that does not exist. After a refusal you can hire a lawyer.";
 const CHATBOT = { pile: "AI", type: "Chatbot", flavour: "Confident, polite and awake at 3am. Not a lawyer." };
+const CHATBOT_HOW = "No lawyer’s fees. It fills in your forms and drafts your letters at once. It can make mistakes, and it cannot represent you at a hearing. You can hire a lawyer after a refusal.";
 const isBot = p => !!(p.lawyer && p.lawyer.pile === "AI");
 const lawyerEffectText = l => LAWYER_EFFECT[l.type];
 // a stage name as it reads after "apply for"
@@ -523,6 +524,11 @@ G.ask = function* (p, key, prompt, options, info) {
   return yield { type: "ask", p, key, prompt, options, info };
 };
 
+// what a lawyer from this pile charges this player, for the choice of lawyer: an application (more for a family) and a challenge
+G.lawyerQuote = function (p, k) {
+  const f = LAWYER_FEES[k], rv = p.route.challenge === "review";
+  return [["Application", this.fmt(f.app * (p.hh > 1 ? 1.5 : 1))], [rv ? "Review" : "Appeal", this.fmt(rv ? f.review : f.appeal)]];
+};
 // ------------------------------------------------------------------ main loop
 G.main = function* () {
   this.log(null, `The game runs from ${this.year()} for ${this.v.years} years. ${this.players.length === 1 ? "One player." : this.players.length + " players."}`);
@@ -531,11 +537,11 @@ G.main = function* () {
     if (p.routeKey === "private") { p.overstayed = this.d6() >= 4; this.log(p, p.overstayed ? "overstayed a visa for a few months, years ago." : "has never overstayed."); }
     yield { type: "intro", p };
     if (p.route.legalAid) { this.hireLawyer(p, "Cheap"); p.stats.startPile = "Cheap"; this.log(p, "gets a legal aid lawyer (Cheap pile, no fees)."); continue; }
-    const fc = LAWYER_FEES.Cheap, fe = LAWYER_FEES.Expensive;
-    const ch = yield* this.ask(p, "lawyer0", `${p.ai || p.name === "You" ? "You" : p.name + ", you"} are on the ${p.route.name} route${p.hh > 1 ? " with " + p.famWho : ""}, with ${this.fmt(p.money)}. Choose a lawyer.`, [
-      { v: "Cheap", label: "Cheap lawyer", detail: `${this.fmt(fc.app)} an application, ${this.fmt(fc.appeal)} an appeal, ${this.fmt(fc.jr)} a judicial review. Pile: 4 Excellent, 3 Overworked, 1 Out of their depth.`, short: `${this.fmt(fc.app)} an application, ${this.fmt(fc.appeal)} an appeal. Usually good, often stretched thin.` },
-      { v: "Expensive", label: "Expensive lawyer", detail: `${this.fmt(fe.app)} an application, ${this.fmt(fe.appeal)} an appeal, ${this.fmt(fe.jr)} a judicial review. Pile: 5 Excellent, 2 Overworked, 1 Out of their depth.`, short: `${this.fmt(fe.app)} an application, ${this.fmt(fe.appeal)} an appeal. More time for your case.` },
-      { v: "AI", label: "No lawyer: use a chatbot (free)", detail: "No lawyer’s fees, ever. On a 1 it gets an application wrong; at a hearing you have no representative (−1) and on a 1 or 2 it cites a case that does not exist. After a refusal you can hire a lawyer.", short: "Free. Roll 1: it botches an application. At hearings −1, and it may invent a case." },
+    const pile = k => { const f = LAWYER_FEES[k], o = this.lawyerQuote(p, k), n = k === "Cheap" ? "4 are Excellent, 3 Overworked and 1 Out of their depth" : "5 are Excellent, 2 Overworked and 1 Out of their depth";
+      return { v: k, label: `${k} lawyer`, fees: o, detail: `${o.map(x => x[0] + " " + x[1]).join(", ")}, judicial review ${this.fmt(f.jr)}. Of the 8 in this pile, ${n}. You find out which when a card reveals them.`, short: k === "Cheap" ? "Usually good, often busy." : "More time for your case." }; };
+    const ch = yield* this.ask(p, "lawyer0", `${p.ai || p.name === "You" ? "" : p.name + ": "}${p.route.name}${p.hh > 1 ? ", with " + p.famWho : ""}. You have ${this.fmt(p.money)}.`, [
+      pile("Cheap"), pile("Expensive"),
+      { v: "AI", label: "No lawyer: use a chatbot (free)", detail: CHATBOT_HOW, short: "Instant answers, day or night." },
     ]);
     p.stats.startPile = ch;
     if (ch === "AI") { yield* this.useChatbot(p); this.log(p, `starts on ${p.route.name} with a chatbot instead of a lawyer.`); continue; }
@@ -659,10 +665,10 @@ G.turnBody = function* (p) {
     p.askLawyer = false;
     const bot = isBot(p);
     const ch = yield* this.ask(p, "changeLawyer", bot ? "Start of your year: keep the chatbot or hire a lawyer?" : "Start of your year: keep your lawyer or change?", [
-      { v: "keep", label: bot ? "Keep the chatbot" : "Keep your lawyer", detail: bot ? "Free, and confident." : `Your lawyer is ${p.lawyer.type} (${p.lawyer.pile}).` },
-      { v: "Cheap", label: bot ? "Hire a Cheap lawyer" : "Change to a new Cheap lawyer", detail: "Unrevealed until a card says so." },
-      { v: "Expensive", label: bot ? "Hire an Expensive lawyer" : "Change to a new Expensive lawyer", detail: "Unrevealed until a card says so." },
-    ].concat(bot ? [] : [{ v: "AI", label: "Sack your lawyer and use a chatbot (free)", detail: "No more lawyer’s fees. −1 at hearings, and it sometimes invents things." }]));
+      { v: "keep", label: bot ? "Keep the chatbot" : "Keep your lawyer", detail: bot ? "Free. Instant answers, day or night." : `Your lawyer is ${p.lawyer.type} (${p.lawyer.pile}).` },
+      { v: "Cheap", label: "Cheap lawyer", fees: this.lawyerQuote(p, "Cheap"), detail: "Usually good, often busy." },
+      { v: "Expensive", label: "Expensive lawyer", fees: this.lawyerQuote(p, "Expensive"), detail: "More time for your case." },
+    ].concat(bot ? [] : [{ v: "AI", label: "Use a chatbot instead (free)", detail: CHATBOT_HOW, short: "Instant answers, day or night." }]));
     if (ch === "AI") { yield* this.useChatbot(p); this.log(p, "sacks their lawyer and uses a chatbot instead."); }
     else if (ch !== "keep") { this.hireLawyer(p, ch); this.log(p, bot ? `hires a ${ch} lawyer.` : `changes to a new ${ch} lawyer.`); }
   }
