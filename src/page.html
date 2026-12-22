@@ -2082,7 +2082,7 @@ function feed(a) {
   S.answers.push(a === undefined ? null : a);
   req = G.advance(a === null ? undefined : a);
   if (req && req.p && !turnStart) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: req.p.stats.paidHO + req.p.stats.paidIHS, law: req.p.stats.paidLaw, wages: req.p.stats.wages || 0, paid: req.p.stats.paid, sanity: req.p.sanity, logFrom: G.logLines.length };
-  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
+  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, m0: req.p ? req.p.money : 0, s0: req.p ? req.p.sanity : 0, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
   if (req && G.phase === "ho" && (req.type === "ask" || req.type === "show")) hoSeen = true;
 }
 function settle() { // move through anything that needs no decision; stop at a roll or a decision letter for a person to tap
@@ -2094,7 +2094,7 @@ function begin(setup, seed, answers) {
   G = new LTR.Game({ seed, players: setup.players }); $("newBtn").hidden = false;
   req = G.advance();
   if (req && req.p) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: 0, law: 0, wages: 0, sanity: req.p.sanity, logFrom: 0 };
-  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p });
+  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, m0: req.p ? req.p.money : 0, s0: req.p ? req.p.sanity : 0, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p });
   for (const a of answers || []) feed(a);
   settle();
   $("setup").style.display = "none"; $("game").style.display = "block";
@@ -2731,8 +2731,8 @@ function stEngine(a) {
 }
 // ---------- the top bar: money and Sanity change as each card is put in front of you ----------
 function stShown(p) {
-  let m = p.money, s = p.sanity, law = false;
-  for (let k = ST.n; k < table.length; k++) { const t = table[k]; if (t.p !== p) continue; if (t.fx && t.fx.done) { m -= t.fx.money || 0; s -= t.fx.sanity || 0; } if (/^Lawyer(Cheap|Expensive)$/.test(t.card.kind)) law = true; }
+  let m = p.money, s = p.sanity, law = false, seen = false; // up to the first card not yet turned over, show the balance as it stood when that card came up
+  for (let k = ST.n; k < table.length; k++) { const t = table[k]; if (t.p !== p) continue; if (!seen) { seen = true; m = t.m0; s = t.s0; } if (/^Lawyer(Cheap|Expensive)$/.test(t.card.kind)) law = true; }
   // the game length grows only once the player has seen the earned-settlement card
   let yrs = G.v.years;
   if (G.v.extendedIn === G.year() && table.slice(ST.n).some(t => t.card && t.card.id === "rule_earned")) yrs -= G.v.extendBy;
