@@ -1352,7 +1352,7 @@ body.fin main{max-width:none;padding:0;margin:0}body.fin #game,body.fin #game .t
   <div id="routeTable"></div></details>
   <details class="more"><summary>Where the numbers come from</summary>
   <p style="font-size:14px">Every number, set beside the real one with its source, is on the <button type="button" class="linkish" data-more="">Real figures</button> page. Look for the <b>Real figure</b> label on cards and dice during the game.</p>
-  <p style="font-size:14px">Home Office fees: the official table of 8 October 2026 (applications made in the UK). Citizenship includes the £130 ceremony fee. Health surcharge: £1,035 a year, or £776 for students, since 6 February 2024. Tribunal fee £144 with a hearing; administrative review £80; priority £500. Lawyers’ fees are game estimates, including VAT, set from the prices firms publish (they must publish them for immigration applications and appeals) and the 2025 guideline hourly rates for solicitors (£139 to £566 an hour). Court fees: £179 to apply for a judicial review and £897 for a full hearing; £663 for permission to go to the Court of Appeal and £1,504 for the appeal. The Home Office’s costs are estimates. The Statement of Changes cards are based on changes made or announced in 2024 to 2026, simplified. How often the Home Office refuses: asylum claims are granted about 40% of the time at first decision and asylum appeals succeed about 40% of the time, so the game uses those figures. Routine applications are rarely refused: in the year to September 2026 the Home Office granted 98% of work extensions, 99% of study extensions, 98% of family extensions and 86% of family and private life extensions, and refused about 2% of settlement and 5% of citizenship applications (Home Office immigration system statistics, 26 November 2026). The game follows those figures; most extra refusals in the game come from bad lawyers, and most of the damage comes from fees, delays and rule changes.</p>
+  <p style="font-size:14px">Home Office fees: the official table of 8 October 2026 (applications made in the UK). Citizenship includes the £130 ceremony fee. Health surcharge: £1,035 a year, or £776 for students, since 6 February 2024. Tribunal fee £144 with a hearing; administrative review £80; priority £500. Lawyers’ fees are game estimates, including VAT, set from the prices firms publish (they must publish them for immigration applications and appeals) and the 2025 guideline hourly rates for solicitors (£139 to £566 an hour). Court fees: £179 to apply for a judicial review and £897 for a full hearing; £663 for permission to go to the Court of Appeal and £1,504 for the appeal. The Home Office’s costs are estimates. The Statement of Changes cards are based on changes made or announced in 2024 to 2026, simplified. How often the Home Office refuses: asylum claims are granted about 40% of the time at first decision and asylum appeals succeed about 40% of the time. The game starts from those figures, but lawyers and cards make its appeals easier to win. Routine applications are rarely refused: in the year to September 2026 the Home Office granted 98% of work extensions, 99% of study extensions, 98% of family extensions and 86% of family and private life extensions, and refused about 2% of settlement and 5% of citizenship applications (Home Office immigration system statistics, 26 November 2026). With a lawyer, the game is close to those figures; a chatbot is refused far more often. Most of the damage comes from fees, delays and rule changes.</p>
 </details>
 <p class="cntline"></p>
 </div><div class="close"><button class="red" type="button" id="closeRules">Close</button></div></dialog>
@@ -1384,6 +1384,7 @@ const SRC = {
   tables: ["Immigration system statistics data tables (gov.uk)", "https://www.gov.uk/government/statistical-data-sets/immigration-system-statistics-data-tables"],
   fmStats: ["Latest immigration statistics, 26 November 2026 (Free Movement)", "https://freemovement.org.uk/latest-immigration-statistics-net-migration/"],
   fmBacklog: ["Asylum appeal backlog rises to 87,450 cases, 11 June 2026 (Free Movement)", "https://freemovement.org.uk/asylum-appeal-backlog-rises-to-87450-cases/"],
+  fmBacklogDec: ["Asylum appeal backlog finally starts to fall, 10 December 2026 (Free Movement)", "https://freemovement.org.uk/asylum-appeal-backlog-finally-starts-to-fall/"],
   tribStats: ["Tribunal statistics quarterly, July to September 2026 (gov.uk)", "https://www.gov.uk/government/statistics/tribunals-statistics-quarterly-july-to-september-2026/tribunal-statistics-quarterly-july-to-september-2026"],
   mj: ["Migrant journey: 2025 report (gov.uk)", "https://www.gov.uk/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report"],
   earnHO: ["Work-related visa holder earnings, year ending March 2026 (gov.uk)", "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026/work-related-visa-holder-earnings-employment-and-income-tax-year-ending-march-2026"],
@@ -1392,7 +1393,7 @@ const SRC = {
   earnArt8: ["Estimated lifetime net fiscal impact of Article 8 main applicants, June 2026 (gov.uk)", "https://www.gov.uk/government/publications/estimated-lifetime-net-fiscal-impact-of-article-8-main-applicants"],
   earnGrad: ["Migration Advisory Committee: Graduate route rapid review (gov.uk)", "https://www.gov.uk/government/publications/graduate-route-rapid-review"],
   earnRef: ["How much do refugees earn from employment? (gov.uk)", "https://www.gov.uk/government/publications/refugee-integration-outcomes-rio-employment-from-2015-to-2023/how-much-do-refugees-earn-from-employment"],
-  saveONS: ["Quarterly sector accounts, April to June 2026 (ONS)", "https://www.ons.gov.uk/economy/nationalaccounts/uksectoraccounts/bulletins/quarterlysectoraccounts/apriltojune2026"],
+  saveONS: ["Quarterly sector accounts, July to September 2026 (ONS)", "https://www.ons.gov.uk/economy/nationalaccounts/uksectoraccounts/bulletins/quarterlysectoraccounts/julytoseptember2026"],
   legalAid: ["Legal aid for immigration cases: what is in scope and how to apply (Free Movement)", "https://freemovement.org.uk/legal-aid-immigration-scope-and-how-to-apply/"],
   unhcr: ["UNHCR report on the further submissions process (Free Movement)", "https://freemovement.org.uk/new-unhcr-report-recommends-changes-in-the-further-submissions-process/", 1],
   freshGuide: ["A guide to making fresh asylum and human rights claims (Free Movement)", "https://freemovement.org.uk/a-guide-to-fresh-claims/", 1],
@@ -1428,7 +1429,7 @@ const FACTS = [
     short: "These are the real Home Office fees, from the official table of 8 October 2026.", src: ["fees"] },
   { id: "savings", sec: "cost", title: "Earnings and savings", est: 1,
     game: "What you save each year: Skilled Worker £4,000, Global Talent £3,500, partner of a British citizen £3,500, Private Life £2,000, Graduate visa £2,000, refugee with a job £1,500, student £1,000.",
-    real: "Official median earnings are £51,600 for Skilled Workers and £45,500 for Global Talent (year to March 2026), £21,200 for partners in work by their fourth year, about £21,000 on the Graduate visa, and £13,000 for refugees in work eight years after their grant (£23,000 if full time). For Family and Private Life the figure is a starting average of £19,619. The game takes off Income Tax and National Insurance and assumes about a tenth of the rest is saved: across the UK, households saved 8.8% of their income in April to June 2026. The partner route adds a British partner earning £29,000. The student figure, and what everyone starts with, are guesses.",
+    real: "Official median earnings are £51,600 for Skilled Workers and £45,500 for Global Talent (year to March 2026), £21,200 for partners in work by their fourth year, about £21,000 on the Graduate visa, and £13,000 for refugees in work eight years after their grant (£23,000 if full time). For Family and Private Life the figure is a starting average of £19,619. The game takes off Income Tax and National Insurance and assumes about a tenth of the rest is saved, a little more than the 7.9% of income that UK households saved in July to September 2026. The partner route adds a British partner earning £29,000. The student figure, and what everyone starts with, are guesses.",
     short: "Yearly savings are about a tenth of take-home pay, worked out from official earnings for each route.", src: ["earnHO", "earnTalent", "earnFam", "earnArt8", "earnGrad", "earnRef", "saveONS"] },
   { id: "feerise", sec: "cost", title: "Fees going up every year", est: 1,
     game: "Every fee rises 6.5% a year, and 10% more if the “Fees increase above inflation” card comes up.",
@@ -1455,35 +1456,35 @@ const FACTS = [
     real: "In judicial review and the Court of Appeal the loser usually pays the winner’s legal costs. When permission is refused, the Home Office usually asks for the cost of its acknowledgment of service. The game’s amounts are estimates.",
     short: "If you lose in court you usually pay the Home Office’s legal costs. The amounts are game estimates.", src: ["costs", "legalAid"] },
   { id: "routine", sec: "odds", title: "How often routine applications are refused",
-    game: "Across thousands of simulated games, 5% to 9% of extension, settlement and citizenship applications are refused (12% to 13% on Private Life). Most of those refusals come from bad lawyers and paperwork cards.",
-    real: "In the year to September 2026 the Home Office granted 98% of work extensions, 99% of study extensions, 98% of family extensions and 86% of family and private life extensions. About 2% of settlement and 5% of citizenship applications were refused. The game refuses a little more often than that.",
+    game: "Across thousands of simulated games, 2% to 3% of extension, settlement and citizenship applications are refused if you have a lawyer (7% to 8% on Private Life). With a chatbot it is 21% to 25%.",
+    real: "In the year to September 2026 the Home Office granted 98% of work extensions, 99% of study extensions, 98% of family extensions and 86% of family and private life extensions. About 2% of settlement and 5% of citizenship applications were refused. With a lawyer, the game is close to that. The chatbot’s refusal rate is the game’s own estimate.",
     short: "Real: 98% of work and family extensions granted, 86% of private life ones (year to September 2026).", src: ["stats", "fmStats", "tables"] },
   { id: "asylum", sec: "odds", title: "Asylum decisions",
-    game: "38% of claims are granted at the first decision. About three in four asylum players are recognised as refugees in the end, some only after an appeal or a fresh claim.",
+    game: "About 40% of claims are granted at the first decision. About three in four asylum players are recognised as refugees in the end, some only after an appeal or a fresh claim.",
     real: "38% of claims were granted at the first decision in the year to September 2026. Of claims made from 2014 to 2018 that have been decided, between 58% and 72% were granted in the end, many after an appeal.",
     short: "Real: 38% granted at first decision. Of decided claims from 2014 to 2018, 58% to 72% were granted in the end.", src: ["fmStats", "tables"] },
   { id: "appeals", sec: "odds", title: "Appeals",
-    game: "An asylum appeal needs a 5 or 6: about 39% win once lawyers and cards are counted. Other appeals need a 4 or more, about half. Each waits two years for a hearing, sometimes three.",
-    real: "From July to September 2026 the tribunal allowed 38% of the asylum and protection appeals it decided and 40% of human rights appeals. Appeals took 71 weeks on average for asylum and 72 for human rights, but those were lodged when the queue was shorter: in June 2026 Free Movement estimated about three years for appeals being lodged then. Other appeals are a little easier in the game than in reality.",
-    short: "Real: 38% of asylum appeals and 40% of human rights appeals allowed. They take about 71 weeks, and appeals lodged in 2026 face about three years.", src: ["tribStats", "fmBacklog"] },
+    game: "An asylum appeal needs a 5 or 6: about 47% win once lawyers and cards are counted. Other appeals need a 4 or more: about 68% win with a lawyer and 45% with a chatbot. Each waits two years for a hearing, sometimes three.",
+    real: "From July to September 2026 the tribunal allowed 38% of the asylum and protection appeals it decided and 40% of human rights appeals. Appeals took 71 weeks on average for asylum and 72 for human rights, but those were lodged when the queue was shorter: in June 2026 Free Movement estimated about three years for appeals being lodged then. The asylum backlog fell slightly in July to September 2026, to 89,273. Appeals are easier to win in the game than in reality.",
+    short: "Real: 38% of asylum appeals and 40% of human rights appeals allowed. They take about 71 weeks, and appeals lodged in 2026 face about three years.", src: ["tribStats", "fmBacklog", "fmBacklogDec"] },
   { id: "legalaid", sec: "odds", title: "Legal aid for an appeal", est: 1,
     game: "Your legal aid lawyer turns down the appeal on a 1 or 2 (one time in three).",
     real: "Legal aid for an appeal needs the lawyer to rate the chance of winning at 45% or more. How often it is refused is not published; the one-in-three is the game’s estimate.",
     short: "Legal aid needs at least a 45% chance of winning. How often it is refused is a game estimate.", src: ["legalAid"] },
   { id: "review", sec: "odds", title: "Administrative review", est: 1,
-    game: "Roll a 6 to win (one time in six). It takes a year.",
+    game: "You need a 6 to win. Lawyers and cards help: about one in four win with a lawyer, and one in nine with a chatbot. It takes a year.",
     real: "The odds are the game’s estimate. An administrative review only checks for caseworker errors, and new evidence is generally not considered.",
     short: "Game estimate.", src: [] },
   { id: "jr", sec: "odds", title: "Judicial review",
     game: "One roll: 1 to 3, permission is refused; 4 or 5, permission is granted and then the Home Office withdraws its decision; 6, you win at the full hearing.",
-    real: "From July to September 2026, 14% of immigration judicial reviews decided on the papers got permission to go ahead. Of all the cases closed, 48% were withdrawn or never served: that includes cases settled when the Home Office backs down, and cases the applicant abandons. Of the 25 decided at a full hearing, 48% were won. The game is kinder than the permission figure, because the statistics do not show how many withdrawals went the applicant’s way.",
-    short: "Real: 14% of judicial reviews decided on the papers got permission. Many end when the Home Office withdraws its decision.", src: ["tribStats", "characterWithdrawn"] },
+    real: "From July to September 2026, 14% of the immigration judicial reviews decided at a hearing or on the papers got permission to go ahead. Of all the cases closed, 48% are counted as “other”, which includes cases withdrawn or never served. Some will have settled when the Home Office backed down; others will have been abandoned. Of the 25 decided at a full hearing, 48% were won. The game is kinder than the permission figure, because the statistics do not show how many withdrawals went the applicant’s way.",
+    short: "Real: 14% of judicial reviews got permission when a judge decided the question. Many end when the Home Office withdraws its decision.", src: ["tribStats", "characterWithdrawn"] },
   { id: "fresh", sec: "odds", title: "Fresh asylum claims", est: 1,
     game: "After a final refusal you need new evidence (a 6, then another 6, each year). The claim then takes a year and is decided like a first claim.",
     real: "The Home Office does not publish statistics on further submissions. People made 5,917 in 2022 and 6,699 in 2023 (figures UNHCR obtained). In a UNHCR audit of 40 decided cases, 20 led to a grant. Over 14,000 grants followed fresh claims from 2015 to 2021.",
     short: "No official statistics. A UNHCR audit found half of 40 decided cases led to a grant.", src: ["unhcr", "freshGuide"] },
   { id: "journey", sec: "time", title: "Who stays, who settles",
-    game: "In solo games played by the computer, these become citizens within the game: Skilled Worker 85%, partner 96%, student 50% (of students who try to stay), Global Talent 100%, Private Life 37%, asylum 9% (most refugees are still waiting).",
+    game: "In solo games played by the computer, these become citizens within the game: Skilled Worker 87%, partner 95%, student 45% (of students who try to stay), Global Talent 100%, Private Life 23%, asylum 5% (most refugees are still waiting). These are with a cheap lawyer, or legal aid for asylum.",
     real: "Of people who came on work visas in 2020, 58% still had permission to be in the UK five years later and 30% had settled. On family visas, 86% still had permission after five years and 79% had settled after ten. Of those given protection in 2015, 94% had settled by 2025. 45% of all 2020 arrivals’ leave had expired; the Home Office assumes they left.",
     short: "Official figures follow each group of arrivals for years. See the real figures page.", src: ["mj"] },
   { id: "students", sec: "time", title: "Students: most go home",
@@ -1497,16 +1498,16 @@ const FACTS = [
     est: "The fines and the odds in court are the game’s own estimates.",
     short: "Real: earned settlement requires a ‘spotless’ record; even a fine would bar settlement.", src: ["earned", "suitability", "naturalisation"] },
   { id: "dropout", sec: "time", title: "Dropping out",
-    game: "Asylum seekers who run out of Sanity drop out of the system: about 3% of asylum games.",
+    game: "Asylum seekers who run out of Sanity drop out of the system: about 20% of asylum games, all before they are recognised as refugees.",
     real: "The official figures follow people only while they hold permission; once it expires the Home Office assumes they have left. Nobody knows all the reasons people drop out.",
     short: "The official figures stop when someone’s permission expires.", src: ["mj"] },
   { id: "work", sec: "time", title: "Refugees finding work", est: 1,
-    game: "Refugees start with no job and roll each year to find one. About four in five are working by the end.",
+    game: "Refugees start with no job and roll each year to find one. About six in ten are working by the end.",
     real: "Refugee employment rates are low. Trauma, poor mental health, English, qualifications that are not recognised and insecure status all play a part. The game’s odds are an estimate.",
     short: "Refugee employment rates are low. The game’s odds are an estimate.", src: [] },
   { id: "earned", sec: "rules", title: "Earned settlement",
-    game: "Arrives without warning a few years in. Skilled Workers need ten years unless they earn £50,271. Refugees wait 20 years, or 30 if they arrived irregularly, unless they switch to Protection Work and Study.",
-    real: "Statement of changes HC 791 makes Skilled Workers wait ten years unless they earn £50,271, from 27 January 2027. The Home Secretary’s statement of November 2026 sets out 20 years for most refugees, 30 for those who arrived illegally, and ten years off for those who switch to Protection Work and Study.",
+    game: "Arrives without warning a few years in. Skilled Workers need ten years unless they earn £50,271. Refugees wait 20 years, or 30 if they arrived irregularly. If they switch to Protection Work and Study, they wait ten years from the switch.",
+    real: "Statement of changes HC 791 makes most Skilled Workers wait ten years unless they earn £50,271, from 27 January 2027. Many health and education workers, and some care workers who applied before 12 May 2025, can still settle after five; the game leaves them out. The Home Secretary’s statement of November 2026 sets out 20 years for most refugees, 30 for those who arrived illegally, and ten years for those who switch to Protection Work and Study, counted from the switch: time already spent as a refugee does not count.",
     short: "Real: HC 791 (December 2026) and the Home Secretary’s statement of November 2026.", src: ["hc791", "earned"] },
   { id: "refugeeleave", sec: "rules", title: "Refugee leave and safe return reviews",
     game: "Refugees get 30 months’ leave and face a safe return review each time.",
@@ -1577,10 +1578,15 @@ const FACTS = [
 const FACT = Object.fromEntries(FACTS.map(f => [f.id, f]));
 // which fact a card or dice roll points to
 const ROLL_FACT = { "Appeal": "appeals", "Judicial review": "jr", "Administrative review": "review", "Legal aid merits test": "legalaid", "Will they decide your claim?": "asylum", "Safe return review": "refugeeleave",
-  "Do you earn £50,271?": "earned", "Did you cheat?": "ets", "Are you caught up in it?": "riots", "Your AI-drafted grounds": "ai", "The chatbot’s form": "ai", "The chatbot’s grounds": "ai", "New evidence?": "fresh", "Is it really new?": "fresh", "Is it a fresh claim?": "fresh", "Looking for work": "work", "Will anyone sponsor you?": "students", "Not guilty?": "conviction", "Sponsored straight from your course?": "students" };
+  "Do you earn £50,271?": "earned", "Did you cheat?": "ets", "Are you caught up in it?": "riots", "Your chatbot-drafted grounds": "ai", "Is it your country?": "visit", "The chatbot’s form": "ai", "The chatbot’s grounds": "ai", "New evidence?": "fresh", "Is it really new?": "fresh", "Is it a fresh claim?": "fresh", "Looking for work": "work", "Will anyone sponsor you?": "students", "Not guilty?": "conviction", "Sponsored straight from your course?": "students" };
 const CARD_FACT = { r_email: "email", h_facebook: "facebook", h_secret: "secret", h_deadlines: "directions", rule_visit: "visit", rule_earned: "earned", rule_earned2: "earned", rule_ihs: "ihsrise", rule_fees: "feerise", rule_finreq: "finreq", rule_english: "english", rule_character: "character", rule_deleted: "deleted",
-  bad_ets: "ets", bad_riot: "riots", bad_riot_lawyer: "riots", bad_referred: "ai", ch_ai_lawyer: "ai", ch_chatbot: "ai", bad_legalaid: "legalaid", ch_court: "conviction" };
-const ASK_FACT = { studyEnd: "students", apply: "fees", refused: "appeals", ets: "ets", pws: "earned" };
+  bad_ets: "ets", bad_riot: "riots", bad_riot_lawyer: "riots", bad_referred: "ai", ch_ai_lawyer: "ai", ch_chatbot: "ai", ch_court: "conviction" };
+const ASK_FACT = { studyEnd: "students", apply: "fees", ets: "ets", pws: "earned" };
+// after a refusal, show the figures for the challenge this player can actually bring
+function askFact(r) {
+  if (r.key === "refused") return r.options.some(o => o.v === "review") ? "review" : r.options.some(o => o.v === "appeal") ? "appeals" : "jr";
+  return ASK_FACT[r.key];
+}
 function cardFact(c) {
   if (c.noRF) return null;
   if (c.kind === "Roll") return ROLL_FACT[c.title] || null;
@@ -1647,7 +1653,7 @@ function realBoxHTML(me) {
   if (k === "spouse") lines.push("In reality 98% of family extensions are granted. Of people on family visas, 79% had settled after ten years.");
   if (k === "private") lines.push("In reality 86% of family and private life extensions are granted, the lowest rate of any route in the game.");
   if (k === "asylum") lines.push("In reality 38% of asylum claims are granted at the first decision and the tribunal allows 38% of asylum appeals, after an average wait of 71 weeks. Of claims made from 2014 to 2018 that have been decided, 58% to 72% were granted in the end.");
-  if (me.jrUsed) lines.push("Judicial review: only 14% of cases decided on the papers get permission, and many end when the Home Office withdraws its decision.");
+  if (me.jrUsed) lines.push("Judicial review: only 14% get permission when a judge decides the question, and many end when the Home Office withdraws its decision.");
   return `<div class="realbox"><h3>How your game compares with reality</h3><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul><button type="button" class="rbtn" data-more="">See all the real figures and sources</button></div>`;
 }
 
@@ -2742,7 +2748,7 @@ function stHand() {
   $("stSlot").innerHTML = ""; ST.cur = null;
   const h = $("stHand"); h.hidden = false;
   const cardsH = can.map(handCardHTML).join(""); h.classList.toggle("st-formh", !/data-pick="(Cheap|Expensive)"/.test(cardsH)); // set before the form is drawn, so it never appears without its paper
-  h.innerHTML = `<div class="st-cap">${esc(capT)}</div><p class="st-prompt">${esc(capT === "Start of your year" ? req.prompt.replace(/^Start of your year: (.)/, (m, x) => x.toUpperCase()) : req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cant.length ? `<p class="st-cant">${cant.every(o => /Too late: the deadline has passed/.test(o.detail || "")) ? "Too late" : "Not possible this year"}: ${cant.map(why).join(" · ")}.</p>` : ""}<div class="st-grid">${cardsH}</div>`;
+  h.innerHTML = `<div class="st-cap">${esc(capT)}</div><p class="st-prompt">${esc(capT === "Start of your year" ? req.prompt.replace(/^Start of your year: (.)/, (m, x) => x.toUpperCase()) : req.prompt)}${rfTag(askFact(req))}</p>${cant.length ? `<p class="st-cant">${cant.every(o => /Too late: the deadline has passed/.test(o.detail || "")) ? "Too late" : "Not possible this year"}: ${cant.map(why).join(" · ")}.</p>` : ""}<div class="st-grid">${cardsH}</div>`;
   h.insertAdjacentHTML("beforeend", `<button type="button" class="st-more">More choices below ▾</button>`);
   const cue = () => { const cs = h.querySelectorAll(".hcard"), l = cs[cs.length - 1]; h.classList.toggle("more", !!l && l.getBoundingClientRect().bottom > h.getBoundingClientRect().bottom + 2); }; // only when a choice really is cut off
   h.onscroll = cue; h.querySelector(".st-more").onclick = () => h.scrollBy({ top: h.clientHeight * .6, behavior: stStill() ? "auto" : "smooth" });

@@ -37,7 +37,7 @@ const ANNUAL_RISE = 0.065; // "most fees increasing by 6 or 7%" (April 2026)
 // ------------------------------------------------------------------ routes
 const S = (name, wait, x) => Object.assign({ name, wait }, x || {});
 // Yearly savings by route: official median earnings, less Income Tax and National Insurance, and about a tenth of the
-// rest saved (ONS household saving ratio 8.8%, April to June 2026), to the nearest £500. Sources: Real figures, "Earnings and savings".
+// rest saved (ONS household saving ratio 7.9%, July to September 2026), to the nearest £500. Sources: Real figures, "Earnings and savings".
 // Skilled Worker £51,600; Global Talent £45,500; partner £21,200 plus a British partner on £29,000; private life £19,619; graduate £21,000; refugee £13,000.
 const FAMILY_SAVE = 1.3; // a second earner: 52% of Skilled Workers' dependants have PAYE earnings, median £26,500 or more
 const ROUTES = {
