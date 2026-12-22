@@ -38,8 +38,6 @@ SEED_SCRIPT = """
 FIND_TAP = """
 (pick) => {
   const vis = el => el && el.isConnected && !el.hidden && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
-  const dlg = document.getElementById('breakDlg');
-  if (dlg && dlg.open) { document.getElementById('breakBtn').click(); return 'break dialog'; }
   const again = document.getElementById('again');
   if (again && vis(document.getElementById('game'))) return 'END';
   const hand = document.getElementById('stHand');
