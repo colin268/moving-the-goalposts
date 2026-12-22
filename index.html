@@ -4208,7 +4208,7 @@ function stRoll(t) {
   const c = t.card, cap = { ho: "The Home Office", move: "Your move", life: "Life happens", rule: "April · the rules change", court: "The courts" }[c.calc ? c.calc.kind === "review" ? "ho" : "court" : c.title === "Asking for help" ? "move" : t.yp]; if (cap) $("stCap").textContent = cap;
   const from = ST.strip.length && ST.strip[ST.strip.length - 1].t.yp === t.yp ? ST.strip[ST.strip.length - 1] : null;
   ST.cur = null;
-  stFree(`<div class="st-slipw"><div class="st-slip"><h3>${esc(c.title)}</h3><button type="button" class="st-die" id="stDie" aria-label="Press the stamp to roll the die">${stStampSVG(0)}</button><div class="st-need" id="stNeed">${esc(stNeedTxt(c))}</div></div></div>`, "slip"); stSnug();
+  stFree(`<div class="st-slipw"><div class="st-slip"><h3>${esc(c.title)}</h3><button type="button" class="st-die" id="stDie" aria-label="Press the stamp to roll the die">${stStampSVG(0)}</button><div class="st-need" id="stNeed">${esc(stNeedTxt(c))}</div></div>${cardFact(c) ? `<details hidden><summary>How it works</summary>${rfTag(cardFact(c))}</details>` : ""}</div>`, "slip"); stSnug(); // the hidden details feed the Real figure button (stInfoSync)
   $("stDie").addEventListener("click", e => { e.stopPropagation(); stDo("die"); });
   stWant("die", "Press the stamp to roll", () => {
     const d = $("stDie"), col = c.good ? "#1f7a3a" : "#c8102e";
