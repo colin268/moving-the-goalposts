@@ -1367,6 +1367,43 @@ dialog:not(.bk) .close button{border-radius:2px;font-family:"Special Elite",mono
 @media (max-height:660px){#stg .st-slip.nostamp{padding:11px 14px 10px}#stg .st-slip.nostamp .st-need,#stg .st-slip.nostamp .st-sum{font-size:13.5px;line-height:1.2}}
 #stg .st-flash{color:#fff;font-size:13px;padding:2px 8px}#stg .st-line b.up{color:#145c2a}
 #stg .st-face>.card.d-life .band .rfm{margin-right:44px}
+
+/* ---- the four big moments. Every size is in em: stMFit sets one font size and the whole paper follows ---- */
+#stg .st-m,#stg .st-m *{transition:none!important;box-sizing:border-box}
+#stg .st-m{position:relative;flex:none;width:21em;max-width:100%;color:#1d1d1d;box-shadow:0 .7em 1.6em rgba(0,0,0,.45);font-family:"Public Sans",sans-serif;line-height:1.4}
+#stg .st-m p,#stg .st-m h3,#stg .st-m dl,#stg .st-m dd,#stg .st-m ul{margin:0;padding:0}
+#stg .st-m .ft{display:flex;justify-content:space-between;align-items:center;gap:.8em}
+#stg .st-m .sm{font:.9em/1.4 "Special Elite",monospace;color:#3b3526;max-width:12em}
+#stg .st-m .ft .st-thump:not(.seal){flex:none;text-align:center;text-transform:uppercase;font-weight:900;line-height:1.1;letter-spacing:.05em;border-radius:.2em}
+#stg .st-thump{--r:-7deg;transform:rotate(var(--r));animation:stthump .34s .55s cubic-bezier(.3,1.3,.6,1) both}
+@keyframes stthump{0%{opacity:0;transform:rotate(calc(var(--r) - 5deg)) scale(1.9)}60%{opacity:1;transform:rotate(var(--r)) scale(.95)}100%{opacity:1;transform:rotate(var(--r)) scale(1)}}
+#stg .st-memo{background:#fffdf6;padding:1em 1.35em;transform:rotate(.7deg)}
+#stg .st-memo h3{font-weight:900;font-size:1.5em;line-height:1;letter-spacing:.14em;text-transform:uppercase;margin:0 0 .35em}
+#stg .st-memo dl{display:grid;grid-template-columns:5em 1fr;margin:0 0 .85em;padding:0 0 .5em;border-bottom:2px solid #1d1d1d;font:.92em/1.42 "Special Elite",monospace}#stg .st-memo dt{color:#5a5444}
+#stg .st-memo p{margin:0 0 .55em}#stg .st-memo .b{font-size:1.42em;font-weight:900;line-height:1.1;letter-spacing:-.01em;margin:0 0 .4em}#stg .st-memo .ft{margin-top:.6em}#stg .st-memo .sm{margin:0}
+#stg .st-memo .ft .st-thump{border:3px solid #b3121f;color:#b3121f;font-size:.86em;padding:.4em .6em}
+#stg .st-ref{background:linear-gradient(#fffdf6 0 33%,#f3eddb 33.2% 33.5%,#fffdf6 34% 66.4%,#f3eddb 66.6% 67%,#fffdf6 67.4%);padding:1em 1.35em}
+#stg .st-ref .h{display:flex;justify-content:space-between;gap:1em;font:.8em/1.3 "Special Elite",monospace;border-bottom:1.5px solid #1d1d1d;padding-bottom:.6em}
+#stg .st-ref .d{font:1em/1.4 "Special Elite",monospace;margin:.8em 0 .25em}#stg .st-ref .b{font-size:2.15em;font-weight:900;line-height:1.06;letter-spacing:-.01em;margin:0 0 .3em}
+#stg .st-ref ul{list-style:none;margin:0 0 .9em;font-size:1.05em}#stg .st-ref li{padding:.3em 0 .3em 1.8em;position:relative;border-top:1px dotted #a89f88}#stg .st-ref li::before{content:"\2713";position:absolute;left:.25em;top:.1em;font:700 1.25em/1.4 "Special Elite",monospace;color:#22398a}
+#stg .st-ref .ft .st-thump{border:4px solid #1f7a3a;color:#1f7a3a;font-size:1.15em;padding:.38em .5em}#stg .st-ref .st-thump small{display:block;font-size:.66em;font-weight:700;letter-spacing:.04em;border-top:2px solid;margin-top:.4em;padding-top:.35em}
+#stg .st-cert{background:#fbf4dd;padding:.75em;transform:rotate(-.6deg)}
+#stg .st-cert .in{border:12px solid transparent;border-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2272%22%20height%3D%2272%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%237a6426%22%20stroke-width%3D%221.1%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2270%22%20height%3D%2270%22%2F%3E%3Crect%20x%3D%2222.5%22%20y%3D%2222.5%22%20width%3D%2227%22%20height%3D%2227%22%2F%3E%3Cg%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M0%2012q6-10%2012%200t12%200M0%2012q6%2010%2012%200t12%200%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2236%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2236%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M0%2036q6-10%2012%200t12%200M0%2036q6%2010%2012%200t12%200%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2260%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2260%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M0%2060q6-10%2012%200t12%200M0%2060q6%2010%2012%200t12%200%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2212%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M24%2012q6-10%2012%200t12%200M24%2012q6%2010%2012%200t12%200%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2260%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2260%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M24%2060q6-10%2012%200t12%200M24%2060q6%2010%2012%200t12%200%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2212%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M48%2012q6-10%2012%200t12%200M48%2012q6%2010%2012%200t12%200%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2236%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2236%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M48%2036q6-10%2012%200t12%200M48%2036q6%2010%2012%200t12%200%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M48%2060q6-10%2012%200t12%200M48%2060q6%2010%2012%200t12%200%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 24 round;padding:.7em .7em .8em;text-align:center}
+#stg .st-cert .em{width:2.7em;height:2.4em;display:block;margin:0 auto .3em}#stg .st-cert .k{font:.8em/1.3 "Special Elite",monospace;letter-spacing:.17em;text-transform:uppercase;color:#5b4a1c}
+#stg .st-cert .nm{font:1.35em/1.2 "Special Elite",monospace;border-bottom:1.5px dotted #6a5a35;display:inline-block;padding:0 1.2em .1em;margin:.2em 0 .55em}
+#stg .st-cert .brit{font-size:2.15em;font-weight:900;line-height:1;letter-spacing:-.01em;margin:.35em 0 .3em;color:#1c3a2a;white-space:nowrap}#stg .st-cert p{margin:0 0 .5em}
+#stg .st-cert .ft{align-items:flex-end;text-align:left}#stg .st-cert .sg{font:.8em/1.3 "Special Elite",monospace;color:#5b4a1c}#stg .st-cert .sg svg{display:block;width:9.5em;height:3.1em;transform:rotate(-7deg)}
+#stg .st-cert .seal{--r:0deg;width:4.8em;height:4.8em;flex:none}
+#stg .st-m.st-shut{box-shadow:none;transform:rotate(0)}#stg .st-shut .fo{position:relative;height:18.2em;transform:rotate(-1.4deg)}
+#stg .st-shut .tab{position:absolute;left:0;top:0;background:#d2ad62;border-radius:.6em .6em 0 0;padding:.45em 1.2em .9em;font-size:.78em;font-weight:800;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;color:#4a3610}
+#stg .st-shut .bd{position:absolute;inset:1.65em 0 0;background:linear-gradient(#e3c27c,#d8b569);border-radius:0 .6em .6em .6em;box-shadow:0 5px 0 #b9964c,0 8px 0 #cfae66,0 11px 0 #a98842,0 22px 30px rgba(0,0,0,.45)}
+#stg .st-shut .tp{position:absolute;left:0;top:1.65em;width:100%;height:calc(100% - 1.65em + 11px);overflow:visible}
+#stg .st-shut .lb{position:absolute;left:1.4em;top:3.1em;width:12.4em;background:#fffdf7;border:1px solid #a98842;padding:.5em .75em .4em;font:.95em/1.4 "Special Elite",monospace}
+#stg .st-shut .sp{position:absolute;right:1em;bottom:1.1em;border:5px solid #b3121f;color:#b3121f;font-size:1.72em;font-weight:900;line-height:1;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;padding:.33em .45em .28em;border-radius:.15em;background:rgba(226,193,122,.6)}
+#stg .st-shut .un{margin:1.5em auto 0;color:#f6f0dc;text-align:center;max-width:24em;text-wrap:balance}
+#stg #stHoles{position:absolute;pointer-events:none;height:0}#stg #stHoles svg{position:absolute;left:0;top:-35px;overflow:visible}
+#stg .st-cert .k,#stg .st-cert .sg{font-size:.86em}#stg .st-cert .k{letter-spacing:.12em}
+@media (max-width:599px){#stg .st-cert{padding:.45em}#stg .st-cert .in{border-width:10px;padding:.4em .6em .4em}#stg .st-cert .em{width:2.2em;height:1.9em;margin-bottom:.15em}#stg .st-cert .nm{margin:.1em 0 .35em}#stg .st-cert .seal{width:4.2em;height:4.2em}#stg .st-cert .sg svg{height:2.6em}}
 </style>
 </head>
 <body>
@@ -3591,7 +3628,7 @@ function feed(a) {
   S.answers.push(a === undefined ? null : a);
   req = G.advance(a === null ? undefined : a);
   if (req && req.p && !turnStart) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: req.p.stats.paidHO + req.p.stats.paidIHS, law: req.p.stats.paidLaw, wages: req.p.stats.wages || 0, paid: req.p.stats.paid, sanity: req.p.sanity, logFrom: G.logLines.length };
-  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, m0: req.p ? req.p.money : 0, s0: req.p ? req.p.sanity : 0, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
+  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, m0: req.p ? req.p.money : 0, s0: req.p ? req.p.sanity : 0, ref0: req.p ? req.p.refugeeRound : 0, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
   if (req && G.phase === "ho" && (req.type === "ask" || req.type === "show")) hoSeen = true;
 }
 function settle() { // move through anything that needs no decision; stop at a roll or a decision letter for a person to tap
@@ -3603,7 +3640,7 @@ function begin(setup, seed, answers) {
   G = new LTR.Game({ seed, players: setup.players }); $("newBtn").hidden = false;
   req = G.advance();
   if (req && req.p) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: 0, law: 0, wages: 0, sanity: req.p.sanity, logFrom: 0 };
-  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, m0: req.p ? req.p.money : 0, s0: req.p ? req.p.sanity : 0, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p });
+  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, m0: req.p ? req.p.money : 0, s0: req.p ? req.p.sanity : 0, ref0: req.p ? req.p.refugeeRound : 0, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p });
   for (const a of answers || []) feed(a);
   settle();
   $("setup").style.display = "none"; $("game").style.display = "block";
@@ -4086,7 +4123,7 @@ function endHTML() {
   else if (me.gradExpired) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>Home</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">A UK degree, a Graduate visa and ${tot} spent. Nobody would sponsor you in time.</p></div>`;
   else if (me.out) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">You spent ${tot} over ${yrs} years${me.leftAccused ? " before you were accused of cheating on an English test and left rather than fight it" : " before you ran out of Sanity"}.</p></div>`;
   else doc = `<div class="doc letter waiting"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}${G.citizenshipYear(me) < 9999 ? `, and on citizenship in or around ${G.citizenshipYear(me)}` : ""}.` : ""}</p>${me.routeKey === "asylum" && !me.convictBar && !(me.pws && !me.irregular) ? `<p>${me.pws ? "As you arrived irregularly, any later citizenship application will normally be refused on good character grounds." : me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;
-  return `<div class="end"><h2>${esc(head)}</h2>${hs.length === 1 ? doc : ""}${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? "<p>The Home Office thanks you for your contribution.</p>" : ""}
+  return `<div class="end"><h2>${esc(head)}</h2>${hs.length === 1 && !(me.won && ST.ended) ? doc : ""}${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? "<p>The Home Office thanks you for your contribution.</p>" : ""}
 <div class="give"><div class="gk">Notice · this part is real</div>
 <h3>You can press New game.<br>They can’t.</h3>
 <p>This game took you ${yrs} year${yrs === 1 ? "" : "s"}${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? ` and ${tot} of pretend money` : ""}. For people seeking asylum and refugees, the waiting, the fees and the rule changes are real, and there is no restart.</p>
@@ -4244,7 +4281,7 @@ function stShown(p) {
   for (let k = ST.n; k < table.length; k++) { const t = table[k]; if (t.p !== p) continue; if (!seen) { seen = true; m = t.m0; s = t.s0; } if (/^Lawyer(Cheap|Expensive)$/.test(t.card.kind)) law = true; }
   // the game length grows only once the player has seen the earned-settlement card
   let yrs = G.v.years;
-  if (G.v.extendedIn === G.year() && table.slice(ST.n).some(t => t.card && t.card.id === "rule_earned")) yrs -= G.v.extendBy;
+  if (G.v.extendedIn === G.year() && (ST.memoDue || table.slice(ST.n).some(t => t.card && t.card.id === "rule_earned"))) yrs -= G.v.extendBy;
   return { m, s, law, yrs };
 }
 function stFlash(id, txt, up) { const el = $(id), c = el.parentElement; el.classList.remove("st-pulse"); void el.offsetWidth; el.classList.add("st-pulse"); const f = document.createElement("span"); f.className = "st-flash " + (up ? "up" : "down"); f.textContent = txt; c.appendChild(f); setTimeout(() => f.remove(), 2000); }
@@ -4381,7 +4418,7 @@ function stFit(root) { // as stFitSheet: one size smaller at a time, measuring b
     const K = ["fit1", "fit2", "fit3", "fit4"], step = i => setTimeout(() => { if (!c.isConnected || c._fit !== id || c.clientHeight < 50 || c.scrollHeight <= c.clientHeight + 1) return;
       if (i > 3) return; /* never clip: the test suite fails if a card still does not fit at the smallest size */ c.classList.remove(...K); c.classList.add(K[i]); step(i + 1); }, 40);
     step(0); }); }
-function stClear() { $("stSlot").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").classList.remove("wide", "free"); }
+function stClear() { const ho = $("stHoles"); if (ho) ho.remove(); $("stSlot").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").classList.remove("wide", "free"); }
 function stPut(t, down, how) {
   if (!stIsCard(t)) return stFree(stPaperHTML(t), t.card.kind === "LawyerAI" ? "printout" : "notice");
   const el = document.createElement("div"); el.className = "st-card" + (down ? " down" : "") + (how === "fade" || stStill() ? " st-fade" : how === "deal" ? " st-deal" : "");
@@ -4439,6 +4476,61 @@ function stKeep(t) { // this year's cards, small, along the top: cards only
   if ($("stSlot").querySelector(".st-card") && !stStill()) { m.style.opacity = "0"; m.style.animation = "none"; }
   $("stStrip").appendChild(m); $("stStrip").scrollLeft = 1e4;
 }
+// ---------- the four big moments: papers that arrive, not cards ----------
+const ST_GOAL = c => `<path d="M8 38V8h34v30M14 38V15h22v23" fill="none" stroke="${c}" stroke-width="4"/>`;
+function stMoment(noun, html) { const el = stFree(html, noun); stMFit(); if (window.ResizeObserver) new ResizeObserver(stMFit).observe(el); return el; } // fits again whenever the space changes (turning the phone, the browser bar)
+function stMFit() { // every size in these papers is in em, so one number scales the whole sheet to the space there is
+  const f = $("stSlot").querySelector(".st-free"), m = f && f.querySelector(".st-m"); if (!m) return;
+  m.style.width = innerWidth < 600 ? Math.min(f.clientWidth - 8, 350) + "px" : "";
+  for (let px = innerWidth < 600 ? 17 : 20; px >= 11; px -= .5) { m.style.fontSize = px + "px"; if (m.offsetHeight <= f.clientHeight - 14 && m.offsetWidth <= f.clientWidth) break; }
+}
+// -- the rules change: a memo
+function stMemoDue(t) {
+  if (t.card.id === "rule_earned") return true;
+  if (t.card.id !== "rule_earned2") return false;
+  return G.players.some(p => !p.ai && (p.routeKey === "asylum" || (p.routeKey === "private" && p.overstayed))); // the second half only if it hits you
+}
+function stMemo(t) {
+  ST.memoDue = false; ST.cur = null; const again = t.card.id === "rule_earned2", solo = humans() < 2, p = solo ? G.players.find(q => !q.ai) : G.players.find(q => !q.ai && (q.routeKey === "asylum" || q.overstayed)) || t.p, B = BREAK_TEXT[t.card.id]; markBreak(t.card.id);
+  const hit = G.isSW(p) && G.settleIdx(p) >= p.stage, stu = p.routeKey === "student" && !p.switched, end = G.v.firstYear + G.v.years - 1;
+  const rule = "Skilled Workers now wait <b>ten years</b> to settle, not five, unless they earn at least £50,271.";
+  const body = again ? `<p>${esc(solo ? B.you(p) : "Refugees now wait 20 years to settle, or 30 if they arrived irregularly, unless they find work and switch to Protection Work and Study.")}</p>${solo && p.routeKey !== "asylum" ? "" : "<p>Time already spent as a refugee does not count.</p>"}`
+    : `<p>${solo && stu ? "When you switch to work, you will need <b>ten years</b> to settle, unless you earn at least £50,271." : rule}${solo && !hit && !stu ? ` ${p.routeKey === "asylum" ? "Refugees are next." : "Your route is spared. This time."}` : ""}</p><p>The game now ends in <b>${end}</b>.</p>`;
+  $("stCap").textContent = "April · the rules change";
+  stMoment("memo", `<div class="st-m st-memo"><h3>Memo</h3><dl><dt>To</dt><dd>All applicants</dd><dt>From</dt><dd>Home Office</dd><dt>Date</dt><dd>Friday, 5.29pm</dd><dt>Subject</dt><dd><b>The goalposts</b></dd></dl><p class="b">${again ? "Moved again." : "These have been moved."}</p>${body}<div class="ft"><p class="sm">We apologise for any convenience.</p><span class="st-thump">Effective<br>immediately</span></div></div>`);
+  try { navigator.vibrate?.([60, 40, 60]); } catch (e) {}
+  stAfter(); if (!again) stHoles();
+}
+addEventListener("resize", () => setTimeout(() => { const h = $("stHoles"); if (h) { h.remove(); stHoles(); } }, 80));
+function stHoles() { // two holes where the goalposts stood, and which way they went
+  const tr = $("stTrack"), n = tr.children.length, w = tr.offsetWidth, x = w * (n - G.v.extendBy) / n + 9, e = w + 9; if (!w || !G.v.extendBy) return;
+  const h = document.createElement("div"); h.id = "stHoles"; h.setAttribute("aria-hidden", "true"); h.style.left = tr.offsetLeft + "px"; h.style.top = tr.offsetTop + tr.offsetHeight + "px";
+  h.innerHTML = `<svg width="${w + 20}" height="40"><g fill="#5a3a1c"><ellipse cx="${x - 7}" cy="34" rx="5" ry="2.6"/><ellipse cx="${x + 7}" cy="34" rx="5" ry="2.6"/></g><path d="M${x} 17Q${(x + e) / 2} -4 ${e - 9} 11" fill="none" stroke="#b3261e" stroke-width="2" stroke-dasharray="4 4"/><path d="M${e - 20} 3l12 9-14 3" fill="none" stroke="#b3261e" stroke-width="2"/></svg>`;
+  tr.parentNode.appendChild(h);
+}
+// -- refugee status: a letter, after whatever won it (the Home Office, or a judge)
+function stRefugeeDue() {
+  const t = table[ST.n];
+  return G.players.find(p => !p.ai && p.routeKey === "asylum" && p.refugeeRound === G.round && !(ST.refDone || {})[p.i] && !(t && t.p === p && !t.ref0)
+    && (humans() < 2 || ST.holder === p)) || null;
+}
+function stRefugee(p) {
+  (ST.refDone || (ST.refDone = {}))[p.i] = 1; ST.cur = null; ST.rolled = false;
+  const g = table.slice(0, ST.n).filter(t => t.p === p && t.card.kind === "Granted").pop(), seq = g ? g.seq : table.slice(0, ST.n).filter(t => STAMP[t.card.kind]).length;
+  $("stCap").textContent = "The Home Office decides";
+  stMoment("letter", `<div class="st-m st-ref"><div class="h"><span>HOME OFFICE</span><span>Our ref: ${esc(caseRef(p).replace(/^.*\bref /, ""))}</span></div><p class="d">Dear ${p.name === "You" ? "Applicant" : esc(p.name)},</p><p class="b">You are a refugee.</p><ul><li>You may stay.</li><li>You may work.</li><li>You may stop waiting. For now.</li></ul><div class="ft"><p class="sm">We will look at this again in 30 months.</p><span class="st-thump">Granted<small>${stampDate(g ? g.card.id : "ref", G.year(), seq)}</small></span></div></div>`);
+  stAfter();
+}
+// -- the end: a certificate, or a closed file
+const stGaveUp = p => p.out && !p.removed && !p.wentHome && !p.gradExpired && !p.leftAccused && !p.absconded;
+function stCertHTML(p) {
+  const s = p.stats, tot = s.paidHO + s.paidIHS + s.paidLaw, n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
+  const bits = [n(p.wonRound, "year"), n(s.applications, "application")]; if (s.refusals) bits.push(n(s.refusals, "refusal")); if (tot > 0) bits.push(fmt(tot));
+  return `<div class="st-m st-cert"><div class="in"><svg class="em" viewBox="0 0 50 42" aria-hidden="true">${ST_GOAL("#1c3a2a")}</svg><div class="k">This is to certify that</div><div class="nm">${esc(p.name)}</div><div class="k">is now a</div><div class="brit">British citizen</div><p>after ${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}.</p><div class="ft"><div class="sg"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M4 28c10-24 16-24 14-4s8 6 14-6 6 14 14 4 4-14 12-6-2 16 10 6 10-12 16-4 14 4 32-8" fill="none" stroke="#22398a" stroke-width="2.2" stroke-linecap="round"/></svg>p.p. the caseworker<br>${tot > 0 ? "Fees are not refundable" : "Please do not lose this"}</div><svg class="seal st-thump" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3l7 6 9-3 5 8 9 1 1 9 8 5-3 9 3 9-8 5-1 9-9 1-5 8-9-3-7 6-7-6-9 3-5-8-9-1-1-9-8-5 3-9-3-9 8-5 1-9 9-1 5-8 9 3z" fill="#b3121f"/><circle cx="40" cy="38" r="24" fill="none" stroke="#7d0b15" stroke-width="2"/><g transform="translate(17 17)">${ST_GOAL("#7d0b15")}</g></svg></div></div></div>`;
+}
+function stClosedHTML(p) {
+  return `<div class="st-m st-shut"><div class="fo"><span class="tab">Home Office</span><div class="bd"></div><div class="lb">Case file<br><b>${esc(p.route.name.replace(/ \(.*$/, ""))}</b><br>Opened ${G.v.firstYear}<br>Closed ${G.v.firstYear + (p.outRound || G.round) - 1}</div><svg class="tp" viewBox="0 0 350 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#7d2a22" stroke-width="5"><path d="M268 0V300M0 165H350"/></g><g fill="none" stroke="#e7a59c" stroke-width="1.3" stroke-dasharray="4 5"><path d="M268 0V300M0 165H350"/></g><g fill="none" stroke="#7d2a22" stroke-width="5" stroke-linecap="round"><path d="M268 165c-34-34-60-16-44 2 10 11 30 6 44-2 34-34 60-16 44 2-10 11-30 6-44-2-6 20-22 34-34 44M268 165c6 20 18 32 32 38"/></g><circle cx="268" cy="165" r="7" fill="#7d2a22"/></svg><span class="sp st-thump">Case closed</span></div><p class="un">${dropped(p) ? "You dropped out of the system. Nobody asked why." : "You gave up and left the UK. Nobody asked why."}</p></div>`;
+}
 // ---------- the flow ----------
 // put the next thing in front of you; the table is empty or holds a banner
 // two or more people on one device: before anything that belongs to someone else, ask for the device to be passed
@@ -4452,6 +4544,7 @@ function stNext() {
   stTop();
   const t = table[ST.n];
   if (t && humans() > 1 && t.p && !t.p.ai && ST.holder !== t.p) return stPass(t.p, stNext);
+  { const rp = stRefugeeDue(); if (rp) return stRefugee(rp); }
   if (t) {
     if (t.card.kind === "Pay") return stPay(t);
     if (t.card.kind === "Roll") return stRoll(t);
@@ -4465,6 +4558,7 @@ function stNext() {
 function stAfter() {
   stTop();
   const t = table[ST.n];
+  { const rp = stRefugeeDue(); if (rp) return stWant("card", `Tap the ${stNoun()} to go on`, () => stLeave(() => stRefugee(rp))); }
   const rolled = ST.rolled; ST.rolled = false;
   // a roll is made on its own slip of paper. After a card you read the card first; after a tick on a form the slip comes at once
   if (t && t.card.kind === "Roll") return rolled || ST.cur && !ST.cur.choice || !$("stSlot").querySelector(".st-line") ? stWant("card", `Tap the ${stNoun()} to ${rolled ? "go on" : "roll"}`, () => stLeave(() => stRoll(t))) : stRoll(t);
@@ -4484,7 +4578,7 @@ function stOpened(t) { const i = table.indexOf(t); if (i >= ST.n) ST.n = i + 1; 
 function stDraw(t) {
   $("stCap").textContent = stCapFor(t); ST.cur = t;
   const el = stPut(t, true, "none"); stFly(el, stDeckKey(t));
-  setTimeout(() => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, () => { if (t.card.id === "rule_earned" || t.card.id === "rule_earned2") maybeBreak(); stAfter(); }); }, stStill() ? 60 : STFLY + 40);
+  setTimeout(() => { stOpened(t); stRefresh(); stKeep(t); if (stMemoDue(t)) ST.memoDue = true; stFlip(el, () => { if (!ST.memoDue) return stAfter(); stTop(); stWant("card", "Tap the card to go on", () => stLeave(() => stMemo(t))); }); }, stStill() ? 60 : STFLY + 40);
 }
 function stDrawCourt(t) {
   $("stCap").textContent = stCapFor(t); ST.cur = t;
@@ -4693,7 +4787,16 @@ function stSheet(p) {
   });
   if (direct) { ST.act.alt = "card"; $("stSlot").classList.add("alt"); }
 }
-function stEnd() { stHide(); $("game").style.display = "block"; legacyRender(); window.scrollTo(0, 0); }
+function stEnd() {
+  const me = G.players.find(q => !q.ai);
+  if (humans() > 1 || ST.ended || !(me.won || stGaveUp(me))) return stEndPage();
+  ST.ended = true; ST.cur = null; $("stHand").hidden = true;
+  stMoment(me.won ? "certificate" : "file", me.won ? stCertHTML(me) : stClosedHTML(me));
+  stTop();
+  $("stCap").textContent = me.won ? `31 December ${G.v.firstYear + me.wonRound - 1}` : "The end"; $("stGoal").textContent = me.won ? "You made it" : "You ran out of Sanity";
+  stWant("card", me.won ? "Tap the certificate to finish" : "Tap the file to see what it cost", stEndPage);
+}
+function stEndPage() { stHide(); $("game").style.display = "block"; legacyRender(); window.scrollTo(0, 0); }
 // ---------- the menu: your route, the other players, the case history ----------
 function stMenu() {
   const p = req && req.p || G.players.find(q => !q.ai), v = G.v;
@@ -4713,7 +4816,7 @@ function stMenu() {
 // a new game, or a game restored after a reload: every card dealt this year is put in front of you again
 function stRender() {
   stShow();
-  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; ST.trackYr = null; ST.rolled = false; $("stTrack").innerHTML = ""; stCourt(null);
+  ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; ST.trackYr = null; ST.rolled = false; ST.memoDue = false; ST.ended = false; ST.refDone = {}; $("stTrack").innerHTML = ""; stCourt(null);
   $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
   stNext();
 }
