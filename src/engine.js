@@ -168,14 +168,14 @@ const LIFE = [
     options: [["Take the lower quote (save £1,000)", "Gain £1,000. The chatbot sounds very sure of itself."],
               ["Insist on a human", "Nothing changes."]] }),
   C("ch_chatbot", "Choice", "You ask a chatbot", "It offers to fill in your next application form for you.", {
-    options: [["Let it", "Your next lawyer’s fee is waived. When you apply, roll: on a 1 or 2 you are Refused (it answered a question about someone else)."],
-              ["Do it properly", "Lose 1 Sanity."]] }),
+    options: [["Use it, and check its answers", "Your next lawyer’s fee is waived. When you apply, roll: on a 1 or 2 you are Refused (it answered a question about someone else)."],
+              ["Fill it in yourself", "Lose 1 Sanity."]] }),
   C("ch_court", "Choice", "A summons from the magistrates", "A minor driving offence. Plead guilty by post and it is a small fine. Under earned settlement, a conviction of any kind means you can never settle.", {
     options: [["Plead guilty by post (£300)", "A £300 fine and a conviction: you can never settle on this route."], ["Plead not guilty (£1,500)", "A lawyer and a day in court. Roll 4 or more: not guilty. Otherwise you are convicted, fined £600 and barred from settling all the same."]] }),
   C("ch_overtime", "Choice", "Overtime available", "Your manager asks who wants extra shifts.", {
     options: [["Work it", "Gain £3,000. Lose 1 Sanity."], ["Rest", "+1 Sanity."]] }),
   C("ch_agent", "Choice", "A “guaranteed visa” consultant messages you", "On WhatsApp: “Visa expert. 100% guaranteed approval. Contacts inside the Home Office.”", {
-    options: [["Pay them £2,000", "They promise your next application will be granted."], ["Ignore them", "Nothing changes."]] }),
+    options: [["Pay them £2,000", "They promise your next application will be granted. Lose 1 Sanity."], ["Ignore them", "Nothing changes."]] }),
 ];
 
 // Hearing decks: one card is drawn whenever you challenge a refusal. mod = change to your roll, delay = extra years.
@@ -433,6 +433,7 @@ G.variant = function (p, c) {
   const claim = !!(p.route.legalAid && p.stage === 0), noJob = !claim && !this.working(p); // claim: still waiting on the asylum claim; noJob: a refugee who has not found work
   let alt = null;
   switch (c.id) {
+    case "rule_earned2": if (!(p.routeKey === "asylum" && p.irregular)) return Object.assign({}, c, { line: p.routeKey === "asylum" || p.overstayed ? "Twenty years. Really." : "Refugees now wait 20 or 30 years to settle." }); break;
     case "r_genuine": { const s = this.stageOf(p); alt = p.routeKey === "spouse" && s && !s.cit ? "Your relationship is “not genuine” because you met online." : "Your reasons are “not credible”. Nobody says which reasons."; break; }
     case "r_ai_summary": alt = p.routeKey === "asylum" ? "An AI summary of your interview gave the wrong country. Nobody read the transcript." : "An AI summary of your bank statements found money you do not have, and missed the money you do."; break;
     case "good_promotion": if (claim) alt = "A café offers you a job. An asylum seeker may only ask to work after a year, and then only in a degree-level job, so you say no. Nothing happens."; else if (noJob) alt = "You haven’t found a job yet, so there is nothing to be promoted in. Nothing happens."; break;
@@ -504,7 +505,7 @@ G.useChatbot = function* (p) {
   if (p.lawyer && p.lawyer.pile !== "AI") this.discard(p.lawyer.pile === "Cheap" ? "cheap" : "expensive", p.lawyer);
   p.lawyer = Object.assign({}, CHATBOT); p.revealed = true; p.overworkedHit = false;
   p.stats.lawyerTypes.push("AI:Chatbot");
-  yield { type: "show", p, card: { kind: "LawyerAI", title: "A chatbot", text: CHATBOT.flavour, sub: LAWYER_EFFECT.Chatbot } };
+  yield { type: "show", p, card: { kind: "LawyerAI", title: "A chatbot", text: CHATBOT.flavour, how: CHATBOT_HOW, sub: LAWYER_EFFECT.Chatbot } };
 };
 G.reveal = function* (p) {
   const l = p.lawyer;
@@ -588,8 +589,8 @@ G.main = function* () {
 G.moveOut = function* (p) {
   if (!p.moveOn || p.out) return;
   p.moveOn = false;
-  yield { type: "show", p, card: { kind: "Support", id: "move_on", title: "28 days to move out", text: "You have 28 days to leave your Home Office accommodation. Lose 2 Sanity.", line: "You have 28 days to leave your Home Office accommodation.", eff: "−2 Sanity" } };
-  this.sanity(p, -2); this.log(p, "has 28 days to leave Home Office accommodation: loses 2 Sanity.", "bad"); // after the card, so its effect shows on it
+  yield { type: "show", p, card: { kind: "Support", id: "move_on", title: "42 days to move out", text: "You have 42 days to leave your Home Office accommodation. Lose 2 Sanity.", line: "You have 42 days to leave your Home Office accommodation.", eff: "−2 Sanity" } };
+  this.sanity(p, -2); this.log(p, "has 42 days to leave Home Office accommodation: loses 2 Sanity.", "bad"); // after the card, so its effect shows on it
 };
 G.turn = function* (p) {
   this.fxDone();
@@ -631,7 +632,7 @@ G.courtYear = function* (p, hearing) {
 G.lifeStep = function* (p) {
   let lc = this.draw("life");
   for (let k = 0; k < 20 && !this.possible(p, lc); k++) { this.discard("life", lc); lc = this.draw("life"); }
-  const lv = this.variant(p, lc);
+  const lv = Object.assign({}, this.variant(p, lc));
   this.log(p, `draws Life: ${lv.title}${/[.?!”]$/.test(lv.title) ? "" : "."}`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
   yield { type: "show", p, card: lv, deck: "Life" };
   yield* this.life(p, lc, lv.alt, lv);
@@ -763,7 +764,7 @@ G.quietYear = function* (p) {
       for (let k = 0; k < 40 && !(gc.kind === "Good" && this.possible(p, gc)); k++) { this.discard("life", gc); gc = this.draw("life"); }
       if (gc.kind !== "Good") { this.discard("life", gc); this.sanity(p, 1); this.log(p, `asks for help (rolled ${r}): +1 Sanity.`, "good"); }
       else {
-        const gv = this.variant(p, gc);
+        const gv = Object.assign({}, this.variant(p, gc));
         this.log(p, `asks for help (rolled ${r}): ${gv.title}.`, "good");
         yield { type: "show", p, card: gv, deck: "Life" };
         yield* this.life(p, gc, gv.alt, gv);
@@ -917,7 +918,7 @@ G.applyStep = function* (p) {
   if (p.chatbot || isBot(p)) {
     const lim = p.chatbot ? 2 : 1; p.chatbot = false;
     const r = this.d6();
-    yield { type: "show", p, card: D(r, "The chatbot’s form", r <= lim ? `${lim === 2 ? "1 or 2" : "1"}: it answered a question about someone else.` : `${lim === 2 ? "3" : "2"} or more: it got away with it.`, r > lim, lim === 2 ? undefined : "A 1 means it answered a question about someone else.") };
+    yield { type: "show", p, card: D(r, "The chatbot’s form", r <= lim ? `${lim === 2 ? "1 or 2" : "1"}: it answered a question about someone else.` : `${lim === 2 ? "3" : "2"} or more: no mistakes this time.`, r > lim, lim === 2 ? undefined : "A 1 means it answered a question about someone else.") };
     if (r <= lim) { this.log(p, `the chatbot answered a question about someone else (rolled ${r}).`, "bad"); yield* this.refused(p, { title: "Refused: the chatbot", text: "It answered a question about someone else." }); return; }
   }
   if (p.deception) { p.deception = false; this.log(p, "the application is refused for deception (the consultant’s fake document). No review or appeal.", "bad"); yield* this.refused(p, { title: "Refused: deception", text: "The consultant’s fake document.", noChallenge: true }); return; }
@@ -991,7 +992,7 @@ G.decide1 = function* (p, pri) {
     if (!this.possible(p, c0)) { this.discard("ho", c0); continue; }
     if ((c0.kind === "Granted" && refuse) || (c0.kind === "Refused" && !refuse) || (c0.kind === "Lawyer" && this.rand() < 0.5)) { this.discard("ho", c0); continue; }
     if (pri === "decided" && c0.kind === "Delay") { this.discard("ho", c0); continue; } // the roll said a decision is made: no delay letters
-    let c = this.variant(p, c0);
+    let c = Object.assign({}, this.variant(p, c0)); // a copy: what happens to this letter must not mark the card for the next time it is drawn
     if (pri && c.kind === "Delay") c = Object.assign({}, c, { skipped: 1, eff: "Discarded by Priority · draw again" });
     else if (pri && c.id === "g_eventually") c = Object.assign({}, c, { text: "You paid for Priority. It made no visible difference. Lose 1 Sanity.", line: "You paid for Priority. It made no visible difference." });
     this.log(p, `draws Home Office: ${c.title}.`, { Granted: "good", Refused: "bad", Delay: "warn" }[c.kind] || "");
@@ -1074,7 +1075,7 @@ G.refused = function* (p, c) {
     this.log(p, r >= 3 ? `rolls ${r}: accepted as a fresh claim, with a right of appeal.` : `rolls ${r}: rejected as not a fresh claim; judicial review only.`, r >= 3 ? "" : "bad");
     if (r < 3) c = Object.assign({}, c, { noChallenge: true });
   }
-  if (!c.permanent && this.useKept(p, "good_mail")) { shown.overruled = "Cancelled: the Daily Mail journalist you kept took up your case. Granted."; this.log(p, "the Daily Mail journalist takes up the case. Refusal cancelled: Granted.", "good"); this.grant(p, c); return; }
+  if (!c.permanent && this.useKept(p, "good_mail")) { shown.overruled = "Cancelled: the Daily Mail journalist you kept took up your case. Granted."; this.log(p, "the Daily Mail journalist takes up the case. Refusal cancelled: Granted.", "good"); shown.regrant = true; this.grant(p, c); return; }
   p.refused = true;
   const s = this.stageOf(p);
   let challenged = false, lost = null, noLA = false, appealed = false;
@@ -1088,13 +1089,15 @@ G.refused = function* (p, c) {
     const probono = this.hasKept(p, "good_probono");
     const cr = this.challengeCost(p, kind, noLA ? "private" : null), cj = this.challengeCost(p, "jr");
     const noCh = c.noChallenge || challenged, appealRight = kind === "appeal" && !c.noChallenge && !s.cit && !challenged;
-    const strict = p.oneBite && s.settle;
+    const strict = p.oneBite && s.settle, pb = probono ? " (pro bono)" : "";
+    // the wording gives the fee the game actually charges: asylum seekers pay no tribunal fee
+    const feeL = cr.off ? `Tribunal fee ${this.fmt(cr.off)}, lawyer ${this.fmt(cr.law)}${pb}` : cr.law ? `No tribunal fee, lawyer ${this.fmt(cr.law)}` : `No fees to pay${pb}`, feeS = cr.off ? `Fee ${this.fmt(cr.off)} + lawyer ${this.fmt(cr.law)}${pb}` : feeL;
     const opts = [s.asylum ? { v: "reapply", label: "Make a fresh claim later", detail: "You need new evidence first: each year, roll a 6, then another 6 to show it is really new. Until then you are refused, with no right to work and no support.", short: "Each year, roll 6 then 6 for new evidence. Until then: no support, no right to work." } : { v: "reapply", label: strict ? "Accept it" : "Reapply in a later year", detail: strict ? "Under the one-chance rule you cannot reapply for Settlement for five years." : `Pay the fees again (about ${this.fmt(this.appCost(p, false).total)}) and lose 1 Sanity.`, short: strict ? "No Settlement application for five years." : `Pay again (about ${this.fmt(this.appCost(p, false).total)}). −1 Sanity.` }];
     if (s.cit) opts.push({ v: "none", label: "Appeal", detail: "There is no right of appeal against a refusal of citizenship.", disabled: true });
     else if (kind === "review") opts.push({ v: "review", label: `Administrative review (${this.fmt(cr.total)})`, detail: `Home Office fee ${this.fmt(FEES.adminReview)}, lawyer ${this.fmt(cr.law)}. Takes a year. Roll 6 to win (lawyer and kept cards modify).${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `Fee ${this.fmt(FEES.adminReview)} + lawyer ${this.fmt(cr.law)}. A year. Roll 6 to win.`, disabled: noCh || p.money < cr.total });
-    else opts.push({ v: "appeal", label: `Appeal to the tribunal (${this.fmt(cr.total)})`, detail: `Tribunal fee ${this.fmt(TRIBUNAL)}, lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. Takes two years to be heard. Roll ${this.appealNeed(p)} or more to win.${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `Fee ${this.fmt(TRIBUNAL)} + lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. Two years. Roll ${this.appealNeed(p)}+ to win.`, disabled: noCh || p.money < cr.total });
+    else opts.push({ v: "appeal", label: `Appeal to the tribunal (${this.fmt(cr.total)})`, detail: `${feeL}. Takes two years to be heard. Roll ${this.appealNeed(p)} or more to win.${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `${feeS}. Two years. Roll ${this.appealNeed(p)}+ to win.`, disabled: noCh || p.money < cr.total });
     opts.push({ v: "jr", label: `Judicial review (${this.fmt(cj.total)}, once per game)`, detail: `Court fee ${this.fmt(JR_COURT)}${p.route.legalAid ? " (legal aid pays)" : `, ${this.fmt(JR_HEARING)} more if it goes to a full hearing`}; lawyer ${this.fmt(cj.law)}. 1–3 permission refused${p.route.legalAid ? "" : ` and you pay the Home Office’s costs, ${this.fmt(JR_ADVERSE_PERM)}`}; 4–5 permission granted, then the Home Office withdraws its decision and you reapply free; 6 you win at the full hearing.${appealed ? " Not available: you have had your appeal, so the courts will not hear a judicial review as well." : appealRight ? " Not available: you have a right of appeal, so the courts expect you to use it." : ""}`, short: `Lawyer ${this.fmt(cj.law)}. Roll 1–3: permission refused${p.route.legalAid ? "" : `, you pay their costs (${this.fmt(JR_ADVERSE_PERM)})`}. 4–5: the Home Office withdraws; reapply free. 6: you win.`, disabled: appealed || appealRight || p.jrUsed || p.money < cj.total });
-    if (lost && !p.coaUsed) { const cc = this.challengeCost(p, "coa"); opts.push({ v: "coa", label: `Court of Appeal (${this.fmt(cc.total)}, once per game)`, detail: `You lost your ${lost === "jr" ? "judicial review" : "appeal"}. Court fees ${this.fmt(COA_COURT)}, lawyer ${this.fmt(cc.law)}. Takes two years. 5–6 Granted. Otherwise you lose and pay the Home Office’s costs: ${this.fmt(COA_ADVERSE)}.`, short: `Two years. Roll 5–6: Granted. Otherwise you pay their costs (${this.fmt(COA_ADVERSE)}).`, disabled: p.money < cc.total }); }
+    if (lost && !p.coaUsed) { const cc = this.challengeCost(p, "coa"); opts.push({ v: "coa", label: `Court of Appeal (${this.fmt(cc.total)}, once per game)`, detail: `You lost your ${lost === "jr" ? "judicial review" : "appeal"}. ${cc.off ? `Court fees ${this.fmt(cc.off)}, lawyer ${this.fmt(cc.law)}` : cc.law ? `No court fees, lawyer ${this.fmt(cc.law)}` : "No fees to pay"}. Takes two years. 5–6 Granted. Otherwise you lose${p.route.legalAid ? "" : ` and pay the Home Office’s costs: ${this.fmt(COA_ADVERSE)}`}.`, short: `Two years. Roll 5–6: Granted. Otherwise you ${p.route.legalAid ? "lose" : `pay their costs (${this.fmt(COA_ADVERSE)})`}.`, disabled: p.money < cc.total }); }
     if (noLA && kind === "appeal" && !s.cit) opts.push({ v: "alone", label: "Appeal on your own (free)", detail: `No lawyer. Takes two years to be heard. Roll ${this.appealNeed(p)} or more to win, with −1 for having no representative.${noCh ? " Not allowed against this refusal." : ""}`, short: `No lawyer. Two years. Roll ${this.appealNeed(p)}+ to win, −1 without a representative.`, disabled: noCh });
     if (this.hasKept(p, "good_pal")) opts.push({ v: "pal", label: "Send your pre-action letter (£1,000)", detail: "Roll 3 or more: Granted.", disabled: p.money < 1 });
     const ch = yield* this.ask(p, "refused", "Refused. What now?", opts, { kind, noChallenge: noCh, barred: !!c.noChallenge, afterChallenge: challenged, cost: cr.total, jr: cj.total, coa: lost && !p.coaUsed ? this.challengeCost(p, "coa").total : null });
@@ -1125,7 +1128,7 @@ G.becomeARE = function* (p, appealed) {
   p.are = true; p.skip = 0; // the courts are finished with you: no "year in the courts" to come
 
   if (appealed) {
-    const t = "The judge did not believe you. No further appeal.";
+    const t = p.setAside ? "The Upper Tribunal set your win aside. No further appeal." : "The judge did not believe you. No further appeal.";
     yield { type: "show", p, card: { kind: "Court", id: "appeal_dismissed", title: "Appeal dismissed", text: t, line: t, eff: "−2 Sanity" } };
     this.log(p, "has no appeal left.", "bad"); this.sanity(p, -2);
     if (p.out) return;
@@ -1154,6 +1157,7 @@ G.challengeCost = function (p, kind, how) {
   return { total: off + law, off, law };
 };
 G.challenge = function* (p, kind, how) {
+  p.setAside = false;
   p.stats.challenges++;
   const label = { review: "administrative review", appeal: "appeal", jr: "judicial review", coa: "Court of Appeal case" }[kind];
   p.crookJust = null;
@@ -1192,7 +1196,7 @@ G.challenge = function* (p, kind, how) {
   }
   if (bot) {
     const r = this.d6();
-    yield { type: "show", p, card: D(r, "The chatbot’s grounds", r <= 2 ? "1 or 2: they cite a case that does not exist. The judge checks." : "3 or more: every case is real. This time.", r > 2) };
+    yield { type: "show", p, card: D(r, "The chatbot’s grounds", r <= 2 ? `1 or 2: they cite a case that does not exist. The ${kind === "review" ? "caseworker" : "judge"} checks.` : "3 or more: every case is real. This time.", r > 2) };
     if (r <= 2) { this.log(p, `the chatbot’s grounds cite a case that does not exist (rolled ${r}). The ${label} fails.`, "bad"); this.sanity(p, -1); this.adverse(p, kind); return false; }
     this.log(p, `the chatbot’s grounds survive (rolled ${r}).`);
   }
@@ -1204,8 +1208,8 @@ G.challenge = function* (p, kind, how) {
   if (t === "Out of their depth") { mod -= 1; parts.push("−1 lawyer out of their depth"); }
   const target = kind === "review" ? 6 : kind === "appeal" ? this.appealNeed(p) : kind === "jr" ? 6 : 5;
   let r = this.d6();
-  const tot = () => r + mod, mod0 = mod;
-  this.log(p, `${label}: rolls ${r}${mod ? (mod > 0 ? " +" : " ") + mod : ""} = ${tot()} (needs ${target}${kind === "jr" ? ", or 3 for reconsideration" : ""}).`);
+  const tot = () => r + mod, mod0 = mod, parts0 = parts.slice();
+  this.log(p, `${label}: rolls ${r}${mod ? (mod > 0 ? " +" : " ") + mod : ""} = ${tot()} (needs ${target}${kind === "jr" ? ", or 4 for a new decision" : ""}).`);
   const bonuses = [["good_fm", 1, "a Free Movement article"], ["good_neighbours", 1, "the neighbours’ letters"], ["good_guidance", 2, "the guidance says the opposite"]];
   for (const [id, b, name] of bonuses) {
     if (tot() >= target) break;
@@ -1213,7 +1217,7 @@ G.challenge = function* (p, kind, how) {
   }
   if (tot() < target && this.useKept(p, "good_guardian")) { parts.push("re-rolled with the Guardian journalist’s help"); r = this.d6(); this.log(p, `the Guardian journalist helps: re-rolls ${r} = ${tot()}.`, "good"); }
   const res = kind === "jr" ? (tot() >= 6 ? "Permission granted, and you win at the full hearing." : tot() >= 4 ? "Permission granted. The Home Office then withdraws its decision and agrees to decide again." : "Permission refused.") : tot() >= target ? "You win." : "You lose.";
-  yield { type: "show", p, card: D(r, label.charAt(0).toUpperCase() + label.slice(1), `Rolled ${r}${mod ? (mod > 0 ? " +" : " −") + Math.abs(mod) : ""}${mod ? " = " + tot() : ""}${parts.length ? ` (${parts.join(", ")})` : ""}. ${kind === "jr" ? "" : `You needed ${target}. `}${res}`, tot() >= target || (kind === "jr" && tot() >= 4), kind === "jr" ? `1–3 permission refused; 4–5 permission granted, then the Home Office withdraws its decision; 6 you win at the full hearing. Your total modifier from your lawyer, the hearing and any help: ${mod0 > 0 ? "+" + mod0 : mod0 < 0 ? "−" + Math.abs(mod0) : "0"}.` : `You need ${target} or more. Your total modifier from your lawyer, the hearing and any help: ${mod0 > 0 ? "+" + mod0 : mod0 < 0 ? "−" + Math.abs(mod0) : "0"}.${p.kept.some(c => ["good_fm", "good_neighbours", "good_guidance", "good_guardian"].includes(c.id)) ? " A card you hold may help." : ""}`) };
+  yield { type: "show", p, card: Object.assign(D(r, label.charAt(0).toUpperCase() + label.slice(1), `Rolled ${r}${mod ? (mod > 0 ? " +" : " −") + Math.abs(mod) : ""}${mod ? " = " + tot() : ""}${parts.length ? ` (${parts.join(", ")})` : ""}. ${kind === "jr" ? "" : `You needed ${target}. `}${res}`, tot() >= target || (kind === "jr" && tot() >= 4), kind === "jr" ? `1–3 permission refused; 4–5 permission granted, then the Home Office withdraws its decision; 6 you win at the full hearing. Your total modifier from your lawyer, the hearing and any help: ${mod0 > 0 ? "+" + mod0 : mod0 < 0 ? "−" + Math.abs(mod0) : "0"}.` : `You need ${target} or more. Your total modifier from your lawyer, the hearing and any help: ${mod0 > 0 ? "+" + mod0 : mod0 < 0 ? "−" + Math.abs(mod0) : "0"}.${p.kept.some(c => ["good_fm", "good_neighbours", "good_guidance", "good_guardian"].includes(c.id)) ? " A card you hold may help." : ""}`), { calc: { kind, target, mod0, mod, parts0, parts, total: tot(), res } }) };
   if (tot() >= target) {
     this.log(p, `wins the ${label}.`, "good");
     if (kind === "jr" && !p.route.legalAid) this.pay(p, JR_HEARING, "court fee for the full hearing", "ho");
@@ -1226,7 +1230,7 @@ G.challenge = function* (p, kind, how) {
       const r2 = this.d6();
       yield { type: "show", p, card: D(r2, "The Home Office’s appeal", r2 <= 2 ? "1 or 2: the Upper Tribunal sets your win aside." : "3 or more: your win stands.", r2 > 2) };
       this.log(p, `the Home Office appeals to the Upper Tribunal and rolls ${r2}.`, r2 <= 2 ? "bad" : "good");
-      if (r2 <= 2) { this.log(p, "the Upper Tribunal sets the decision aside. Refused again.", "bad"); return false; }
+      if (r2 <= 2) { this.log(p, "the Upper Tribunal sets the decision aside. Refused again.", "bad"); p.setAside = true; return false; }
     }
     return true;
   }
@@ -1376,7 +1380,7 @@ G.life0 = function* (p, c, alt, shown) {
       this.pay(p, cost - TRIBUNAL, "lawyer", "law"); this.pay(p, TRIBUNAL, "tribunal fee", "ho");
       const t = yield* this.reveal(p); if (p.out) break;
       const mod = t === "Excellent" ? 1 : (t === "Out of their depth" || t === "Chatbot") ? -1 : 0, r = this.d6(), ok = r + mod >= 4;
-      yield { type: "show", p, card: D(r, "Did you cheat?", ok ? `Rolled ${r}${mod ? (mod > 0 ? " +1" : " −1") : ""}. The judge believes you sat the test yourself. The Home Office withdraws the allegation. It has taken two years.` : `Rolled ${r}${mod ? (mod > 0 ? " +1" : " −1") : ""}. The judge prefers the Home Office’s generic evidence. You are removed from the UK.`, ok, `You need 4 or more for the judge to believe you.${mod ? ` Your lawyer: ${mod > 0 ? "+1" : "−1"}.` : ""}`) };
+      yield { type: "show", p, card: Object.assign(D(r, "Did you cheat?", ok ? `Rolled ${r}${mod ? (mod > 0 ? " +1" : " −1") : ""}. The judge believes you sat the test yourself. The Home Office withdraws the allegation. It has taken two years.` : `Rolled ${r}${mod ? (mod > 0 ? " +1" : " −1") : ""}. The judge prefers the Home Office’s generic evidence. You are removed from the UK.`, ok, `You need 4 or more for the judge to believe you.${mod ? ` Your lawyer: ${mod > 0 ? "+1" : "−1"}.` : ""}`), { calc: { kind: "ets", target: 4, mod0: mod, mod, parts0: mod ? [`${mod > 0 ? "+1" : "−1"} your lawyer`] : [], parts: mod ? [`${mod > 0 ? "+1" : "−1"} your lawyer`] : [], total: r + mod, res: ok ? "The judge believes you sat the test yourself. The Home Office withdraws the allegation. It has taken two years." : "The judge prefers the Home Office’s generic evidence. You are removed from the UK." } }) };
       if (ok) { p.skip += 2; this.log(p, `wins the appeal (rolled ${r}): the cheating allegation is withdrawn after two years.`, "good"); }
       else this.remove(p, `loses the appeal (rolled ${r}) and is removed from the UK.`);
       break;

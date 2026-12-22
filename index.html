@@ -743,7 +743,7 @@ body.stmode>header,body.stmode>main,body.stmode #statusbar,body.stmode #actbar,b
 #stg .st-sheet.folder .cf-tab{height:24px;padding:4px 16px 0;background:#d9b46a;border-radius:9px 9px 0 0;font:800 11px/18px "Public Sans",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5a4214}
 #stg .st-sheet.folder .cf-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(#e7c784,#e2bf77);border-radius:0 10px 10px 10px;padding:16px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(90,66,20,.25);transform-origin:50% 0}
 #stg .st-sheet.folder .cf-body::before{content:"";position:absolute;left:12px;right:-5px;top:-5px;height:8px;background:#fffdf7;border-radius:3px 3px 0 0;box-shadow:0 -1px 0 rgba(0,0,0,.08);z-index:-1}
-#stg .st-sheet.folder .cf-clip{position:absolute;top:-14px;right:22px}
+#stg .st-sheet.folder .cf-clip{position:absolute;top:10px;right:22px;z-index:3}#stg .st-sheet.folder.opening .cf-clip{animation:cffade .4s ease-in forwards}
 #stg .st-sheet.folder .cf-label{background:#fffdf7;border:1px solid rgba(90,66,20,.35);border-radius:3px;padding:6px 10px 6px;margin:0 34px 10px 0;box-shadow:0 1px 2px rgba(0,0,0,.15)}
 #stg .st-sheet.folder .cf-label small{display:block;font-family:"Special Elite",ui-monospace,monospace;font-size:12px;color:#5a4214;letter-spacing:.02em}
 #stg .st-sheet.folder .st-route{margin:0}
@@ -1259,6 +1259,114 @@ dialog:not(.bk) .close button{border-radius:2px;font-family:"Special Elite",mono
 @media (max-width:379px){#stg .st-grid .hcard.st-stack .hin{padding-left:10px;padding-right:10px}#stg .st-grid .hcard.st-stack .hin>b{font-size:15.5px}}
 @media (max-width:599px) and (max-height:700px){#stg .st-grid .hcard.st-stack{min-height:0}#stg .st-grid .hcard.st-stack .hin{gap:4px;padding-top:12px;padding-bottom:7px}#stg .st-grid .hcard.st-stack .st-draw{padding:9px 6px}#stg .st-grid .hcard.st-stack .hin>.d{font-size:13.5px}#stg .hcard .feel>span{padding:3px 0}#stg .st-hand:not(.st-formh) .st-prompt{font-size:15px;margin:3px auto 2px}}
 @media (max-width:379px){#stg .st-hand:not(.st-formh) .st-grid .hcard:not(.st-stack)::before{font-size:11.5px;letter-spacing:.04em;white-space:nowrap}}
+
+/* ===== What is a card and what is not (22 December 2026) =====
+   A card comes off a deck: one size, one shape, and the only thing with a gold edge.
+   Forms, dice slips, notices, printouts and the year-end slip are other kinds of paper, at their own sizes. */
+#stg .st-res{display:none}
+#stg .st-slot{width:min(85vw,440px,calc((var(--sth,100dvh - 300px) - 16px) * .857));aspect-ratio:6/7}
+#stg .st-slot.wide{width:min(360px,90vw);height:min(560px,calc(var(--sth,100dvh - 304px) - 2px))}
+@media (min-width:600px){#stg .st-slot.wide{width:min(440px,90vw)}}
+#stg .st-face{container-type:inline-size}
+#stg .st-face>.card{padding-bottom:14px}
+#stg .st-face>.card .band{font-size:max(12px,3.6cqw)}
+#stg .st-face>.card .t{font-size:7.8cqw;line-height:1.15;padding:3.6cqw 4.6cqw 1.8cqw}
+#stg .st-face>.card .x{font-size:max(13px,6cqw);line-height:1.38;padding:0 4.6cqw 2cqw}
+#stg .st-face>.card .fx{margin:4px 4.6cqw 6px}#stg .st-face>.card .fx span{font-size:max(13px,4.1cqw);padding:2px 10px}#stg .st-face>.card .fx.none{font-size:max(13px,4.1cqw)}
+#stg .st-face>.card .over,#stg .st-face>.card .sub{font-size:max(12.5px,4.5cqw);margin:6px 4.6cqw}
+#stg .st-face>.card.fit1 .t{font-size:7cqw;padding-top:3cqw}#stg .st-face>.card.fit1 .x{font-size:max(13px,5.3cqw);line-height:1.34}#stg .st-face>.card.fit1 .over,#stg .st-face>.card.fit1 .sub{font-size:max(12.5px,4.3cqw)}
+#stg .st-face>.card.fit2 .t{font-size:6.2cqw;padding-top:2.6cqw}#stg .st-face>.card.fit2 .x{font-size:max(13px,4.8cqw);line-height:1.3}#stg .st-face>.card.fit2 .over,#stg .st-face>.card.fit2 .sub{font-size:max(12.5px,4.1cqw);margin:4px 4.6cqw}
+#stg .st-face>.card.fit3 .t{font-size:5.6cqw;padding:2.2cqw 4.2cqw 1.2cqw}#stg .st-face>.card.fit3 .x{font-size:max(13px,4.3cqw);line-height:1.28;padding:0 4.2cqw 1.4cqw}#stg .st-face>.card.fit3 .over,#stg .st-face>.card.fit3 .sub{font-size:max(12.5px,3.9cqw);margin:3px 4.2cqw}
+#stg .st-face>.card.fit4 .t{font-size:5.2cqw;padding:2cqw 4cqw 1cqw}#stg .st-face>.card.fit4 .x{font-size:max(13px,4cqw);line-height:1.26;padding:0 4cqw 1cqw}#stg .st-face>.card.fit4 .over,#stg .st-face>.card.fit4 .sub{font-size:max(12.5px,3.7cqw);margin:2px 4cqw}#stg .st-face>.card.fit4 .band{padding:4px 14px}
+/* every Home Office letter: a ruled box at the foot, always empty until the stamp */
+#stg .st-face>.card.d-ho,#stg .st-face>.card.d-ho.fit3{padding-bottom:calc(23cqw + 14px)}
+#stg .st-face>.card.d-ho::after{display:none}
+#stg .st-off{position:absolute;left:14px;right:14px;bottom:12px;height:23cqw;border:1.5px solid #1d1d1d;background:#fffdf7;display:flex;align-items:center;justify-content:flex-end;padding-right:5cqw;overflow:hidden}
+#stg .st-off>small{position:absolute;left:6px;top:4px;font:max(10px,2.9cqw)/1.2 "Special Elite",monospace;letter-spacing:.04em;color:#555;text-transform:none}
+#stg .st-face>.card .st-off .stamp{position:relative;right:auto;bottom:auto;left:auto;top:auto;margin:0;font-size:6.2cqw;transform:rotate(-5deg)}
+/* paper that is not a card */
+#stg .st-free{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#1d1d1d;text-align:left}
+#stg .st-line{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;background:#fffef8;border:1px solid #cfc6ad;padding:9px 12px 8px;font:700 16px/1.25 "Public Sans",system-ui,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+#stg .st-line .tk{flex:none;width:19px;height:19px;border:1.8px solid #1d1d1d;background:#fff;font:700 22px/15px "Special Elite",monospace;color:#22398a;text-align:center}
+#stg .st-line b{margin-left:auto;color:#a01020;white-space:nowrap}
+/* a dice roll: a strip torn off an adding machine */
+#stg .st-slipw{width:min(300px,84%);filter:drop-shadow(0 6px 9px rgba(0,0,0,.4))}
+@media (min-width:600px){#stg .st-slipw{width:330px}}
+#stg .st-slip{--z:7px;background:#fffdf4;padding:22px 18px 20px;text-align:center;-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/calc(var(--z)*2) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(var(--z)*2) 51% repeat-x;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/calc(var(--z)*2) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(var(--z)*2) 51% repeat-x}
+#stg .st-slip h3{margin:0 0 10px;font:400 20px/1.2 "Special Elite",monospace;color:#1d1d1d}
+#stg .st-slip .st-die{width:112px;height:112px;display:block;margin:0 auto 10px}
+#stg .st-slip .st-die.act,#stg .st-die.act{box-shadow:none;animation:none}#stg .st-die.act svg{animation:stnudge 1.3s ease-in-out infinite}
+@keyframes stnudge{50%{transform:translateY(-7px)}}
+#stg .st-slip .st-need{font-size:17px;line-height:1.35;color:#1d1d1d;max-width:none;margin:0}
+#stg .st-slip .st-need p{margin:8px 0 0}
+#stg .st-slip .st-imp.won{color:#145c2a;border-color:#145c2a}#stg .st-slip .st-imp.lost{color:#a01020;border-color:#a01020}
+#stg .st-slip .st-imp{font-size:17px;margin:0}
+#stg .st-slip .st-need.won,#stg .st-slip .st-need.lost{text-align:center}
+#stg .st-slip:has(.won) .st-die,#stg .st-slip:has(.lost) .st-die{width:78px;height:78px;animation:none}
+#stg .st-sum{list-style:none;margin:0;padding:0;font:17px/1.2 "Special Elite",monospace;text-align:left}
+#stg .st-sum li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+#stg .st-sum li b{font-weight:400}
+#stg .st-sum li.tot{border-top:1.5px solid #1d1d1d;margin-top:3px;padding-top:6px}
+#stg .st-slip .st-sum~p{font-weight:700}
+#stg .st-slip .st-fxs{margin:8px 0 0}
+#stg .st-slip .st-fxs span{font-size:14px}
+/* a notice pinned up: black border, no card edge */
+#stg .st-notice{box-sizing:border-box;position:relative;width:100%;background:#fffdf7;border:3px solid #1d1d1d;outline:6px solid #fffdf7;padding:0 16px 16px;box-shadow:0 0 0 6px #fffdf7,0 10px 22px 6px rgba(0,0,0,.4);width:calc(100% - 12px)}
+#stg .st-notice .no-h{margin:0 -16px 12px;padding:10px 16px 7px;background:#1d1d1d;color:#fffdf7;text-align:center;font:400 20px/1.1 "Special Elite",monospace;letter-spacing:.14em;text-transform:uppercase}
+#stg .st-notice::before{content:"";position:absolute;z-index:2;left:50%;top:-14px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8d85,#c8102e 45%,#7d0a1d);box-shadow:1px 4px 4px rgba(0,0,0,.45)}
+#stg .st-notice h3,#stg .st-print h3{margin:0 0 8px;font-size:23px;line-height:1.15}
+#stg .st-notice p{margin:0 0 8px;font-size:17px;line-height:1.4}
+#stg .st-free .fx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}#stg .st-free .fx span{font-size:14px;font-weight:800;border-radius:10px;padding:2px 10px;color:#fff}#stg .st-free .fx span.up{background:#1f7a3a}#stg .st-free .fx span.down{background:#c8102e}
+/* the chatbot: computer listing paper */
+#stg .st-print{box-sizing:border-box;width:100%;padding:12px 34px 16px;box-shadow:0 8px 18px rgba(0,0,0,.4);background:radial-gradient(circle,#2f382c 0 3.6px,transparent 4.3px) 3px 0/16px 20px repeat-y,radial-gradient(circle,#2f382c 0 3.6px,transparent 4.3px) calc(100% - 3px) 0/16px 20px repeat-y,linear-gradient(90deg,#fffef8 23px,#c9c4b2 23px 24px,transparent 24px calc(100% - 24px),#c9c4b2 calc(100% - 24px) calc(100% - 23px),#fffef8 calc(100% - 23px)),repeating-linear-gradient(180deg,#fffef8 0 26px,#e4f0e2 26px 52px)}
+#stg .st-print .pr-h{font:13px/1.3 "Special Elite",monospace;letter-spacing:.08em;text-transform:uppercase;color:#4b4433;margin-bottom:10px}
+#stg .st-print h3{font:400 22px/1.2 "Special Elite",monospace}
+#stg .st-print p{margin:0 0 10px;font:16px/1.45 "Special Elite",monospace}
+/* only a card has the gold edge */
+#stg .st-slot.act .st-sheet,#stg .st-slot.act .st-banner,#stg .st-slot.act .st-mat{box-shadow:0 10px 30px rgba(0,0,0,.45);animation:none}
+#stg .st-slot.act .st-sheet.folder .cf-body{box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(90,66,20,.25);animation:none}
+#stg .st-slot.act .st-sheet.folder{box-shadow:none}
+#stg .st-slot.act .st-banner{box-shadow:none}
+/* the year-end slip: torn along the bottom */
+#stg .st-slot:has(>.st-sheet.yr){filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+#stg .st-sheet.yr,#stg .st-slot.act .st-sheet.yr{box-shadow:none;border-radius:0;padding-bottom:24px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 60% repeat-x,linear-gradient(#000,#000) top/100% 60% no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 60% repeat-x,linear-gradient(#000,#000) top/100% 60% no-repeat}
+@media (max-height:700px){#stg .st-slip{padding:16px 16px 14px}#stg .st-slip .st-die{width:92px;height:92px}#stg .st-slip .st-need{font-size:15.5px}#stg .st-sum{font-size:15.5px}#stg .st-slip:has(.won) .st-die,#stg .st-slip:has(.lost) .st-die{width:62px;height:62px}}
+#stg .st-off{box-sizing:border-box}
+#stg .st-free .fx,#stg .st-slip .st-fxs,#stg .st-face>.card .fx{padding:0;border:0;background:none}
+#stg .st-free .fx{margin-left:0}
+#stg .st-slip .st-fxs{display:flex;justify-content:center;margin:10px 0 0}
+#stg .st-slip .nd{display:block;font-size:14.5px;line-height:1.35;color:#4b4433;margin:0 0 9px}
+/* the year-end slip is torn off at its own length */
+#stg .st-slot:has(>.st-sheet.yr){display:flex;align-items:center}
+#stg .st-sheet.yr{position:relative;inset:auto;box-sizing:border-box;width:100%;max-height:100%;height:auto}
+#stg .st-sheet.yr>details.more{margin-top:8px}
+#stg .st-sheet.yr .tallyc>*{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+#stg .st-notice p:last-child{margin-bottom:0}
+#stg .st-sum li b{flex:none}#stg .st-sum li span{min-width:0}
+/* four decks: every label stays on one line, so the card above keeps its size */
+@media (max-width:599px){#stg .st-decks.four .st-pile>span{white-space:nowrap;letter-spacing:0;font-size:10px;padding-left:4px;padding-right:4px}}
+@media (max-width:379px){#stg .st-decks.four .st-pile>span{font-size:9.5px;padding-left:2px;padding-right:2px}}
+#stg .st-off>small{max-width:22cqw}
+#stg .st-face>.card.d-ho .band{position:relative}#stg .st-face>.card.d-ho .band .rfm{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
+/* Life cards: the writing sits on its own ruled lines instead of being crossed by them */
+#stg .st-face>.card.d-life .t{background:#fffef8}
+#stg .st-face>.card.d-life .x{background:repeating-linear-gradient(180deg,#fffef8 0 calc(1lh - 1px),#cfe0ef calc(1lh - 1px) 1lh);padding-bottom:0;margin-bottom:2cqw}
+#stg .st-face>.card::after{z-index:0}#stg .st-face>.card>:not(.band){position:relative;z-index:1}#stg .st-face>.card>.st-off{position:absolute}
+#stg .st-face>.card.d-rule:not(.breaking) .fx{margin-left:calc(4.6cqw + 14px)}
+#stg .st-face>.card.d-court .t,#stg .st-face>.card.d-court .x{padding-right:70px}
+/* an administrative review is internal paperwork, not a court brief */
+#stg .st-face>.card.d-review{background:#e9dcbd}
+/* the longest letters: the box gives up a little height before the words get any smaller */
+#stg .st-face>.card.d-ho.fit3,#stg .st-face>.card.d-ho.fit4{padding-bottom:calc(19cqw + 12px)}#stg .st-face>.card.fit3 .st-off,#stg .st-face>.card.fit4 .st-off{height:19cqw;bottom:9px}#stg .st-face>.card.fit3 .st-off .stamp,#stg .st-face>.card.fit4 .st-off .stamp{font-size:5.4cqw}
+#stg .st-face>.card.d-court .fx{margin-right:64px}
+#stg .st-slip.snug{padding:15px 16px 14px}#stg .st-slip.snug h3{margin-bottom:5px}#stg .st-slip.snug .st-die{width:56px!important;height:56px!important;margin-bottom:5px}#stg .st-slip.snug .st-need p{margin-top:6px}#stg .st-slip.snug .st-fxs{margin-top:6px}
+#stg .st-slip.snugger .st-need,#stg .st-slip.snugger .st-sum{font-size:14.5px;line-height:1.25}#stg .st-slip.snugger .st-die{width:44px!important;height:44px!important}#stg .st-slip.snugger h3{font-size:17px}
+#stg .st-slip.nostamp:has(.won) .st-die,#stg .st-slip.nostamp:has(.lost) .st-die{display:none}
+/* before the roll the stamp stays big enough to press */
+#stg .st-slip.snug:not(:has(.won,.lost)) .st-die{width:84px!important;height:84px!important}#stg .st-slip.snugger:not(:has(.won,.lost)) .st-die{width:72px!important;height:72px!important}
+@media (max-height:660px){#stg .st-slip.nostamp{padding:11px 14px 10px}#stg .st-slip.nostamp .st-need,#stg .st-slip.nostamp .st-sum{font-size:13.5px;line-height:1.2}}
+#stg .st-flash{color:#fff;font-size:13px;padding:2px 8px}#stg .st-line b.up{color:#145c2a}
+#stg .st-face>.card.d-life .band .rfm{margin-right:44px}
 </style>
 </head>
 <body>
@@ -1342,7 +1450,7 @@ dialog:not(.bk) .close button{border-radius:2px;font-family:"Special Elite",mono
   <p>A <b>challenge</b> means an administrative review, an appeal or a judicial review. Some cards add to or take away from your challenge roll.</p>
   <ul><li><b>Reapply</b> in a later year: pay everything again and lose 1 Sanity.</li>
   <li><b>Administrative review</b> (Skilled Worker, Student, Global Talent): £80 plus your lawyer, takes a year, roll 6 to win.</li>
-  <li><b>Appeal</b> (other routes): £144 tribunal fee plus your lawyer, waits two years for a hearing (sometimes three), roll 4 or more to win (asylum: 5 or more). Asylum seekers do not pay the tribunal fee, but legal aid for an appeal needs your lawyer to think it has more than a 45% chance: roll 3 or more, or appeal on your own with −2, or pay a lawyer if you can. After a final refusal an asylum seeker cannot simply reapply: a fresh claim needs new evidence (each year roll a 6, then another 6), takes at least a year to decide, and if it is refused you can appeal only if it is accepted as a fresh claim (roll 3 or more); otherwise judicial review is the only challenge. Once recognised as a refugee you cannot drop out: there is nowhere to go back to.</li>
+  <li><b>Appeal</b> (other routes): £144 tribunal fee plus your lawyer, waits two years for a hearing (sometimes three), roll 4 or more to win (asylum: 5 or more). Asylum seekers do not pay the tribunal fee, but legal aid for an appeal needs your lawyer to think it has more than a 45% chance: roll 3 or more, or appeal on your own with −1, or pay a lawyer if you can. After a final refusal an asylum seeker cannot simply reapply: a fresh claim needs new evidence (each year roll a 6, then another 6), takes at least a year to decide, and if it is refused you can appeal only if it is accepted as a fresh claim (roll 3 or more); otherwise judicial review is the only challenge. Once recognised as a refugee you cannot drop out: there is nowhere to go back to.</li>
   <li><b>Judicial review</b> (once per game): a £179 court fee plus your lawyer, and £897 more if it goes to a full hearing. A judicial review cannot succeed unless a judge first gives permission. 1–3 permission refused, and you pay the Home Office’s costs of £1,000; 4–5 permission granted, then the Home Office withdraws its decision and you reapply free (this is how many succeed); 6 you win at the full hearing.</li>
   <li><b>Court of Appeal</b> (once per game, after losing an appeal or judicial review): takes two years, 5–6 to win, and if you lose you pay the Home Office’s costs of £25,000.</li></ul>
   <p>Every review, appeal, judicial review or Court of Appeal case draws a <b>hearing card</b> first: an adjournment, a judge who has read the bundle, an interpreter who speaks another dialect, and so on.</p>
@@ -1530,14 +1638,14 @@ const LIFE = [
     options: [["Take the lower quote (save £1,000)", "Gain £1,000. The chatbot sounds very sure of itself."],
               ["Insist on a human", "Nothing changes."]] }),
   C("ch_chatbot", "Choice", "You ask a chatbot", "It offers to fill in your next application form for you.", {
-    options: [["Let it", "Your next lawyer’s fee is waived. When you apply, roll: on a 1 or 2 you are Refused (it answered a question about someone else)."],
-              ["Do it properly", "Lose 1 Sanity."]] }),
+    options: [["Use it, and check its answers", "Your next lawyer’s fee is waived. When you apply, roll: on a 1 or 2 you are Refused (it answered a question about someone else)."],
+              ["Fill it in yourself", "Lose 1 Sanity."]] }),
   C("ch_court", "Choice", "A summons from the magistrates", "A minor driving offence. Plead guilty by post and it is a small fine. Under earned settlement, a conviction of any kind means you can never settle.", {
     options: [["Plead guilty by post (£300)", "A £300 fine and a conviction: you can never settle on this route."], ["Plead not guilty (£1,500)", "A lawyer and a day in court. Roll 4 or more: not guilty. Otherwise you are convicted, fined £600 and barred from settling all the same."]] }),
   C("ch_overtime", "Choice", "Overtime available", "Your manager asks who wants extra shifts.", {
     options: [["Work it", "Gain £3,000. Lose 1 Sanity."], ["Rest", "+1 Sanity."]] }),
   C("ch_agent", "Choice", "A “guaranteed visa” consultant messages you", "On WhatsApp: “Visa expert. 100% guaranteed approval. Contacts inside the Home Office.”", {
-    options: [["Pay them £2,000", "They promise your next application will be granted."], ["Ignore them", "Nothing changes."]] }),
+    options: [["Pay them £2,000", "They promise your next application will be granted. Lose 1 Sanity."], ["Ignore them", "Nothing changes."]] }),
 ];
 
 // Hearing decks: one card is drawn whenever you challenge a refusal. mod = change to your roll, delay = extra years.
@@ -1795,6 +1903,7 @@ G.variant = function (p, c) {
   const claim = !!(p.route.legalAid && p.stage === 0), noJob = !claim && !this.working(p); // claim: still waiting on the asylum claim; noJob: a refugee who has not found work
   let alt = null;
   switch (c.id) {
+    case "rule_earned2": if (!(p.routeKey === "asylum" && p.irregular)) return Object.assign({}, c, { line: p.routeKey === "asylum" || p.overstayed ? "Twenty years. Really." : "Refugees now wait 20 or 30 years to settle." }); break;
     case "r_genuine": { const s = this.stageOf(p); alt = p.routeKey === "spouse" && s && !s.cit ? "Your relationship is “not genuine” because you met online." : "Your reasons are “not credible”. Nobody says which reasons."; break; }
     case "r_ai_summary": alt = p.routeKey === "asylum" ? "An AI summary of your interview gave the wrong country. Nobody read the transcript." : "An AI summary of your bank statements found money you do not have, and missed the money you do."; break;
     case "good_promotion": if (claim) alt = "A café offers you a job. An asylum seeker may only ask to work after a year, and then only in a degree-level job, so you say no. Nothing happens."; else if (noJob) alt = "You haven’t found a job yet, so there is nothing to be promoted in. Nothing happens."; break;
@@ -1866,7 +1975,7 @@ G.useChatbot = function* (p) {
   if (p.lawyer && p.lawyer.pile !== "AI") this.discard(p.lawyer.pile === "Cheap" ? "cheap" : "expensive", p.lawyer);
   p.lawyer = Object.assign({}, CHATBOT); p.revealed = true; p.overworkedHit = false;
   p.stats.lawyerTypes.push("AI:Chatbot");
-  yield { type: "show", p, card: { kind: "LawyerAI", title: "A chatbot", text: CHATBOT.flavour, sub: LAWYER_EFFECT.Chatbot } };
+  yield { type: "show", p, card: { kind: "LawyerAI", title: "A chatbot", text: CHATBOT.flavour, how: CHATBOT_HOW, sub: LAWYER_EFFECT.Chatbot } };
 };
 G.reveal = function* (p) {
   const l = p.lawyer;
@@ -1950,8 +2059,8 @@ G.main = function* () {
 G.moveOut = function* (p) {
   if (!p.moveOn || p.out) return;
   p.moveOn = false;
-  yield { type: "show", p, card: { kind: "Support", id: "move_on", title: "28 days to move out", text: "You have 28 days to leave your Home Office accommodation. Lose 2 Sanity.", line: "You have 28 days to leave your Home Office accommodation.", eff: "−2 Sanity" } };
-  this.sanity(p, -2); this.log(p, "has 28 days to leave Home Office accommodation: loses 2 Sanity.", "bad"); // after the card, so its effect shows on it
+  yield { type: "show", p, card: { kind: "Support", id: "move_on", title: "42 days to move out", text: "You have 42 days to leave your Home Office accommodation. Lose 2 Sanity.", line: "You have 42 days to leave your Home Office accommodation.", eff: "−2 Sanity" } };
+  this.sanity(p, -2); this.log(p, "has 42 days to leave Home Office accommodation: loses 2 Sanity.", "bad"); // after the card, so its effect shows on it
 };
 G.turn = function* (p) {
   this.fxDone();
@@ -1993,7 +2102,7 @@ G.courtYear = function* (p, hearing) {
 G.lifeStep = function* (p) {
   let lc = this.draw("life");
   for (let k = 0; k < 20 && !this.possible(p, lc); k++) { this.discard("life", lc); lc = this.draw("life"); }
-  const lv = this.variant(p, lc);
+  const lv = Object.assign({}, this.variant(p, lc));
   this.log(p, `draws Life: ${lv.title}${/[.?!”]$/.test(lv.title) ? "" : "."}`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
   yield { type: "show", p, card: lv, deck: "Life" };
   yield* this.life(p, lc, lv.alt, lv);
@@ -2125,7 +2234,7 @@ G.quietYear = function* (p) {
       for (let k = 0; k < 40 && !(gc.kind === "Good" && this.possible(p, gc)); k++) { this.discard("life", gc); gc = this.draw("life"); }
       if (gc.kind !== "Good") { this.discard("life", gc); this.sanity(p, 1); this.log(p, `asks for help (rolled ${r}): +1 Sanity.`, "good"); }
       else {
-        const gv = this.variant(p, gc);
+        const gv = Object.assign({}, this.variant(p, gc));
         this.log(p, `asks for help (rolled ${r}): ${gv.title}.`, "good");
         yield { type: "show", p, card: gv, deck: "Life" };
         yield* this.life(p, gc, gv.alt, gv);
@@ -2279,7 +2388,7 @@ G.applyStep = function* (p) {
   if (p.chatbot || isBot(p)) {
     const lim = p.chatbot ? 2 : 1; p.chatbot = false;
     const r = this.d6();
-    yield { type: "show", p, card: D(r, "The chatbot’s form", r <= lim ? `${lim === 2 ? "1 or 2" : "1"}: it answered a question about someone else.` : `${lim === 2 ? "3" : "2"} or more: it got away with it.`, r > lim, lim === 2 ? undefined : "A 1 means it answered a question about someone else.") };
+    yield { type: "show", p, card: D(r, "The chatbot’s form", r <= lim ? `${lim === 2 ? "1 or 2" : "1"}: it answered a question about someone else.` : `${lim === 2 ? "3" : "2"} or more: no mistakes this time.`, r > lim, lim === 2 ? undefined : "A 1 means it answered a question about someone else.") };
     if (r <= lim) { this.log(p, `the chatbot answered a question about someone else (rolled ${r}).`, "bad"); yield* this.refused(p, { title: "Refused: the chatbot", text: "It answered a question about someone else." }); return; }
   }
   if (p.deception) { p.deception = false; this.log(p, "the application is refused for deception (the consultant’s fake document). No review or appeal.", "bad"); yield* this.refused(p, { title: "Refused: deception", text: "The consultant’s fake document.", noChallenge: true }); return; }
@@ -2353,7 +2462,7 @@ G.decide1 = function* (p, pri) {
     if (!this.possible(p, c0)) { this.discard("ho", c0); continue; }
     if ((c0.kind === "Granted" && refuse) || (c0.kind === "Refused" && !refuse) || (c0.kind === "Lawyer" && this.rand() < 0.5)) { this.discard("ho", c0); continue; }
     if (pri === "decided" && c0.kind === "Delay") { this.discard("ho", c0); continue; } // the roll said a decision is made: no delay letters
-    let c = this.variant(p, c0);
+    let c = Object.assign({}, this.variant(p, c0)); // a copy: what happens to this letter must not mark the card for the next time it is drawn
     if (pri && c.kind === "Delay") c = Object.assign({}, c, { skipped: 1, eff: "Discarded by Priority · draw again" });
     else if (pri && c.id === "g_eventually") c = Object.assign({}, c, { text: "You paid for Priority. It made no visible difference. Lose 1 Sanity.", line: "You paid for Priority. It made no visible difference." });
     this.log(p, `draws Home Office: ${c.title}.`, { Granted: "good", Refused: "bad", Delay: "warn" }[c.kind] || "");
@@ -2436,7 +2545,7 @@ G.refused = function* (p, c) {
     this.log(p, r >= 3 ? `rolls ${r}: accepted as a fresh claim, with a right of appeal.` : `rolls ${r}: rejected as not a fresh claim; judicial review only.`, r >= 3 ? "" : "bad");
     if (r < 3) c = Object.assign({}, c, { noChallenge: true });
   }
-  if (!c.permanent && this.useKept(p, "good_mail")) { shown.overruled = "Cancelled: the Daily Mail journalist you kept took up your case. Granted."; this.log(p, "the Daily Mail journalist takes up the case. Refusal cancelled: Granted.", "good"); this.grant(p, c); return; }
+  if (!c.permanent && this.useKept(p, "good_mail")) { shown.overruled = "Cancelled: the Daily Mail journalist you kept took up your case. Granted."; this.log(p, "the Daily Mail journalist takes up the case. Refusal cancelled: Granted.", "good"); shown.regrant = true; this.grant(p, c); return; }
   p.refused = true;
   const s = this.stageOf(p);
   let challenged = false, lost = null, noLA = false, appealed = false;
@@ -2450,13 +2559,15 @@ G.refused = function* (p, c) {
     const probono = this.hasKept(p, "good_probono");
     const cr = this.challengeCost(p, kind, noLA ? "private" : null), cj = this.challengeCost(p, "jr");
     const noCh = c.noChallenge || challenged, appealRight = kind === "appeal" && !c.noChallenge && !s.cit && !challenged;
-    const strict = p.oneBite && s.settle;
+    const strict = p.oneBite && s.settle, pb = probono ? " (pro bono)" : "";
+    // the wording gives the fee the game actually charges: asylum seekers pay no tribunal fee
+    const feeL = cr.off ? `Tribunal fee ${this.fmt(cr.off)}, lawyer ${this.fmt(cr.law)}${pb}` : cr.law ? `No tribunal fee, lawyer ${this.fmt(cr.law)}` : `No fees to pay${pb}`, feeS = cr.off ? `Fee ${this.fmt(cr.off)} + lawyer ${this.fmt(cr.law)}${pb}` : feeL;
     const opts = [s.asylum ? { v: "reapply", label: "Make a fresh claim later", detail: "You need new evidence first: each year, roll a 6, then another 6 to show it is really new. Until then you are refused, with no right to work and no support.", short: "Each year, roll 6 then 6 for new evidence. Until then: no support, no right to work." } : { v: "reapply", label: strict ? "Accept it" : "Reapply in a later year", detail: strict ? "Under the one-chance rule you cannot reapply for Settlement for five years." : `Pay the fees again (about ${this.fmt(this.appCost(p, false).total)}) and lose 1 Sanity.`, short: strict ? "No Settlement application for five years." : `Pay again (about ${this.fmt(this.appCost(p, false).total)}). −1 Sanity.` }];
     if (s.cit) opts.push({ v: "none", label: "Appeal", detail: "There is no right of appeal against a refusal of citizenship.", disabled: true });
     else if (kind === "review") opts.push({ v: "review", label: `Administrative review (${this.fmt(cr.total)})`, detail: `Home Office fee ${this.fmt(FEES.adminReview)}, lawyer ${this.fmt(cr.law)}. Takes a year. Roll 6 to win (lawyer and kept cards modify).${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `Fee ${this.fmt(FEES.adminReview)} + lawyer ${this.fmt(cr.law)}. A year. Roll 6 to win.`, disabled: noCh || p.money < cr.total });
-    else opts.push({ v: "appeal", label: `Appeal to the tribunal (${this.fmt(cr.total)})`, detail: `Tribunal fee ${this.fmt(TRIBUNAL)}, lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. Takes two years to be heard. Roll ${this.appealNeed(p)} or more to win.${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `Fee ${this.fmt(TRIBUNAL)} + lawyer ${this.fmt(cr.law)}${probono ? " (pro bono)" : ""}. Two years. Roll ${this.appealNeed(p)}+ to win.`, disabled: noCh || p.money < cr.total });
+    else opts.push({ v: "appeal", label: `Appeal to the tribunal (${this.fmt(cr.total)})`, detail: `${feeL}. Takes two years to be heard. Roll ${this.appealNeed(p)} or more to win.${noCh ? " Not allowed against this refusal." : p.money < cr.total ? ` You are ${this.fmt(cr.total - p.money)} short.` : ""}`, short: `${feeS}. Two years. Roll ${this.appealNeed(p)}+ to win.`, disabled: noCh || p.money < cr.total });
     opts.push({ v: "jr", label: `Judicial review (${this.fmt(cj.total)}, once per game)`, detail: `Court fee ${this.fmt(JR_COURT)}${p.route.legalAid ? " (legal aid pays)" : `, ${this.fmt(JR_HEARING)} more if it goes to a full hearing`}; lawyer ${this.fmt(cj.law)}. 1–3 permission refused${p.route.legalAid ? "" : ` and you pay the Home Office’s costs, ${this.fmt(JR_ADVERSE_PERM)}`}; 4–5 permission granted, then the Home Office withdraws its decision and you reapply free; 6 you win at the full hearing.${appealed ? " Not available: you have had your appeal, so the courts will not hear a judicial review as well." : appealRight ? " Not available: you have a right of appeal, so the courts expect you to use it." : ""}`, short: `Lawyer ${this.fmt(cj.law)}. Roll 1–3: permission refused${p.route.legalAid ? "" : `, you pay their costs (${this.fmt(JR_ADVERSE_PERM)})`}. 4–5: the Home Office withdraws; reapply free. 6: you win.`, disabled: appealed || appealRight || p.jrUsed || p.money < cj.total });
-    if (lost && !p.coaUsed) { const cc = this.challengeCost(p, "coa"); opts.push({ v: "coa", label: `Court of Appeal (${this.fmt(cc.total)}, once per game)`, detail: `You lost your ${lost === "jr" ? "judicial review" : "appeal"}. Court fees ${this.fmt(COA_COURT)}, lawyer ${this.fmt(cc.law)}. Takes two years. 5–6 Granted. Otherwise you lose and pay the Home Office’s costs: ${this.fmt(COA_ADVERSE)}.`, short: `Two years. Roll 5–6: Granted. Otherwise you pay their costs (${this.fmt(COA_ADVERSE)}).`, disabled: p.money < cc.total }); }
+    if (lost && !p.coaUsed) { const cc = this.challengeCost(p, "coa"); opts.push({ v: "coa", label: `Court of Appeal (${this.fmt(cc.total)}, once per game)`, detail: `You lost your ${lost === "jr" ? "judicial review" : "appeal"}. ${cc.off ? `Court fees ${this.fmt(cc.off)}, lawyer ${this.fmt(cc.law)}` : cc.law ? `No court fees, lawyer ${this.fmt(cc.law)}` : "No fees to pay"}. Takes two years. 5–6 Granted. Otherwise you lose${p.route.legalAid ? "" : ` and pay the Home Office’s costs: ${this.fmt(COA_ADVERSE)}`}.`, short: `Two years. Roll 5–6: Granted. Otherwise you ${p.route.legalAid ? "lose" : `pay their costs (${this.fmt(COA_ADVERSE)})`}.`, disabled: p.money < cc.total }); }
     if (noLA && kind === "appeal" && !s.cit) opts.push({ v: "alone", label: "Appeal on your own (free)", detail: `No lawyer. Takes two years to be heard. Roll ${this.appealNeed(p)} or more to win, with −1 for having no representative.${noCh ? " Not allowed against this refusal." : ""}`, short: `No lawyer. Two years. Roll ${this.appealNeed(p)}+ to win, −1 without a representative.`, disabled: noCh });
     if (this.hasKept(p, "good_pal")) opts.push({ v: "pal", label: "Send your pre-action letter (£1,000)", detail: "Roll 3 or more: Granted.", disabled: p.money < 1 });
     const ch = yield* this.ask(p, "refused", "Refused. What now?", opts, { kind, noChallenge: noCh, barred: !!c.noChallenge, afterChallenge: challenged, cost: cr.total, jr: cj.total, coa: lost && !p.coaUsed ? this.challengeCost(p, "coa").total : null });
@@ -2487,7 +2598,7 @@ G.becomeARE = function* (p, appealed) {
   p.are = true; p.skip = 0; // the courts are finished with you: no "year in the courts" to come
 
   if (appealed) {
-    const t = "The judge did not believe you. No further appeal.";
+    const t = p.setAside ? "The Upper Tribunal set your win aside. No further appeal." : "The judge did not believe you. No further appeal.";
     yield { type: "show", p, card: { kind: "Court", id: "appeal_dismissed", title: "Appeal dismissed", text: t, line: t, eff: "−2 Sanity" } };
     this.log(p, "has no appeal left.", "bad"); this.sanity(p, -2);
     if (p.out) return;
@@ -2516,6 +2627,7 @@ G.challengeCost = function (p, kind, how) {
   return { total: off + law, off, law };
 };
 G.challenge = function* (p, kind, how) {
+  p.setAside = false;
   p.stats.challenges++;
   const label = { review: "administrative review", appeal: "appeal", jr: "judicial review", coa: "Court of Appeal case" }[kind];
   p.crookJust = null;
@@ -2554,7 +2666,7 @@ G.challenge = function* (p, kind, how) {
   }
   if (bot) {
     const r = this.d6();
-    yield { type: "show", p, card: D(r, "The chatbot’s grounds", r <= 2 ? "1 or 2: they cite a case that does not exist. The judge checks." : "3 or more: every case is real. This time.", r > 2) };
+    yield { type: "show", p, card: D(r, "The chatbot’s grounds", r <= 2 ? `1 or 2: they cite a case that does not exist. The ${kind === "review" ? "caseworker" : "judge"} checks.` : "3 or more: every case is real. This time.", r > 2) };
     if (r <= 2) { this.log(p, `the chatbot’s grounds cite a case that does not exist (rolled ${r}). The ${label} fails.`, "bad"); this.sanity(p, -1); this.adverse(p, kind); return false; }
     this.log(p, `the chatbot’s grounds survive (rolled ${r}).`);
   }
@@ -2566,8 +2678,8 @@ G.challenge = function* (p, kind, how) {
   if (t === "Out of their depth") { mod -= 1; parts.push("−1 lawyer out of their depth"); }
   const target = kind === "review" ? 6 : kind === "appeal" ? this.appealNeed(p) : kind === "jr" ? 6 : 5;
   let r = this.d6();
-  const tot = () => r + mod, mod0 = mod;
-  this.log(p, `${label}: rolls ${r}${mod ? (mod > 0 ? " +" : " ") + mod : ""} = ${tot()} (needs ${target}${kind === "jr" ? ", or 3 for reconsideration" : ""}).`);
+  const tot = () => r + mod, mod0 = mod, parts0 = parts.slice();
+  this.log(p, `${label}: rolls ${r}${mod ? (mod > 0 ? " +" : " ") + mod : ""} = ${tot()} (needs ${target}${kind === "jr" ? ", or 4 for a new decision" : ""}).`);
   const bonuses = [["good_fm", 1, "a Free Movement article"], ["good_neighbours", 1, "the neighbours’ letters"], ["good_guidance", 2, "the guidance says the opposite"]];
   for (const [id, b, name] of bonuses) {
     if (tot() >= target) break;
@@ -2575,7 +2687,7 @@ G.challenge = function* (p, kind, how) {
   }
   if (tot() < target && this.useKept(p, "good_guardian")) { parts.push("re-rolled with the Guardian journalist’s help"); r = this.d6(); this.log(p, `the Guardian journalist helps: re-rolls ${r} = ${tot()}.`, "good"); }
   const res = kind === "jr" ? (tot() >= 6 ? "Permission granted, and you win at the full hearing." : tot() >= 4 ? "Permission granted. The Home Office then withdraws its decision and agrees to decide again." : "Permission refused.") : tot() >= target ? "You win." : "You lose.";
-  yield { type: "show", p, card: D(r, label.charAt(0).toUpperCase() + label.slice(1), `Rolled ${r}${mod ? (mod > 0 ? " +" : " −") + Math.abs(mod) : ""}${mod ? " = " + tot() : ""}${parts.length ? ` (${parts.join(", ")})` : ""}. ${kind === "jr" ? "" : `You needed ${target}. `}${res}`, tot() >= target || (kind === "jr" && tot() >= 4), kind === "jr" ? `1–3 permission refused; 4–5 permission granted, then the Home Office withdraws its decision; 6 you win at the full hearing. Your total modifier from your lawyer, the hearing and any help: ${mod0 > 0 ? "+" + mod0 : mod0 < 0 ? "−" + Math.abs(mod0) : "0"}.` : `You need ${target} or more. Your total modifier from your lawyer, the hearing and any help: ${mod0 > 0 ? "+" + mod0 : mod0 < 0 ? "−" + Math.abs(mod0) : "0"}.${p.kept.some(c => ["good_fm", "good_neighbours", "good_guidance", "good_guardian"].includes(c.id)) ? " A card you hold may help." : ""}`) };
+  yield { type: "show", p, card: Object.assign(D(r, label.charAt(0).toUpperCase() + label.slice(1), `Rolled ${r}${mod ? (mod > 0 ? " +" : " −") + Math.abs(mod) : ""}${mod ? " = " + tot() : ""}${parts.length ? ` (${parts.join(", ")})` : ""}. ${kind === "jr" ? "" : `You needed ${target}. `}${res}`, tot() >= target || (kind === "jr" && tot() >= 4), kind === "jr" ? `1–3 permission refused; 4–5 permission granted, then the Home Office withdraws its decision; 6 you win at the full hearing. Your total modifier from your lawyer, the hearing and any help: ${mod0 > 0 ? "+" + mod0 : mod0 < 0 ? "−" + Math.abs(mod0) : "0"}.` : `You need ${target} or more. Your total modifier from your lawyer, the hearing and any help: ${mod0 > 0 ? "+" + mod0 : mod0 < 0 ? "−" + Math.abs(mod0) : "0"}.${p.kept.some(c => ["good_fm", "good_neighbours", "good_guidance", "good_guardian"].includes(c.id)) ? " A card you hold may help." : ""}`), { calc: { kind, target, mod0, mod, parts0, parts, total: tot(), res } }) };
   if (tot() >= target) {
     this.log(p, `wins the ${label}.`, "good");
     if (kind === "jr" && !p.route.legalAid) this.pay(p, JR_HEARING, "court fee for the full hearing", "ho");
@@ -2588,7 +2700,7 @@ G.challenge = function* (p, kind, how) {
       const r2 = this.d6();
       yield { type: "show", p, card: D(r2, "The Home Office’s appeal", r2 <= 2 ? "1 or 2: the Upper Tribunal sets your win aside." : "3 or more: your win stands.", r2 > 2) };
       this.log(p, `the Home Office appeals to the Upper Tribunal and rolls ${r2}.`, r2 <= 2 ? "bad" : "good");
-      if (r2 <= 2) { this.log(p, "the Upper Tribunal sets the decision aside. Refused again.", "bad"); return false; }
+      if (r2 <= 2) { this.log(p, "the Upper Tribunal sets the decision aside. Refused again.", "bad"); p.setAside = true; return false; }
     }
     return true;
   }
@@ -2738,7 +2850,7 @@ G.life0 = function* (p, c, alt, shown) {
       this.pay(p, cost - TRIBUNAL, "lawyer", "law"); this.pay(p, TRIBUNAL, "tribunal fee", "ho");
       const t = yield* this.reveal(p); if (p.out) break;
       const mod = t === "Excellent" ? 1 : (t === "Out of their depth" || t === "Chatbot") ? -1 : 0, r = this.d6(), ok = r + mod >= 4;
-      yield { type: "show", p, card: D(r, "Did you cheat?", ok ? `Rolled ${r}${mod ? (mod > 0 ? " +1" : " −1") : ""}. The judge believes you sat the test yourself. The Home Office withdraws the allegation. It has taken two years.` : `Rolled ${r}${mod ? (mod > 0 ? " +1" : " −1") : ""}. The judge prefers the Home Office’s generic evidence. You are removed from the UK.`, ok, `You need 4 or more for the judge to believe you.${mod ? ` Your lawyer: ${mod > 0 ? "+1" : "−1"}.` : ""}`) };
+      yield { type: "show", p, card: Object.assign(D(r, "Did you cheat?", ok ? `Rolled ${r}${mod ? (mod > 0 ? " +1" : " −1") : ""}. The judge believes you sat the test yourself. The Home Office withdraws the allegation. It has taken two years.` : `Rolled ${r}${mod ? (mod > 0 ? " +1" : " −1") : ""}. The judge prefers the Home Office’s generic evidence. You are removed from the UK.`, ok, `You need 4 or more for the judge to believe you.${mod ? ` Your lawyer: ${mod > 0 ? "+1" : "−1"}.` : ""}`), { calc: { kind: "ets", target: 4, mod0: mod, mod, parts0: mod ? [`${mod > 0 ? "+1" : "−1"} your lawyer`] : [], parts: mod ? [`${mod > 0 ? "+1" : "−1"} your lawyer`] : [], total: r + mod, res: ok ? "The judge believes you sat the test yourself. The Home Office withdraws the allegation. It has taken two years." : "The judge prefers the Home Office’s generic evidence. You are removed from the UK." } }) };
       if (ok) { p.skip += 2; this.log(p, `wins the appeal (rolled ${r}): the cheating allegation is withdrawn after two years.`, "good"); }
       else this.remove(p, `loses the appeal (rolled ${r}) and is removed from the UK.`);
       break;
@@ -3244,7 +3356,7 @@ const BREAK_TEXT = {
     you: p => p.routeKey === "asylum" ? (p.irregular ? "You arrived irregularly: 30 years to settle, unless you find work and switch to Protection Work and Study." : "Refugees now wait 20 years to settle, unless they find work and switch to Protection Work and Study.")
       : p.overstayed ? "You once overstayed a visa. That now means 20 years." : "Refugees now wait 20 or 30 years to settle. Your route is spared. This time.",
     all: () => "Time already spent as a refugee does not count. The game is not extended again: nobody has the patience to play for 30 years.",
-    btn: "Thirty years?",
+    btn: p => p.irregular ? "Thirty years?" : "Twenty years?",
   },
 };
 function seenBreak(id) { try { return localStorage.getItem("mtg_break_" + S.seed + id) === "1"; } catch (e) { return false; } }
@@ -3266,7 +3378,7 @@ function maybeBreak() {
   $("breakIn").innerHTML = `<div class="bk-top"><span class="siren" aria-hidden="true"></span>BREAKING · Statement of Changes HC ${hcNo(G.year())}</div>
     <h2>${B.head}</h2>${goalSVG(t.card.id)}<p class="bk-you">${esc(B.you(p))}</p><p class="bk-all">${esc(B.all())}</p>
     <div class="ticker" aria-hidden="true"><span>EARNED SETTLEMENT ANNOUNCED · CONSULTATION RESPONSE ARRIVES EIGHT MONTHS AFTER IT CLOSED · TRANSITIONAL PROVISIONS TO FOLLOW · MORE DETAILS LATER · </span></div>`;
-  $("breakBtn").textContent = B.btn;
+  $("breakBtn").textContent = typeof B.btn === "function" ? B.btn(p) : B.btn;
   showNear($("breakDlg"));
   try { navigator.vibrate?.([60, 40, 60]); } catch (e) {}
 }
@@ -3279,7 +3391,10 @@ function breakingHTML() {
 }
 const hsh = str => { let h = 2166136261; for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-const stampDate = (id, year, seq) => { const h = hsh(id + year); return `${1 + h % 28} ${MON[seq === undefined ? (h >>> 8) % 12 : Math.min(11, seq * 3 + (h >>> 8) % 3)]} ${year}`; };
+// letters are dated after April's rule change, and each letter in a year is dated later than the one before it
+const stampDate = (id, year, seq) => { const h = hsh(id + year); if (seq === undefined) return `${1 + h % 28} ${MON[(h >>> 8) % 12]} ${year}`;
+  let day = 118 + hsh(S.seed + "d" + year) % 95; for (let i = 1; i <= seq; i++) day += 10 + hsh(S.seed + "d" + year + "/" + i) % 20;
+  const d = new Date(Date.UTC(2027, 0, Math.min(day, 352 + Math.min(12, seq)))); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${year}`; };
 const hcNo = year => 100 + hsh("hc" + S.seed + year) % 1900;
 function caseRef(p) { const n = String(10000000 + (S.seed + p.i * 7919) % 89999999); return p.routeKey === "asylum" ? "HO ref " + p.route.name.charAt(0).toUpperCase() + n.slice(1) : "GWF0" + n.slice(0, 8); }
 function statusLine(p) {
@@ -3302,7 +3417,7 @@ function fxHTML(c, meta) {
   const parts = [];
   if (f.money) parts.push([(f.money > 0 ? "+" : "−") + fmt(Math.abs(f.money)), f.money > 0]);
   if (f.sanity) parts.push([(f.sanity > 0 ? "+" : "−") + Math.abs(f.sanity) + " Sanity", f.sanity > 0]);
-  if (f.years) parts.push([(f.years > 0 ? "+" : "−") + Math.abs(f.years) + (Math.abs(f.years) === 1 ? " year" : " years") + " to wait", f.years < 0]);
+  if (f.years) parts.push([(f.years > 0 ? "+" : "−") + Math.abs(f.years) + (Math.abs(f.years) === 1 ? " year" : " years") + " to wait" + (c.id === "rule_english" && f.years > 0 ? ": you failed the test" : ""), f.years < 0]);
   if (f.out) parts.push([meta.p && meta.p.removed ? "Removed" : "You leave the UK", false]);
   // cards whose effect lands later (a missed income, a dearer next fee) must not say "No change for you", unless the card is not for your route
   if (c.id === "rule_earned" && G && G.v.extendedIn) parts.push([`The game now runs to ${G.v.firstYear + G.v.years - 1}`, false]);
@@ -3338,7 +3453,7 @@ function cardHTML(c, big, mid, meta) {
   if (c.kick) kick = c.kick;
   const brk = c.id === "rule_earned";
   if (brk) { col = "#c8102e"; kick = "Breaking · Statement of Changes"; }
-  const st = c.skipped ? ["SKIPPED", "#6b6f72"] : c.overruled ? ["WITHDRAWN", "#6b6f72"] : c.res ? [c.res[0], c.res[1]] : STAMP[c.kind];
+  const st = c.skipped ? ["SKIPPED", "#6b6f72"] : c.regrant ? STAMP.Granted : c.overruled ? ["WITHDRAWN", "#6b6f72"] : c.res ? [c.res[0], c.res[1]] : STAMP[c.kind];
   const f = meta && meta.fx, acted = !!(f && f.done && (f.money || f.sanity || f.years || f.out));
   const out = c.overruled ? `<div class="over">${esc(c.overruled)}</div>` : c.res && c.res[2] ? `<div class="over" style="border-left-color:${c.res[1]};background:${c.res[1] === "#1f7a3a" ? "#eef8f1" : c.res[1] === "#c8102e" ? "#fbeeee" : "#f0f0f0"}">${esc(c.res[2])}</div>` : c.note ? `<div class="over note">${esc(c.note)}</div>` : "";
   // on the table a card says what happened to you; its rules only show when nothing else explains it
@@ -3355,7 +3470,7 @@ function cardHTML(c, big, mid, meta) {
 // opening fan of sample cards
 // drawn with the table's own card faces: a Home Office letter, a Rule change memo and a Life index card
 function fanRender() {
-  const conv = r => r.selectorText && r.selectorText.includes("#stg") && /\.st-face|\.st-card|\.card\b|st-tipp/.test(r.selectorText) ? r.cssText.replace(/#stg\b/g, "#fan") : "", out = [];
+  const conv = r => r.selectorText && r.selectorText.includes("#stg") && /\.st-face|\.st-card|\.card\b|st-tipp|\.st-off/.test(r.selectorText) ? r.cssText.replace(/#stg\b/g, "#fan") : "", out = [];
   for (const ss of document.styleSheets) { let rules; try { rules = ss.cssRules; } catch (e) { continue; }
     for (const r of rules) { if (r.conditionText && r.cssRules) { const inner = [...r.cssRules].map(conv).filter(Boolean); if (inner.length) out.push(`@media ${r.conditionText}{${inner.join("")}}`); } else { const t = conv(r); if (t) out.push(t); } } }
   const st = document.createElement("style"); st.textContent = out.join("\n"); document.head.appendChild(st);
@@ -3475,7 +3590,7 @@ function feed(a) {
   S.answers.push(a === undefined ? null : a);
   req = G.advance(a === null ? undefined : a);
   if (req && req.p && !turnStart) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: req.p.stats.paidHO + req.p.stats.paidIHS, law: req.p.stats.paidLaw, wages: req.p.stats.wages || 0, paid: req.p.stats.paid, sanity: req.p.sanity, logFrom: G.logLines.length };
-  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
+  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p, flip: req.deck === "Rule" || req.card.kind === "LawyerCheap" || req.card.kind === "LawyerExpensive" });
   if (req && G.phase === "ho" && (req.type === "ask" || req.type === "show")) hoSeen = true;
 }
 function settle() { // move through anything that needs no decision; stop at a roll or a decision letter for a person to tap
@@ -3487,7 +3602,7 @@ function begin(setup, seed, answers) {
   G = new LTR.Game({ seed, players: setup.players }); $("newBtn").hidden = false;
   req = G.advance();
   if (req && req.p) turnStart = { stage: req.p.stage, won: req.p.won, p: req.p, money: req.p.money, ho: 0, law: 0, wages: 0, sanity: req.p.sanity, logFrom: 0 };
-  if (req && req.type === "show") table.push({ card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p });
+  if (req && req.type === "show") table.push({ seq: table.filter(t => STAMP[t.card.kind]).length, card: req.card, deck: req.deck, fresh: true, year: G.year(), yp: G.phase, fx: req.fx, p: req.p });
   for (const a of answers || []) feed(a);
   settle();
   $("setup").style.display = "none"; $("game").style.display = "block";
@@ -4048,6 +4163,7 @@ const STFLY = 800;
 const ST_DECK = { rule: DECKS[0], life: DECKS[1], ho: DECKS[2] };
 // a fourth deck joins the three only while you are challenging a decision, and goes at the end of the year
 const SCALES_ICON = `<svg width="24" height="20" viewBox="0 0 40 34" aria-hidden="true" fill="none" stroke="#fffdf7" stroke-width="2.6" stroke-linecap="round"><path d="M20 4v26M10 30h20M6 9h28"/><path d="M6 9l-4 10h8zM34 9l-4 10h8z"/></svg>`;
+const FILE_ICON = `<svg width="24" height="20" viewBox="0 0 40 34" aria-hidden="true" fill="none" stroke="#fffdf7" stroke-width="2.6" stroke-linejoin="round"><path d="M4 30V5h11l4 5h17v20z"/><path d="M12 18h16M12 23h10" stroke-linecap="round"/></svg>`;
 const ST_COURT = { "appeal": { name: "Tribunal", col: "#3d2a6b" }, "administrative review": { name: "Admin review", col: "#5a5f63" }, "judicial review": { name: "Judicial review", col: "#0b4f3c" }, "Court of Appeal case": { name: "Court of Appeal", col: "#5b1a1a" } };
 function stCourt(deck) { // show (or relabel) the court deck; deck null takes it away
   const row = document.querySelector("#stg .st-decks"); let pile = row.querySelector('.st-pile[data-d="court"]');
@@ -4055,7 +4171,7 @@ function stCourt(deck) { // show (or relabel) the court deck; deck null takes it
   if (pile && pile.classList.contains("st-going")) { pile.remove(); pile = null; }
   const d = ST_COURT[deck] || { name: deck.charAt(0).toUpperCase() + deck.slice(1), col: "#3d2a6b" };
   if (!pile) { pile = document.createElement("button"); pile.type = "button"; pile.className = "st-pile st-arrive"; pile.dataset.d = "court"; pile.addEventListener("click", () => stDo("court")); row.appendChild(pile); row.classList.add("four"); }
-  pile.setAttribute("aria-label", d.name + " deck"); pile.innerHTML = `<i style="background:${d.col}">${SCALES_ICON}</i><span>${esc(d.name)}</span>`;
+  pile.setAttribute("aria-label", d.name + " deck"); pile.innerHTML = `<i style="background:${d.col}">${deck === "administrative review" ? FILE_ICON : SCALES_ICON}</i><span>${esc(d.name)}</span>`;
 }
 const stWM = svg => `url("data:image/svg+xml,${encodeURIComponent(svg.replace(/width="\d+" height="\d+" /, 'xmlns="http://www.w3.org/2000/svg" ').replace(/stroke="#[0-9a-f]+"/, 'stroke="#15181a"'))}")`;
 const ST_WM = { Rule: stWM(GOAL_ICON), Life: stWM(CASE_ICON), "Home Office": stWM(ENV_ICON) };
@@ -4094,10 +4210,9 @@ function stBuild() {
 // taller on an iPhone, by the home-bar inset), not from a fixed allowance
 function stSpace() {
   const g = $("stg"), st = $("stStage"); if (!g || g.hidden || !st) return;
-  const cs = getComputedStyle(st), gl = getComputedStyle($("stGoal")), rs = getComputedStyle($("stRes"));
+  const cs = getComputedStyle(st), gl = getComputedStyle($("stGoal"));
   const h = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(getComputedStyle($("stCap")).minHeight) - parseFloat(gl.minHeight) - parseFloat(gl.marginTop) - parseFloat(gl.marginBottom);
   g.style.setProperty("--sth", Math.max(200, Math.floor(h)) + "px");
-  if (!$("stRes").style.height) g.style.setProperty("--stres", Math.ceil(parseFloat(rs.height) + parseFloat(rs.marginTop)) + "px"); // the reserved height, not a long result's stretched one
 }
 addEventListener("resize", () => stSpace()); window.visualViewport?.addEventListener("resize", () => stSpace());
 function stShow() { stBuild(); $("stg").hidden = false; document.body.classList.add("stmode"); stSpace(); $("setup").style.display = "none"; $("game").style.display = "none"; }
@@ -4143,7 +4258,7 @@ function stTop() { stSpace();
   $("stBoxes").innerHTML = Array.from({ length: 10 }, (_, i) => `<i${i >= v.s ? ' class="x"' : ""}></i>`).join("");
   $("stLawW").hidden = !p.lawyer; if (p.lawyer) $("stLaw").textContent = p.lawyer.pile === "AI" ? "chatbot" : p.revealed && !v.law && !lawyerSealed(p) ? p.lawyer.type : "?";
   $("stGoal").textContent = nextApply(p);
-  $("stR0").innerHTML = `<span><small>Route</small>${esc(p.route.name)}</span><span><small>Case ref</small>${esc(caseRef(p))}</span><span><small>${p.out || p.won ? "Outcome" : "Next"}</small>${esc((nextApply(p) || "—").replace(/^Next:\s*/, ""))}</span>`;
+  $("stR0").innerHTML = `<span><small>Route</small>${esc(p.route.name)}</span><span><small>Case ref</small>${esc(caseRef(p))}</span><span><small>${p.out || p.won ? "Outcome" : /^Next:|^You can apply/.test(nextApply(p)) ? "Next" : "Status"}</small>${esc((nextApply(p) || "—").replace(/^Next:\s*/, ""))}</span>`;
   if (ST.top && ST.top.p === p) { const dm = v.m - ST.top.m, ds = v.s - ST.top.s; if (Math.abs(dm) > 0.0005) stFlash("stMoney", (dm > 0 ? "+" : "−") + fmt(Math.abs(dm)), dm > 0); if (ds) stFlash("stSan", (ds > 0 ? "+" : "−") + Math.abs(ds), ds > 0); }
   ST.top = { p, m: v.m, s: v.s };
 }
@@ -4175,12 +4290,12 @@ function stTrack(p, n) {
   const tr = $("stTrack"), cur = G.round, segs = [...tr.children];
   $("stTlbl").textContent = `Year ${cur} of ${n}`;
   { // when settlement or citizenship now falls after the game ends, say so beyond the end flag
-    let tag = ""; const last = G.v.firstYear + G.v.years - 1, si = G.settleIdx(p);
+    let tag = ""; const last = G.v.firstYear + G.v.years - 1, si = G.settleIdx(p), done = !!(req && req.type === "turnEnd" && req.p === p); // once the year is over, count from next year, as "Next:" does
     const st = p.route.stages[p.stage], left = st ? Math.max(0, G.waitNeeded(p) - p.waited) : 0; // the same year the caption gives as "Next:"
     if (!p.won && !p.out && !p.convictBar && st && !st.asylum && left <= 50) {
       let y = 0, what = "";
-      if (st.settle || st.cit) { y = G.year() + left; what = st.settle ? "Settlement" : "Citizenship"; }
-      else if (si >= 0 && p.stage < si) { y = G.year() + G.yearsToSettle(p, false); what = "Settlement"; }
+      if (st.settle || st.cit) { y = G.year() + left + (done ? 1 : 0); what = st.settle ? "Settlement" : "Citizenship"; }
+      else if (si >= 0 && p.stage < si) { y = G.year() + G.yearsToSettle(p, done); what = "Settlement"; }
       if (y > last) tag = `${what} ${y} →`;
     }
     let b = $("stBeyond"); if (!b) { b = document.createElement("span"); b.id = "stBeyond"; b.className = "st-beyond"; $("stTlbl").parentNode.appendChild(b); }
@@ -4207,35 +4322,50 @@ function stNewYear(n) {
 // ---------- cards ----------
 const stFromDeck = t => t.deck === "Rule" || t.deck === "Life" || (t.deck === "Home Office" && LETTER.includes(t.card.kind));
 const stDeckKey = t => t.deck === "Rule" ? "rule" : t.deck === "Life" ? "life" : "ho";
+// the one rule: it is a card only if it came off a deck (or a lawyer pile). Everything else is a form, a slip, a notice or a printout
+const stIsCard = t => !!t && !t.choice && (stFromDeck(t) || /^Lawyer(Cheap|Expensive)$/.test(t.card.kind) || t.card.kind === "Hearing");
+const stNoun = () => ST.noun || "card";
 const stDown = t => /^Lawyer(Cheap|Expensive)$/.test(t.card.kind) || t.card.kind === "Hearing";
 function stCapFor(t) {
   const k = t.card.kind;
   if (t.deck === "Rule" || k === "Transitional" || k === "Reshuffle") return "April · the rules change";
   if (t.deck === "Life" || k === "Good" || k === "Bad" || k === "Choice") return "Life happens";
   if (LETTER.includes(k) || k === "Support") return "The Home Office decides";
-  if (k === "Hearing") return deckLabel(t);
+  if (k === "Hearing") return t.deck === "administrative review" ? "The Home Office checks its own work" : deckLabel(t);
   if (k === "Court") return "The courts";
   if (/^Lawyer/.test(k)) return "Your lawyer";
   if (k === "Pay") return t.card.cap || "Payday";
   return "";
 }
 function stFaceHTML(t) {
-  if (t.choice) return t.html;
   const wm = ST_WM[stFromDeck(t) ? t.deck : ""] || "";
   // each deck is a different kind of office paper: Home Office letters, Rule change memos, Life index cards
   // lawyers are cards from a card index; tribunal and court cards are briefs tied in pink tape
-  const law = /^Lawyer(Cheap|Expensive|AI)$/.test(t.card.kind), court = t.card.kind === "Hearing" || t.card.kind === "Court";
+  const law = /^Lawyer(Cheap|Expensive|AI)$/.test(t.card.kind), court = t.card.kind === "Hearing", rv = court && t.deck === "administrative review";
   const dk = stFromDeck(t) ? stDeckKey(t) : "", ref = dk === "ho" && t.p ? caseRef(t.p).replace(/^.*\bref /, "") : "";
-  let h = cardHTML(t.card, false, true, t).replace('<div class="card', `<div${wm ? ` style="--wm:${esc(wm)}"` : ""}${ref ? ` data-ref="Our ref: ${esc(ref)}"` : ""} class="card${dk ? " d-" + dk : ""}${law ? " d-law" : court ? " d-court" : ""}`);
+  let h = cardHTML(t.card, false, true, t).replace('<div class="card', `<div${wm ? ` style="--wm:${esc(wm)}"` : ""}${ref ? ` data-ref="Our ref: ${esc(ref)}"` : ""} class="card${dk ? " d-" + dk : ""}${law ? " d-law" : rv ? " d-review" : court ? " d-court" : ""}`);
+  if (court) { h = h.replace("#3e4a89", (ST_COURT[t.deck] || {}).col || "#3e4a89"); if (rv) h = h.replace("At the hearing", "Another caseworker looks"); }
   // the Statement's number has been painted over with correction fluid and typed again
   if (dk === "rule") h = h.replace(/HC (\d+)</, (m, n) => `HC <span class="st-tipp">${n}</span><`);
   if (dk === "ho") h = h.replace(/(<div class="t">)([^<:]+): ([^<]+)</, "$1$2 ($3)<"); // a letter headed "Re:" reads "Re: Refused (format)", not "Re: Refused: format"
+  // every Home Office letter keeps a ruled box at its foot for the stamp, so a stamp never lands on the reasons
+  if (dk === "ho") { let st = ""; h = h.replace(/<div class="stamp"[\s\S]*?<\/div>/, m => (st = m, "")); h = h.replace(/<\/div>$/, `<div class="st-off"><small>For official use only</small>${st}</div></div>`); }
   return h;
+}
+// notices and printouts: paper that arrives without being drawn from a deck
+function stPaperHTML(t) {
+  const c = t.card, face = c.line || c.text || "", fx = fxHTML(c, t).replace(/<div class="fx none">[\s\S]*?<\/div>/, "");
+  const how = x => x ? `<details class="more"><summary>How it works</summary><div class="mp"><p>${esc(x)}</p></div></details>` : "";
+  if (c.kind === "LawyerAI") return `<div class="st-print"><div class="pr-h">Chatbot · session 1</div><h3>${esc(c.title)}</h3><p>${esc(face)}</p>${c.how ? `<p>${esc(c.how)}</p>` : ""}${fx}${how(c.sub)}</div>`;
+  const head = c.kind === "Court" ? "Notice from the court" : "Notice";
+  const more = c.line && c.text && c.text !== c.line ? extraText(c.text, c.line) : "";
+  return `<div class="st-notice"><div class="no-h">${head}</div><h3>${esc(c.title)}</h3><p>${esc(face)}</p>${c.note ? `<p class="no-n">${esc(c.note)}</p>` : ""}${fx}${how(more)}</div>`;
 }
 function stBackHTML(t) {
   const k = t.card.kind;
   if (stFromDeck(t)) { const d = ST_DECK[stDeckKey(t)]; return `<div class="st-back" style="background:${d.col}">${d.icon.replace(/width="\d+" height="\d+"/, 'width="72" height="62"')}<span>${esc(d.name)}</span>${stDeckKey(t) === "ho" ? `<small>${esc(caseRef(t.p))}</small>` : ""}</div>`; }
-  if (k === "Hearing") return `<div class="st-back" style="background:#3e4a89"><span class="st-big" aria-hidden="true">⚖</span><span>All rise</span><small>${esc(t.deck === "administrative review" ? "A different caseworker looks at your file" : "Your case is called on")}</small></div>`;
+  if (k === "Hearing") { const rv = t.deck === "administrative review", d = ST_COURT[t.deck] || { col: "#3e4a89" };
+    return `<div class="st-back" style="background:${d.col}"><span class="st-big" aria-hidden="true">${(rv ? FILE_ICON : SCALES_ICON).replace(/width="\d+" height="\d+"/, 'width="72" height="62"')}</span><span>${rv ? "Please wait" : "All rise"}</span><small>${rv ? "Another caseworker looks at your file" : "Your case is called on"}</small></div>`; }
   const exp = k === "LawyerExpensive"; return `<div class="st-back" style="background:${exp ? "#5b2a86" : "#7a5c00"}"><span class="st-big">${exp ? "£££" : "£"}</span><span>Your lawyer</span><small>${t.p && t.p.route.legalAid ? "Legal aid" : (exp ? "Expensive" : "Cheap") + " pile"}</small></div>`;
 }
 // a card whose words do not fit the table size steps its type down, at most twice
@@ -4246,19 +4376,29 @@ function stFitSheet() { // step the type down until the sheet fits; style change
   step(0); }
 function stFit(root) { // as stFitSheet: one size smaller at a time, measuring between steps
   (root || $("stSlot")).querySelectorAll(".st-face>.card").forEach(c => {
-    const id = c._fit = (c._fit || 0) + 1; c.classList.remove("fit1", "fit2", "fit3");
-    const x0 = c.querySelector(".x"); if (x0) { x0.style.maxHeight = ""; x0.classList.remove("st-cut"); }
-    const K = ["fit1", "fit2", "fit3"], step = i => setTimeout(() => { if (!c.isConnected || c._fit !== id || c.clientHeight < 50 || c.scrollHeight <= c.clientHeight + 1) return;
-      if (i > 2) { const x = c.querySelector(".x"); if (x) { x.style.maxHeight = Math.max(36, x.offsetHeight - (c.scrollHeight - c.clientHeight) - 4) + "px"; x.classList.add("st-cut"); } return; } c.classList.remove(...K); c.classList.add(K[i]); step(i + 1); }, 40);
+    const id = c._fit = (c._fit || 0) + 1; c.classList.remove("fit1", "fit2", "fit3", "fit4");
+    const K = ["fit1", "fit2", "fit3", "fit4"], step = i => setTimeout(() => { if (!c.isConnected || c._fit !== id || c.clientHeight < 50 || c.scrollHeight <= c.clientHeight + 1) return;
+      if (i > 3) return; /* never clip: the test suite fails if a card still does not fit at the smallest size */ c.classList.remove(...K); c.classList.add(K[i]); step(i + 1); }, 40);
     step(0); }); }
+function stClear() { $("stSlot").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").classList.remove("wide", "free"); }
 function stPut(t, down, how) {
+  if (!stIsCard(t)) return stFree(stPaperHTML(t), t.card.kind === "LawyerAI" ? "printout" : "notice");
   const el = document.createElement("div"); el.className = "st-card" + (down ? " down" : "") + (how === "fade" || stStill() ? " st-fade" : how === "deal" ? " st-deal" : "");
   el.innerHTML = `<div class="st-face">${stFaceHTML(t)}</div>${down ? stBackHTML(t) : ""}`;
-  $("stSlot").innerHTML = ""; $("stSlot").style.width = ""; $("stSlot").appendChild(el); $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.remove("wide"); stFit();
+  stClear(); ST.noun = "card"; ST.line = ""; $("stSlot").appendChild(el); stFit();
   return el;
 }
+// anything that is not a card: laid on the desk at its own size, never in the card's frame
+function stSnug() { // a long result: closer lines and a smaller stamp before anything is cut; style changes land a moment later, so measure between steps
+  const f = $("stSlot").querySelector(".st-free"), w = f && f.querySelector(".st-slip"); if (!w) return;
+  const step = i => setTimeout(() => { if (!w.isConnected || i > 2 || f.lastElementChild.offsetTop + f.lastElementChild.offsetHeight - f.firstElementChild.offsetTop <= f.clientHeight - 6 /* the ticked choice above the slip counts too */) return; w.classList.add(["snug", "snugger", "nostamp"][i]); step(i + 1); }, 40); step(0); }
+function stFree(html, noun) {
+  stClear(); ST.noun = noun; $("stSlot").classList.add("wide", "free");
+  $("stSlot").innerHTML = `<div class="st-free st-fade">${ST.line || ""}${html}</div>`; ST.line = "";
+  return $("stSlot").firstElementChild;
+}
 function stRefresh() { // the engine can change a card after you have seen it (a refusal withdrawn, a note added)
-  const t = ST.cur, f = $("stSlot").querySelector(".st-face"); if (!t || !f || t.choice) return;
+  const t = ST.cur, f = $("stSlot").querySelector(".st-face"); if (!t || !f || !stIsCard(t)) return;
   const open = f.querySelector("details[open]"); f.innerHTML = stFaceHTML(t); if (open) { const d = f.querySelector("details"); if (d) d.open = true; } stFit();
 }
 // a card from a deck flies off its pile, face down, and turns over
@@ -4279,8 +4419,8 @@ function stFlyFrom(el, a) {
 function stFlip(el, then) { requestAnimationFrame(() => el.classList.remove("down", "st-deal")); setTimeout(then, stStill() ? 50 : 600); }
 // moving on: the card flies up into the "This year" row
 function stLeave(then) {
-  const el = $("stSlot").querySelector(".st-card"), m = ST.cur && ST.cur.mini; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stHand").hidden = true;
-  const done = () => { if (m) { m.style.opacity = ""; m.classList.add("landed"); } $("stSlot").innerHTML = ""; ST.cur = null; then(); };
+  const el = $("stSlot").querySelector(".st-card"), m = ST.cur && ST.cur.mini; $("stHand").hidden = true;
+  const done = () => { if (m) { m.style.opacity = ""; m.classList.add("landed"); } stClear(); ST.cur = null; then(); };
   if (!el || !m || stStill()) return done();
   const a = el.getBoundingClientRect(), b = m.getBoundingClientRect();
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), sc = b.width / a.width;
@@ -4288,10 +4428,11 @@ function stLeave(then) {
   el.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: .5 }], { duration: 450, easing: "ease-in", fill: "forwards" }).onfinish = () => { $("stg").classList.remove("flying"); done(); };
 }
 const ST_ICON = { Rule: "⚑", Life: "✦", Granted: "✉", Refused: "✉", Delay: "✉", Lawyer: "✉", LawyerCheap: "£", LawyerExpensive: "£", LawyerAI: "🤖", Hearing: "⚖", Court: "⚖", Support: "✉", Good: "✦", Bad: "✦", Choice: "✦", Transitional: "⚑", Reshuffle: "⚑" };
-function stKeep(t) { // this year's cards, small, along the top
-  const c = t.card || {}, col = t.choice ? t.col : (BAND[c.kind] || ["#15181a"])[0];
-  const m = document.createElement("button"); m.type = "button"; m.className = "st-mini"; m.setAttribute("aria-label", "Look again: " + (t.choice ? t.label : c.title || "card"));
-  m.innerHTML = `<i style="background:${col}"></i><span>${t.choice ? "✋" : ST_ICON[t.deck === "Rule" ? "Rule" : c.kind] || "•"}</span>`;
+function stKeep(t) { // this year's cards, small, along the top: cards only
+  if (!stIsCard(t)) return;
+  const c = t.card, col = c.kind === "Hearing" && ST_COURT[t.deck] ? ST_COURT[t.deck].col : (BAND[c.kind] || ["#15181a"])[0];
+  const m = document.createElement("button"); m.type = "button"; m.className = "st-mini"; m.setAttribute("aria-label", "Look again: " + (c.title || "card"));
+  m.innerHTML = `<i style="background:${col}"></i><span>${ST_ICON[t.deck === "Rule" ? "Rule" : c.kind] || "•"}</span>`;
   const item = { t, res: [] }; ST.strip.push(item); t.mini = m;
   m.addEventListener("click", () => { $("stOvc").innerHTML = `<div class="st-card"><div class="st-face">${stFaceHTML(t)}</div></div>`; $("stOvr").innerHTML = item.res.join("<br>"); $("stOv").classList.add("on"); stFit($("stOvc")); });
   if ($("stSlot").querySelector(".st-card") && !stStill()) { m.style.opacity = "0"; m.style.animation = "none"; }
@@ -4302,7 +4443,7 @@ function stKeep(t) { // this year's cards, small, along the top
 // two or more people on one device: before anything that belongs to someone else, ask for the device to be passed
 function stPass(p, then) {
   if (humans() < 2 || !p || p.ai || ST.holder === p) return then();
-  $("stCap").textContent = "Pass the device"; ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.remove("wide");
+  $("stCap").textContent = "Pass the device"; ST.cur = null; $("stSlot").classList.remove("wide", "free");
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-banner st-fade"><div class="st-yr2" style="font-size:44px">${esc(p.name)}</div><div class="st-ln">It is your turn. Pass the device to ${esc(p.name)}.</div></div>`;
   stWant("card", "Tap to start " + p.name + "’s turn", () => { ST.holder = p; $("stSlot").innerHTML = ""; then(); });
 }
@@ -4324,19 +4465,18 @@ function stAfter() {
   stTop();
   const t = table[ST.n];
   const rolled = ST.rolled; ST.rolled = false;
-  // a die straight after a die: hold the first result until you tap, then the next die sits on its own
-  // a die from another part of the year (the asylum decision after a Life card): read the card, tap it away, then the die sits on its own
-  const apart = t && t.card.kind === "Roll" && !!$("stSlot").querySelector(".st-card") && ST.cur && ST.cur.yp && t.yp && ST.cur.yp !== t.yp;
-  if (t && t.card.kind === "Roll") return rolled || apart ? stWant("card", "Tap the card to go on", () => stLeave(() => stRoll(t))) : stRoll(t);
+  // a roll is made on its own slip of paper. After a card you read the card first; after a tick on a form the slip comes at once
+  if (t && t.card.kind === "Roll") return rolled || ST.cur && !ST.cur.choice || !$("stSlot").querySelector(".st-line") ? stWant("card", `Tap the ${stNoun()} to ${rolled ? "go on" : "roll"}`, () => stLeave(() => stRoll(t))) : stRoll(t);
   if (t && stFromDeck(t)) return stWant(stDeckKey(t), stDeckHint(t), () => stLeave(() => stDraw(t)));
   stWant("card", stNextHint(t), () => stLeave(stNext));
 }
 function stDeckHint(t) { const k = stDeckKey(t); return k === "rule" ? "Tap the Rule change deck" : k === "life" ? "Tap the Life deck" : table.slice(0, ST.n).some(x => x.deck === "Home Office" && LETTER.includes(x.card.kind) && x.p === t.p) ? "Tap the Home Office deck again" : "Tap the Home Office deck"; }
 function stNextHint(t) {
-  if (t && t.card.kind === "Pay") return "Tap the card for payday";
-  if (t && stDown(t)) return t.card.kind === "Hearing" ? "Tap the card: to court" : "Tap to meet your lawyer";
-  if (!t && req && req.type === "turnEnd") return "Tap the card to end the year";
-  return "Tap the card to go on";
+  const n = stNoun();
+  if (t && t.card.kind === "Pay") return `Tap the ${n} for payday`;
+  if (t && stDown(t)) return t.card.kind === "Hearing" ? `Tap the ${n} to go on` : "Tap to meet your lawyer";
+  if (!t && req && req.type === "turnEnd") return `Tap the ${n} to end the year`;
+  return `Tap the ${n} to go on`;
 }
 // the engine has paused on this card (a letter, a Life card, a die, a hearing): opening it lets the game go on
 function stOpened(t) { const i = table.indexOf(t); if (i >= ST.n) ST.n = i + 1; if (t.sealed) { t.sealed = false; stEngine(null); } }
@@ -4345,17 +4485,17 @@ function stDraw(t) {
   const el = stPut(t, true, "none"); stFly(el, stDeckKey(t));
   setTimeout(() => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, () => { if (t.card.id === "rule_earned" || t.card.id === "rule_earned2") maybeBreak(); stAfter(); }); }, stStill() ? 60 : STFLY + 40);
 }
-function stDrawCourt(t) { // face down from the court deck; you turn it over yourself
+function stDrawCourt(t) {
   $("stCap").textContent = stCapFor(t); ST.cur = t;
   const el = stPut(t, true, "none"); stFly(el, "court");
-  setTimeout(() => stWant("card", "Tap the card: all rise", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); }), stStill() ? 60 : STFLY + 40);
+  setTimeout(() => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); }, stStill() ? 60 : STFLY + 40);
 }
 function stDeal(t) {
   $("stCap").textContent = stCapFor(t) || $("stCap").textContent; ST.cur = t;
   if (stDown(t)) {
     const lw = $("stLawW"), from = /^Lawyer(Cheap|Expensive)$/.test(t.card.kind) && !lw.hidden ? lw.getBoundingClientRect() : null;
     const el = stPut(t, true, from ? "none" : "deal"); if (from) stFlyFrom(el, from);
-    stWant("card", t.card.kind === "Hearing" ? "Tap the card: all rise" : /^Lawyer/.test(t.card.kind) ? "Tap to meet your lawyer" : "Tap the card to turn it over", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); });
+    stWant("card", /^Lawyer/.test(t.card.kind) ? "Tap to meet your lawyer" : "Tap the card to turn it over", () => { stOpened(t); stRefresh(); stKeep(t); stFlip(el, stAfter); });
     return;
   }
   stPut(t, false, "deal"); stOpened(t); stRefresh(); stKeep(t);
@@ -4363,7 +4503,7 @@ function stDeal(t) {
 }
 // payday: coins fly into your money; it is not a card
 function stPay(t) {
-  $("stCap").textContent = t.card.cap || "Payday"; ST.cur = null; $("stHand").hidden = true; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = "";
+  $("stCap").textContent = t.card.cap || "Payday"; ST.cur = null; $("stHand").hidden = true;
   const c = t.card;
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-banner st-fade">${coinSVG(c.amt)}<h3>${esc(c.title)}</h3>${c.text ? `<div class="st-ln">${esc(c.text)}</div>` : ""}</div>`;
   stOpened(t);
@@ -4374,57 +4514,37 @@ function stPay(t) {
     const dx = b.left + b.width / 2 - x0 - 15, dy = b.top - y0;
     e.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx * .3}px,${dy * .3 - 40}px) scale(1.2)`, offset: .35 }, { transform: `translate(${dx}px,${dy}px) scale(.5)`, opacity: .9 }], { duration: 900, delay: 300 + i * 90, easing: "ease-in", fill: "backwards" }).onfinish = () => { e.remove(); if (i === 5) done(); }; }
 }
-// on a short screen a long die result can run behind the decks: shrink the card on the table just enough to make room
-function stRoom() {
-  const res = $("stRes"), n = res && res.querySelector(".st-need"), sl = $("stSlot"); if (!n) return;
-  res.style.height = res.style.transform = res.style.overflow = ""; n.style.fontSize = "";
-  // a ticked slip is shorter than a card: the die sits just under it, with room to grow, not at the foot of the empty space
-  const slip = sl.querySelector(".st-chosen");
-  if (slip) { const gap = sl.getBoundingClientRect().bottom - slip.getBoundingClientRect().bottom - 14; if (gap > 0) { res.style.transform = `translateY(${-gap}px)`; res.style.overflow = "visible"; return; } }
-  let f = parseFloat(getComputedStyle(n).fontSize);
-  while (res.scrollHeight > res.clientHeight + 1 && f > 12) { f -= 0.5; n.style.fontSize = f + "px"; }
-  if (res.scrollHeight <= res.clientHeight + 1) return;
-  // a rare long result: the card gives way rather than any text being hidden
-  const bot = document.querySelector("#stg .st-bot"); res.style.height = "auto";
-  if (sl.classList.contains("wide")) return;
-  const lim = bot.getBoundingClientRect().top > sl.getBoundingClientRect().top ? bot.getBoundingClientRect().top : $("stStage").getBoundingClientRect().bottom;
-  const over = res.getBoundingClientRect().bottom - lim + 4; if (over <= 0) return;
-  const w = sl.getBoundingClientRect().width; sl.style.width = Math.max(150, w - over / 1.4) + "px";
-  if (!stRoom.again) { stRoom.again = 1; requestAnimationFrame(() => { stRoom.again = 0; const o2 = res.getBoundingClientRect().bottom - lim + 4; if (o2 > 0) { const w2 = sl.getBoundingClientRect().width; sl.style.width = Math.max(150, w2 - o2 / 1.4 - 2) + "px"; } }); }
+// what you need on the die itself, with your lawyer and any help already counted
+function stNeedTxt(c) {
+  const k = c.calc; if (!k) return c.need || "";
+  const n = k.target - k.mod0, m = 4 - k.mod0, why = k.parts0.length ? ` Already counted: ${k.parts0.join(", ")}.` : "";
+  if (k.kind === "jr") return (n > 6 ? `You need ${m} or more for the Home Office to have to decide again.` : `You need ${m} or more for the Home Office to have to decide again, ${n === 6 ? "or a 6" : n + " or more"} to win outright.`) + why;
+  return (n > 6 ? "The die alone cannot win this." : n < 2 ? "Any number wins." : n === 6 ? "You need a 6." : `You need ${n} or more.`) + why;
 }
-// a die drops onto the table under the card it belongs to; with no card on the table it sits on its own
+// the sum, set out like an adding-machine roll
+function stSumHTML(c) {
+  const k = c.calc, row = (a, b, cl) => `<li${cl ? ` class="${cl}"` : ""}><span>${esc(a)}</span><b>${esc(b)}</b></li>`; if (!k) return "";
+  const parts = k.parts.map(x => { const m = x.match(/^([+−]\d+) (.*)$/); return m ? row(m[2].charAt(0).toUpperCase() + m[2].slice(1), m[1]) : `<li class="nt"><span>${esc(x.charAt(0).toUpperCase() + x.slice(1))}</span></li>`; }).join("");
+  return `<ul class="st-sum">${row("Rolled", String(c.die))}${parts}${k.mod ? row("Total", String(k.total), "tot") : ""}${row(k.kind === "jr" ? "Needed for a new decision" : "Needed", String(k.kind === "jr" ? 4 : k.target))}${k.kind === "jr" && k.total >= 4 ? row("Needed to win outright", String(k.target)) : ""}</ul>`;
+}
 function stRoll(t) {
-  const c = t.card, onCard = !!$("stSlot").querySelector(".st-card") && !(ST.cur && ST.cur.yp && t.yp && ST.cur.yp !== t.yp); // a roll from another part of the year (the asylum decision after a Life card) is not dropped under that card
-  const need = `<b>${esc(c.title)}</b>${esc(c.need || "")}`;
-  if (onCard) $("stRes").innerHTML = `<div class="st-tray"><button type="button" class="st-die" id="stDie" aria-label="Press the stamp to roll the die">${stStampSVG(0)}</button><span class="st-need" id="stNeed">${need}</span></div>`;
-  if (onCard) requestAnimationFrame(stRoom);
-  else { const cap = { ho: "The Home Office", move: "Your move", life: "Life happens", rule: "April · the rules change", court: "The courts" }[t.yp]; if (cap) $("stCap").textContent = cap; ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-mat st-fade"><h3>${esc(c.title)}</h3><button type="button" class="st-die" id="stDie" aria-label="Press the stamp to roll the die">${stStampSVG(0)}</button><div class="st-need" id="stNeed">${esc(c.need || "")}</div></div>`; }
+  const c = t.card, cap = { ho: "The Home Office", move: "Your move", life: "Life happens", rule: "April · the rules change", court: "The courts" }[c.calc ? c.calc.kind === "review" ? "ho" : "court" : c.title === "Asking for help" ? "move" : t.yp]; if (cap) $("stCap").textContent = cap;
+  const from = ST.strip.length && ST.strip[ST.strip.length - 1].t.yp === t.yp ? ST.strip[ST.strip.length - 1] : null;
+  ST.cur = null;
+  stFree(`<div class="st-slipw"><div class="st-slip"><h3>${esc(c.title)}</h3><button type="button" class="st-die" id="stDie" aria-label="Press the stamp to roll the die">${stStampSVG(0)}</button><div class="st-need" id="stNeed">${esc(stNeedTxt(c))}</div></div></div>`, "slip"); stSnug();
   $("stDie").addEventListener("click", e => { e.stopPropagation(); stDo("die"); });
   stWant("die", "Press the stamp to roll", () => {
     const d = $("stDie"), col = c.good ? "#1f7a3a" : "#c8102e";
     const land = () => {
-      d.classList.remove("tumble"); d.innerHTML = stStampSVG(c.die, col); d.style.pointerEvents = "none"; /* a used stamp is part of the card: a tap on it moves the game on */ try { navigator.vibrate?.(30); } catch (e) {}
+      d.classList.remove("tumble"); d.innerHTML = stStampSVG(c.die, col); d.style.pointerEvents = "none"; /* a used stamp is part of the slip: a tap on it moves the game on */ try { navigator.vibrate?.(30); } catch (e) {}
       stOpened(t);
       const fx = fxHTML(c, t).replace('<div class="fx', '<div class="st-fxs fx').replace(/<div class="st-fxs fx none">.*?<\/div>/, "");
-      const n = $("stNeed"); n.className = "st-need " + (c.good ? "won" : "lost"); const same = !onCard || ST.cur && ST.cur.card && ST.cur.card.title === c.title; n.innerHTML = `<span class="st-imp ${c.good ? "won" : "lost"}">Rolled ${c.die}</span>${same ? "" : `<b>${esc(c.title)}</b> `}${esc(c.text)}${fx}`;
-      const last = ST.strip[ST.strip.length - 1]; if (onCard && last) last.res.push(`🎲 ${esc(c.title)}: ${esc(c.text)}`);
-      stRefresh(); requestAnimationFrame(stRoom); ST.rolled = true; setTimeout(stAfter, 250);
+      const n = $("stNeed"); n.className = "st-need " + (c.good ? "won" : "lost");
+      n.innerHTML = (c.calc ? stSumHTML(c) : `${c.need ? `<small class="nd">${esc(c.need)}</small>` : ""}<span class="st-imp ${c.good ? "won" : "lost"}">Rolled ${c.die}</span>`) + `<p>${esc(c.calc ? c.calc.res : c.text)}</p>${fx}`; stSnug();
+      if (from) from.res.push(`🎲 ${esc(c.title)}: ${esc(c.text)}`);
+      ST.rolled = true; setTimeout(stAfter, 250);
     };
     if (stStill()) return land();
-    // under a card the stamp is small: it lifts to the middle of the table, stamps there at full size, then goes back with the result
-    if (onCard) {
-      const r0 = d.getBoundingClientRect(), sr = $("stSlot").getBoundingClientRect(), W = Math.round(Math.min(170, sr.width * .62)), cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
-      const f = document.createElement("div"); f.className = "st-bigdie"; f.innerHTML = stStampSVG(0);
-      Object.assign(f.style, { left: cx - W / 2 + "px", top: cy - W / 2 + "px", width: W + "px", height: W + "px" });
-      $("stg").appendChild(f); d.style.visibility = "hidden";
-      const home = `translate(${r0.left + r0.width / 2 - cx}px,${r0.top + r0.height / 2 - cy}px) scale(${r0.width / W})`;
-      const back = () => f.animate([{ transform: "none" }, { transform: home }], { duration: 280, easing: "ease-in" }).onfinish = () => { f.remove(); d.style.visibility = ""; land(); };
-      f.animate([{ transform: home }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3,1.3,.5,1)" }).onfinish = () => {
-        f.animate([{ transform: "none" }, { transform: "translateY(-18px)", offset: .2 }, { transform: "translateY(8px) scaleY(.9)", offset: .45 }, { transform: "translateY(-6px)", offset: .6 }, { transform: "translateY(4px) scaleY(.95)", offset: .8 }, { transform: "none" }], { duration: 700, easing: "ease-in-out" });
-        let k = 0; const tick = () => { if (k++ < 9) { f.innerHTML = stStampSVG(1 + Math.floor(Math.random() * 6)); setTimeout(tick, 75); } else { f.innerHTML = stStampSVG(c.die, col); try { navigator.vibrate?.(30); } catch (e) {} setTimeout(back, 650); } }; tick();
-      };
-      return;
-    }
     d.classList.add("tumble"); let k = 0; const tick = () => { if (k++ < 9) { d.innerHTML = stStampSVG(1 + Math.floor(Math.random() * 6)); setTimeout(tick, 75); } else land(); }; tick();
   });
 }
@@ -4451,7 +4571,6 @@ const CF_ICON = {
   plane: '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 11.5l16-6-4.5 11-3-4.5z" fill="none" stroke="#15181a" stroke-width="1.5" stroke-linejoin="round"/><path d="M10.5 12l7.5-6.5" stroke="#15181a" stroke-width="1.5"/></svg>',
   clock: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8" fill="none" stroke="#15181a" stroke-width="1.6"/><path d="M10 5.5V10l3 2" fill="none" stroke="#15181a" stroke-width="1.6" stroke-linecap="round"/></svg>',
   family: '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="6.5" cy="6" r="2.6" fill="none" stroke="#15181a" stroke-width="1.4"/><circle cx="13.5" cy="6" r="2.6" fill="none" stroke="#15181a" stroke-width="1.4"/><circle cx="10" cy="12" r="1.9" fill="none" stroke="#15181a" stroke-width="1.3"/><path d="M2 17c.4-3 2-4.4 4.5-4.4M18 17c-.4-3-2-4.4-4.5-4.4M7.3 18c.3-1.8 1.3-2.6 2.7-2.6s2.4.8 2.7 2.6" fill="none" stroke="#15181a" stroke-width="1.3" stroke-linecap="round"/></svg>' };
-const CF_CLIP = '<svg class="cf-clip" viewBox="0 0 24 60" width="20" height="50" aria-hidden="true"><path d="M8 52V12a4 4 0 0 1 8 0v36a6 6 0 0 1-12 0V8a8 8 0 0 1 16 0v38" fill="none" stroke="#8a8f94" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function stOpenFolder(then) {
   const f = $("stSlot").querySelector(".folder");
   if (!f || stStill()) return then();
@@ -4460,24 +4579,24 @@ function stOpenFolder(then) {
 function stIntro(p) {
   const r = p.route, inc = p.income;
   const lawyer = r.legalAid ? "You have a legal aid lawyer, so the claim and any appeal cost you nothing. You do not yet know whether they are any good." : "Next you choose a lawyer, or a free chatbot instead. You will not know whether a lawyer is any good until a card reveals them.";
-  $("stCap").textContent = "Your case file"; ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.add("wide");
+  $("stCap").textContent = "Your case file"; ST.cur = null; ST.noun = "folder"; $("stSlot").classList.add("wide");
   const ico = k => `<i class="cf-i" aria-hidden="true">${CF_ICON[k]}</i>`;
   const hhTxt = p.hh > 1 ? (p.routeKey === "spouse" ? "Your two children apply with you: every Home Office fee is paid three times. Your British partner pays nothing." : p.routeKey === "asylum" ? "Your partner and two children are dependants on your claim." : "A partner and two children: every Home Office fee is paid four times.") : "";
-  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet case folder st-fade"><div class="cf-tabrow"><span class="cf-tab">Home Office${humans() > 1 ? " · " + esc(p.name) : ""}</span></div><div class="cf-body">${CF_CLIP}
+  $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet case folder st-fade"><div class="cf-tabrow"><span class="cf-tab">Home Office${humans() > 1 ? " · " + esc(p.name) : ""}</span></div><svg class="cf-clip" viewBox="0 0 24 60" width="20" height="50" aria-hidden="true"><path d="M8 52V12a4 4 0 0 1 8 0v36a6 6 0 0 1-12 0V8a8 8 0 0 1 16 0v38" fill="none" stroke="#8a8f94" stroke-width="2.4" stroke-linecap="round"/></svg><div class="cf-body">
   <div class="cf-label"><small>Case file · ${esc(caseRef(p))}</small><div class="st-route">${esc(r.name)}</div></div>
   <div class="cfstamp">UNDER CONSIDERATION</div>
   <p class="cf-blurb">${esc(p.routeKey === "asylum" ? "You have claimed asylum. Now you wait. Refugee status comes 30 months at a time, then a review." : r.blurb)}</p>
   <ul class="cf-facts"><li>${ico("money")}<span>${inc > 0 ? `Start with <b>${fmt(p.money)}</b>; save about <b>${fmt(inc)}</b> a year` : (p.routeKey === "asylum" ? `Start with <b>${fmt(p.money)}</b>. You <b>cannot work</b>; after a year you may ask, for degree-level jobs only` : `Start with <b>${fmt(p.money)}</b>; you <b>cannot work</b> until you are granted`)}</span></li>
   ${hhTxt ? `<li>${ico("family")}<span>${esc(hhTxt)}</span></li>` : ""}${p.routeKey === "asylum" ? `<li>${ico("plane")}<span>${p.irregular ? "You arrived irregularly, like most people who claim asylum." : "You came on a visa, then claimed asylum."}</span></li>` : ""}${p.overstayed ? `<li>${ico("clock")}<span>Years ago you overstayed a visa for a few months. Nothing turns on it. Yet.</span></li>` : ""}
   <li>${ico("head")}<span>Sanity <b>${p.sanity}</b>/10${p.routeKey === "asylum" ? ", one short: many arrive traumatised" : ""}. Run out and you give up and leave.</span></li>
-  <li>${ico("flag")}<span>${G.citizenshipYear(p) > G.v.firstYear + G.v.years - 1 ? `Settlement by <b>${G.year() + G.yearsToSettle(p, true)}</b>` : `British citizen by <b>${G.v.firstYear + G.v.years - 1}</b>`}. For now.</span></li></ul>
+  <li>${ico("flag")}<span>${G.citizenshipYear(p) - 1 > G.v.firstYear + G.v.years - 1 ? `Settlement by <b>${G.year() + G.yearsToSettle(p, false)}</b>` : `British citizen by <b>${G.v.firstYear + G.v.years - 1}</b>`}. For now.</span></li></ul>
   <details><summary>How a year works</summary><ul>
   <li>Your route to citizenship is in the menu (☰), with the year you could reach each stop if every application is granted first time. Rule changes can push those years back.</li>
   <li>Every year: a Statement of Changes, something happens in your life, and when the wait is over you decide whether to apply. When you are refused you decide whether to fight it.</li>
   <li>${lawyer}</li>
   <li>Some cards can have you removed.</li></ul></details></div></div>`;
   stFitSheet();
-  stWant("card", r.legalAid ? "Tap the folder to start " + G.v.firstYear : "Tap the folder to begin", () => stOpenFolder(() => { $("stSlot").classList.remove("wide"); stEngine(null); stLeave(stNext); }));
+  stWant("card", r.legalAid ? "Tap the folder to start " + G.v.firstYear : "Tap the folder to begin", () => stOpenFolder(() => { $("stSlot").classList.remove("wide", "free"); stEngine(null); stLeave(stNext); }));
 }
 const ST_ASKCAP = { lawyer0: "Choose a lawyer", changeLawyer: "Start of your year", quiet: "Your move", apply: "Your application", refused: "Refused · what now?", delay: "Still waiting", studyEnd: "Your course is over", pws: "Your status", ets: "Life happens", funeral: "Life happens" };
 function stHand() {
@@ -4487,15 +4606,15 @@ function stHand() {
     const r = d ? `you are ${d[1]} short` : na ? na[1] : full ? "your Sanity is full" : o.v === "jr" && p.jrUsed ? "you have used your one judicial review" : poor ? `${m[1]}: you are ${fmt(cost - p.money)} short` : !m && det && det.length < 90 ? det.replace(/\.$/, "").replace(/^./, x => x.toLowerCase()) : "";
     return esc(o.label.replace(/\s*\(.*\)\s*$/, "")) + (r ? ` (${esc(r)})` : ""); };
   const capT = ST_ASKCAP[req.key] || (String(req.key).startsWith("life:") ? "Life happens" : "Your choice");
-  $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; ST.cur = null;
+  $("stSlot").innerHTML = ""; ST.cur = null;
   const h = $("stHand"); h.hidden = false;
-  h.innerHTML = `<div class="st-cap">${esc(capT)}</div><p class="st-prompt">${esc(req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cant.length ? `<p class="st-cant">Not possible this year: ${cant.map(why).join(" · ")}.</p>` : ""}<div class="st-grid">${can.map(handCardHTML).join("")}</div>`;
-  h.insertAdjacentHTML("beforeend", `<button type="button" class="st-more">More cards below ▾</button>`);
-  const cue = () => h.classList.toggle("more", h.scrollHeight - h.scrollTop - h.clientHeight > 12);
+  const cardsH = can.map(handCardHTML).join(""); h.classList.toggle("st-formh", !/data-pick="(Cheap|Expensive)"/.test(cardsH)); // set before the form is drawn, so it never appears without its paper
+  h.innerHTML = `<div class="st-cap">${esc(capT)}</div><p class="st-prompt">${esc(capT === "Start of your year" ? req.prompt.replace(/^Start of your year: (.)/, (m, x) => x.toUpperCase()) : req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cant.length ? `<p class="st-cant">Not possible this year: ${cant.map(why).join(" · ")}.</p>` : ""}<div class="st-grid">${cardsH}</div>`;
+  h.insertAdjacentHTML("beforeend", `<button type="button" class="st-more">More choices below ▾</button>`);
+  const cue = () => { const cs = h.querySelectorAll(".hcard"), l = cs[cs.length - 1]; h.classList.toggle("more", !!l && l.getBoundingClientRect().bottom > h.getBoundingClientRect().bottom + 2); }; // only when a choice really is cut off
   h.onscroll = cue; h.querySelector(".st-more").onclick = () => h.scrollBy({ top: h.clientHeight * .6, behavior: stStill() ? "auto" : "smooth" });
-  h.scrollTop = 0; setTimeout(cue, stStill() ? 60 : 900); // not at once: cards dealt in from below the screen count as overflow until they land
+  h.scrollTop = 0; [60, 400, 1000, 1600].forEach(ms => setTimeout(() => { if (h.isConnected && !h.hidden && (ms > 500 || stStill())) cue(); }, ms)); // not at once: cards dealt in from below the screen count as overflow until they land
   $("stCap").textContent = "";
-  h.classList.toggle("st-formh", !h.querySelector('.hcard[data-pick="Cheap"],.hcard[data-pick="Expensive"]'));
   ST.act = null; ST.busy = false; $("stHint").textContent = h.classList.contains("st-formh") ? "Tick one box" : "Draw a lawyer, or tick the box"; $("stSlot").classList.remove("act"); document.querySelectorAll("#stg .st-pile").forEach(x => x.classList.remove("act"));
   h.querySelectorAll('.hcard[data-pick="Cheap"],.hcard[data-pick="Expensive"]').forEach(c => { c.classList.add("st-stack"); c.insertAdjacentHTML("beforeend", `<span class="st-draw">Draw a card</span>`); });
   h.querySelectorAll(".hcard").forEach(c => { const d = c.querySelector("details"); if (!d) return;
@@ -4533,18 +4652,16 @@ function stGhost(a, to, col, big, then) {
   g.animate([{ transform: "translate(0,0) scale(1) rotate(0deg)" }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(${(1 + sc) / 2}) rotate(-8deg)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(0deg)`, opacity: .6 }], { duration: 650, easing: "ease-in-out" }).onfinish = () => {
     g.remove(); to.classList.remove("st-pop"); void to.offsetWidth; to.classList.add("st-pop"); setTimeout(then, 250); };
 }
-function stPlayed(o, capT) {
+function stPlayed(o, capT) { // the form folds away to one ticked line, which stays with whatever it led to
   let label = o.label, cost = null; const m = label.match(/\s*\((\+?£[\d,]*\d)(?:,\s*([^)]*))?\)/); if (m) { cost = m[1]; label = label.replace(m[0], ""); }
   label = label.replace(/\s*\(free\)/, "");
-  const col = o.v === "Cheap" ? "#7a5c00" : o.v === "Expensive" ? "#5b2a86" : o.v === "AI" ? "#455a64" : "#b85c00";
-  const html = `<div class="card mid st-chosen"><div class="band" style="background:${col}">Your choice</div><div class="t">${esc(label)}</div><div class="x">${esc(o.short || o.detail || "")}</div>${cost ? `<div class="fx"><span class="${cost.startsWith("+") ? "up" : "down"}">${cost.startsWith("+") ? cost : "−" + cost}</span></div>` : ""}</div>`;
-  const t = { choice: true, html, col, label, p: req.p, yp: G.phase };
-  $("stCap").textContent = capT; ST.cur = t;
-  stPut(t, false, "fade"); stKeep(t);
-  stEngine(o.v);
-  stTop();
+  $("stCap").textContent = capT; ST.cur = { choice: true, label, p: req.p, yp: G.phase };
+  const line = `<div class="st-line"><span class="tk" aria-hidden="true">✓</span><span>${esc(label)}</span>${cost ? `<b${cost.startsWith("+") ? ' class="up"' : ""}>${cost.startsWith("+") ? cost : "−" + cost}</b>` : ""}</div>`;
+  stEngine(o.v); stTop();
   const n = table[ST.n];
-  if (n && (n.card.kind === "Roll" || stFromDeck(n))) return stAfter();
+  if (n && n.card.kind === "Roll") { ST.line = line; return stRoll(n); }
+  ST.line = ""; stFree(line, "form");
+  if (n && stFromDeck(n)) return stAfter();
   setTimeout(() => stLeave(stNext), stStill() ? 300 : 900);
 }
 // while you wait for a decision, the year sheet carries a queue ticket; the queue gets longer each year
@@ -4559,14 +4676,14 @@ function stSheet(p) {
   const next = G.players.filter(q => !q.ai && !q.out && !q.won);
   const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
   const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? (p.gradDeclined ? "You did not apply. Your Graduate visa ends and you leave the UK." : "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK.") : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
-  $("stCap").textContent = "The end of " + G.year(); ST.cur = null; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stSlot").classList.add("wide");
+  $("stCap").textContent = "The end of " + G.year(); ST.cur = null; $("stSlot").classList.add("wide");
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}${stTicket(p)}</div>`;
   stFitSheet();
   { const sh = $("stSlot").querySelector(".st-sheet"), d = sh.querySelector("details.more"); if (d) sh.appendChild(d); }
   // playing alone, next year opens on the Rule change deck: tap it straight from the sheet, with no empty table between
   const direct = /^On to/.test(label);
   stWant(direct ? "rule" : "card", label === "See how it ended" ? "Tap to see the end" : direct ? `Tap the Rule change deck for ${G.year() + 1}` : "Tap the sheet: " + label.charAt(0).toLowerCase() + label.slice(1), () => {
-    $("stSlot").classList.remove("wide"); $("stSlot").innerHTML = "";
+    $("stSlot").classList.remove("wide", "free"); $("stSlot").innerHTML = "";
     stEngine(null); ST.n = 0; ST.strip = []; ST.cur = null; $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove());
     if (!req) return stEnd();
     const t = table[0];
@@ -4596,7 +4713,7 @@ function stMenu() {
 function stRender() {
   stShow();
   ST.n = 0; ST.strip = []; ST.cur = null; ST.top = null; ST.act = null; ST.busy = false; ST.flyFrom = null; ST.trackYr = null; ST.rolled = false; $("stTrack").innerHTML = ""; stCourt(null);
-  $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stRes").innerHTML = ""; $("stRes").style.height = $("stRes").style.transform = $("stRes").style.overflow = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
+  $("stStrip").querySelectorAll(".st-mini").forEach(m => m.remove()); $("stSlot").innerHTML = ""; $("stHand").hidden = true; $("stOv").classList.remove("on"); $("stMn").classList.remove("on");
   stNext();
 }
 
