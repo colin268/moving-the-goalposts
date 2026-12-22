@@ -1414,6 +1414,10 @@ const SRC = {
   budget26: ["2026 Budget brings lower salary thresholds and reprieve for some graduates (Free Movement, November 2026)", "https://freemovement.org.uk/2026-budget-salary-thresholds-graduates/", 1],
   suitability: ["Suitability refusals: criminal convictions, public good, character, conduct and associations (Free Movement, June 2026)", "https://freemovement.org.uk/suitability-refusal-criminal-convictions-public-good-character-conduct-associations/"],
   naturalisation: ["Applying for British citizenship by naturalisation (Free Movement, July 2026)", "https://freemovement.org.uk/naturalisation-as-a-british-citizen/"],
+  email: ["Decision sent to an email address you cannot access is still validly served (Free Movement, December 2026)", "https://freemovement.org.uk/email-address-access-valid-service/", 1],
+  facebook: ["Appellants must identify the specific social media evidence they rely on (Free Movement, December 2026)", "https://freemovement.org.uk/facebook-download-your-information-file/", 1],
+  secret: ["Secret Home Office policy capping trafficking leave at 12 months declared unlawful (Free Movement, July 2026)", "https://freemovement.org.uk/secret-policy-cap-trafficking-leave-unlawful/", 1],
+  directions: ["Government legal team blasted with both barrels (Free Movement, October 2026)", "https://freemovement.org.uk/government-legal-team-blasted-with-both-barrels-and-indemnity-costs/", 1],
   fakeCases: ["Free Movement newsletter #68: judge flags lawyers to regulators after fake cases cited", "https://freemovement.org.uk/free-movement-weekly-immigration-newsletter-68/"],
 };
 const FSEC = [["cost", "What it costs"], ["odds", "How often things go wrong"], ["time", "What happens to people over time"], ["rules", "The rule changes and events"], ["simple", "What the game simplifies"]];
@@ -1540,6 +1544,27 @@ const FACTS = [
     game: "A Statement of Changes deletes a route by accident; it comes back next year.",
     real: "A Statement deleted the rules for transit visitors by mistake in March 2026; HC 791 puts them back.",
     short: "Real: transit visitors, March 2026.", src: ["hc791"] },
+  { id: "email", sec: "rules", title: "An email you never saw",
+    game: "You are refused by an email sent to an inbox only your old adviser can open, and it is too late for a review or appeal.",
+    real: "In October 2026 the Upper Tribunal decided that a notice cancelling a nurse’s leave was validly given, though it went to an address her agency had put on the form and she said she could not open it. Hers was a cancellation, not a refusal. Late appeals and reviews are sometimes allowed.",
+    short: "Real: Upper Tribunal, October 2026. An email to an inbox you cannot open still counts.", src: ["email"] },
+  { id: "facebook", sec: "rules", title: "Too much Facebook",
+    game: "Hand over your whole Facebook file and only an excellent lawyer has made a list of what matters.",
+    real: "The Upper Tribunal said in 2026 that people relying on Facebook evidence should provide a schedule pointing to the relevant pages, not just the whole download. The 4,000 pages are made up.",
+    short: "Real: the tribunal expects a schedule, not just the whole download.", src: ["facebook"] },
+  { id: "secret", sec: "rules", title: "The secret policy",
+    game: "A judicial review uncovers an unwritten rule. +2 to your roll.",
+    real: "For around nine years, Home Office officials followed an unwritten practice of granting many trafficking victims only 12 months’ leave. The Upper Tribunal ruled in 2026 that the unpublished practice was unlawful.",
+    short: "Real: an unwritten practice, followed for around nine years, was ruled unlawful in 2026.", src: ["secret"] },
+  { id: "directions", sec: "rules", title: "Missed deadlines",
+    game: "The government misses its deadlines. The case takes another year and you get £2,000 of your costs back.",
+    real: "In October 2026 the High Court criticised the Defence Secretary’s repeated late applications in a case about Afghan relocation, and ordered him to pay the costs they had caused. That was not a Home Office case.",
+    est: "The £2,000 is the game’s own figure.",
+    short: "Real: the High Court criticised the Defence Secretary for this in October 2026.", src: ["directions"] },
+  { id: "visit", sec: "rules", title: "Visit visas suspended",
+    game: "Everyone rolls. On a 1 it is your country, and your family cannot visit.",
+    real: "Statement of changes HC 791 suspended visit visas for Eritreans from 10 December 2026, with limited exceptions, to press their government to cooperate with removals.",
+    short: "Real: Eritreans, from 10 December 2026.", src: ["hc791"] },
   { id: "s_roll", sec: "simple", title: "One roll a year",
     game: "Each year is one turn, and chance is a die.", real: "Real cases turn on evidence, caseworkers and judges. The dice stand in for how arbitrary it feels.", src: [] },
   { id: "s_jr", sec: "simple", title: "Winning a judicial review",
@@ -1553,7 +1578,7 @@ const FACT = Object.fromEntries(FACTS.map(f => [f.id, f]));
 // which fact a card or dice roll points to
 const ROLL_FACT = { "Appeal": "appeals", "Judicial review": "jr", "Administrative review": "review", "Legal aid merits test": "legalaid", "Will they decide your claim?": "asylum", "Safe return review": "refugeeleave",
   "Do you earn £50,271?": "earned", "Did you cheat?": "ets", "Are you caught up in it?": "riots", "Your AI-drafted grounds": "ai", "The chatbot’s form": "ai", "The chatbot’s grounds": "ai", "New evidence?": "fresh", "Is it really new?": "fresh", "Is it a fresh claim?": "fresh", "Looking for work": "work", "Will anyone sponsor you?": "students", "Not guilty?": "conviction", "Sponsored straight from your course?": "students" };
-const CARD_FACT = { rule_earned: "earned", rule_earned2: "earned", rule_ihs: "ihsrise", rule_fees: "feerise", rule_finreq: "finreq", rule_english: "english", rule_character: "character", rule_deleted: "deleted",
+const CARD_FACT = { r_email: "email", h_facebook: "facebook", h_secret: "secret", h_deadlines: "directions", rule_visit: "visit", rule_earned: "earned", rule_earned2: "earned", rule_ihs: "ihsrise", rule_fees: "feerise", rule_finreq: "finreq", rule_english: "english", rule_character: "character", rule_deleted: "deleted",
   bad_ets: "ets", bad_riot: "riots", bad_riot_lawyer: "riots", bad_referred: "ai", ch_ai_lawyer: "ai", ch_chatbot: "ai", bad_legalaid: "legalaid", ch_court: "conviction" };
 const ASK_FACT = { studyEnd: "students", apply: "fees", refused: "appeals", ets: "ets", pws: "earned" };
 function cardFact(c) {
@@ -1637,7 +1662,7 @@ function nextApply(p) {
   if (p.out) return p.removed ? "Removed" : outShort(p);
   const st = p.route.stages[p.stage];
   if (!st) return "";
-  if (p.skip) return p.court && p.court.kind === "review" ? `Review decided in ${G.year() + p.skip}` : `In the courts until ${G.year() + p.skip}`;
+  if (p.skip) return p.court && p.court.kind === "review" ? `Review decided in ${G.year() + p.skip}` : p.court && p.court.kind === "won" ? `Won: waiting until ${G.year() + p.skip}` : `In the courts until ${G.year() + p.skip}`;
   if (p.pending || (req && req.type === "show" && pausable(req) && LETTER.includes(req.card.kind))) return "Waiting for a decision";
   if (p.refused) return p.are ? "Appeal rights exhausted" : "Refused";
   if (st.asylum) return "Waiting for an asylum decision";
@@ -1871,7 +1896,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null;
-const SAVE_KEY = "mtg_save_v112"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v113"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
@@ -2012,7 +2037,7 @@ function journeyHTML(p) {
     if (done) what = p.skippedGrad && i === 0 && p.routeKey === "student" ? "Skipped: sponsored straight away" : `Granted ${yrs[i]}`;
     else if (now && p.out) what = p.removed ? "You were removed" : p.wentHome ? "You went home" : p.gradExpired ? "Your Graduate visa ended" : p.absconded ? "You stopped reporting" : dropped(p) ? "You dropped out" : "You left the UK";
     else if (now && p.pending) what = "Applied: waiting for a decision";
-    else if (now && p.skip) what = `In the courts: back in ${yrs[i]}`;
+    else if (now && p.skip) what = p.court && p.court.kind === "won" ? `Won: waiting until ${yrs[i]}` : `In the courts: back in ${yrs[i]}`;
     else if (now && p.refused) what = "Refused: decide what to do next";
     else if (now && s.asylum) what = "Waiting for a decision";
     else if (now) what = req && req.type === "ask" && req.key === "apply" && req.p === p ? "You can apply now" : yrs[i] > 2100 ? "Never" : yrs[i] > G.v.firstYear + G.v.years - 1 ? `${yrs[i]}: after the game ends` : `You can apply in ${yrs[i]}`;
@@ -2074,7 +2099,7 @@ function tallyHTML(p) {
   const spend = {}; G.logLines.slice(turnStart ? turnStart.logFrom : 0).filter(l => l.pi === p.i).forEach(l => { const m = l.msg.match(/^pays (£[\d,]+) \((.+?)\)\.?$/); if (m) { const k = m[2].replace(/^the /, ""); spend[k] = (spend[k] || 0) + Number(m[1].replace(/[£,]/g, "")) / 1000; } });
   const where = Object.entries(spend).map(([k, v]) => `<li>${esc(k.charAt(0).toUpperCase() + k.slice(1))}: ${fmt(v)}</li>`).join("");
   const ts = turnStart && turnStart.p === p ? turnStart : null, stl = p.route.stages;
-  const outcome = !ts ? "" : p.won && !ts.won ? "" : p.stage > ts.stage ? `Granted: ${stl.slice(ts.stage, p.stage).map(winLabel).join(", ")}` : p.cont && p.skip ? (p.court && p.court.kind === "review" ? `Review decided in ${G.year() + p.skip}` : `In the courts until ${G.year() + p.skip}`) : p.refused ? `Refused: ${stl[p.stage].name}` : p.pending ? `Waiting for a decision` : "";
+  const outcome = !ts ? "" : p.won && !ts.won ? "" : p.stage > ts.stage ? `Granted: ${stl.slice(ts.stage, p.stage).map(winLabel).join(", ")}` : p.cont && p.skip ? (p.court && p.court.kind === "review" ? `Review decided in ${G.year() + p.skip}` : p.court && p.court.kind === "won" ? `Won: waiting until ${G.year() + p.skip}` : `In the courts until ${G.year() + p.skip}`) : p.refused ? `Refused: ${stl[p.stage].name}` : p.pending ? `Waiting for a decision` : "";
   const row = (v, cls) => `<li class="${cls}">${v}</li>`;
   // the year as a ledger: each sum in and out, by what it was for; anything the log does not name is "Other", so the lines add up to the change in savings
   const led = []; const add = (k, v) => { const e = led.find(x => x.k === k && Math.sign(x.v) === Math.sign(v)); if (e) e.v += v; else led.push({ k, v }); };
@@ -2717,7 +2742,7 @@ function stHand() {
   $("stSlot").innerHTML = ""; ST.cur = null;
   const h = $("stHand"); h.hidden = false;
   const cardsH = can.map(handCardHTML).join(""); h.classList.toggle("st-formh", !/data-pick="(Cheap|Expensive)"/.test(cardsH)); // set before the form is drawn, so it never appears without its paper
-  h.innerHTML = `<div class="st-cap">${esc(capT)}</div><p class="st-prompt">${esc(capT === "Start of your year" ? req.prompt.replace(/^Start of your year: (.)/, (m, x) => x.toUpperCase()) : req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cant.length ? `<p class="st-cant">Not possible this year: ${cant.map(why).join(" · ")}.</p>` : ""}<div class="st-grid">${cardsH}</div>`;
+  h.innerHTML = `<div class="st-cap">${esc(capT)}</div><p class="st-prompt">${esc(capT === "Start of your year" ? req.prompt.replace(/^Start of your year: (.)/, (m, x) => x.toUpperCase()) : req.prompt)}${rfTag(ASK_FACT[String(req.key).startsWith("life:") ? "" : req.key])}</p>${cant.length ? `<p class="st-cant">${cant.every(o => /Too late: the deadline has passed/.test(o.detail || "")) ? "Too late" : "Not possible this year"}: ${cant.map(why).join(" · ")}.</p>` : ""}<div class="st-grid">${cardsH}</div>`;
   h.insertAdjacentHTML("beforeend", `<button type="button" class="st-more">More choices below ▾</button>`);
   const cue = () => { const cs = h.querySelectorAll(".hcard"), l = cs[cs.length - 1]; h.classList.toggle("more", !!l && l.getBoundingClientRect().bottom > h.getBoundingClientRect().bottom + 2); }; // only when a choice really is cut off
   h.onscroll = cue; h.querySelector(".st-more").onclick = () => h.scrollBy({ top: h.clientHeight * .6, behavior: stStill() ? "auto" : "smooth" });
