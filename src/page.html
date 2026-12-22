@@ -16,6 +16,12 @@
 <meta property="og:image:alt" content="Moving the Goalposts: three Home Office and Statement of Changes cards. A game by Free Movement.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A satirical online card game about the UK immigration system. Players choose a lawyer, decide when to apply, and respond to refusals, delays and rule changes while trying to reach British citizenship before time runs out. Fees are real Home Office figures and rise every year; the rules change every year. Play alone, against computer applicants, or pass one device round a table. Looks like a case file on a desk, with Home Office cards stamped Granted or Refused.">
+<script>
+/* Visit counter: Cloudflare Web Analytics. Loads only on the live address, and never on a device that has chosen "Don't count me". */
+(() => { try { if (location.hostname !== "goalposts.freemovement.org.uk" || localStorage.getItem("mtg_nocount") === "1") return; } catch (e) { return; }
+  const s = document.createElement("script"); s.type = "module"; s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  s.setAttribute("data-cf-beacon", '{"token": "cae2f9a49f6946cda4ce073325cb0902"}'); document.head.appendChild(s); })();
+</script>
 <style>
 /* Fonts built into the page (Latin character set), so the game loads nothing from other sites.
    Public Sans: Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans). SIL Open Font License 1.1, https://openfontlicense.org
@@ -1437,6 +1443,7 @@ body.fin main{max-width:none;padding:0;margin:0}body.fin #game,body.fin #game .t
 .end .tk b{flex:none}@media(max-width:380px){.end .tk{gap:8px;padding:8px 9px}.end .tk b{font-size:19px}.end .tk small{font-size:12px}}
 .end .dv table{margin:0}.end .er .doc{max-width:none;margin:22px 8px 0 0;animation:none}
 @media(max-width:899px){.end .epp{display:flex;flex-direction:column}.end .el,.end .er{display:contents}.end .es{order:1}.end .give{order:2}.end .er .doc{order:3;margin:14px 0 0}.end .ecs{order:4}}
+.cntline{font-size:14px;line-height:1.45;margin:16px 0 4px}.cntline .linkish{padding:6px 0}
 </style>
 </head>
 <body>
@@ -1532,6 +1539,7 @@ body.fin main{max-width:none;padding:0;margin:0}body.fin #game,body.fin #game .t
   <p style="font-size:14px">Every number, set beside the real one with its source, is on the <button type="button" class="linkish" data-more="">Real figures</button> page. Look for the <b>Real figure</b> label on cards and dice during the game.</p>
   <p style="font-size:14px">Home Office fees: the official table of 8 October 2026 (applications made in the UK). Citizenship includes the £130 ceremony fee. Health surcharge: £1,035 a year, or £776 for students, since 6 February 2024. Tribunal fee £144 with a hearing; administrative review £80; priority £500. Lawyers’ fees are game estimates, including VAT, set from the prices firms publish (they must publish them for immigration applications and appeals) and the 2025 guideline hourly rates for solicitors (£139 to £566 an hour). Court fees: £179 to apply for a judicial review and £897 for a full hearing; £663 for permission to go to the Court of Appeal and £1,504 for the appeal. The Home Office’s costs are estimates. The Statement of Changes cards are based on changes made or announced in 2024 to 2026, simplified. How often the Home Office refuses: asylum claims are granted about 40% of the time at first decision and asylum appeals succeed about 40% of the time, so the game uses those figures. Routine applications are rarely refused: in the year to September 2026 the Home Office granted 98% of work extensions, 99% of study extensions, 98% of family extensions and 86% of family and private life extensions, and refused about 2% of settlement and 5% of citizenship applications (Home Office immigration system statistics, 26 November 2026). The game follows those figures; most extra refusals in the game come from bad lawyers, and most of the damage comes from fees, delays and rule changes.</p>
 </details>
+<p class="cntline"></p>
 </div><div class="close"><button class="red" type="button" id="closeRules">Close</button></div></dialog>
 <dialog id="facts" aria-label="The real figures"><div class="in" id="factsIn"></div><div class="close"><button class="red" type="button" id="closeFacts">Close</button></div></dialog>
 <div id="rfPop" class="rfpop" role="dialog" aria-label="Real figure" hidden></div>
@@ -2342,6 +2350,17 @@ $("newBtn").addEventListener("click", () => {
 $("breakBtn").addEventListener("click", () => { $("breakDlg").close(); const t = $("reveal") || $("desk").querySelector(".ask") || $("desk").querySelector(".next"); if (t) scrollToEl(t, true); });
 function openTop(d) { showNear(d); const i = d.querySelector(".in"); if (i) i.scrollTop = 0; const h = d.querySelector("h2"); if (h) { if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
 $("rulesBtn").addEventListener("click", () => openTop($("rules")));
+// the visit counter's notice and its off switch (How to play, and the menu)
+function countLines() {
+  let off = false; try { off = localStorage.getItem("mtg_nocount") === "1"; } catch (e) {}
+  document.querySelectorAll(".cntline").forEach(el => { el.innerHTML = off ? `This device won’t be counted. <button type="button" class="linkish" data-count="">Count me again</button>` : `We count visits, using Cloudflare. No cookies, no names. <button type="button" class="linkish" data-count="">Don’t count me</button>`; });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-count]"); if (!b) return; const box = b.closest(".cntline");
+  try { if (localStorage.getItem("mtg_nocount") === "1") localStorage.removeItem("mtg_nocount"); else localStorage.setItem("mtg_nocount", "1"); } catch (x) {}
+  countLines(); const n = box.querySelector("button"); if (n) n.focus({ preventScroll: true });
+});
+countLines();
 $("closeRules").addEventListener("click", () => $("rules").close());
 $("factsBtn").addEventListener("click", () => openFacts());
 $("closeFacts").addEventListener("click", () => $("facts").close());
@@ -3337,7 +3356,8 @@ function stMenu() {
   <h2>Your route${humans() > 1 ? " · " + esc(p.name) : ""}</h2><div class="st-route">${slimHTML(p, true)}</div>${track}<p>${esc(ruleNow)}</p>
   ${G.players.length > 1 ? `<h2>Everyone</h2><div class="files">${G.players.map(q => fileHTML(q, q === p)).join("")}</div>` : ""}
   <h2>Case history</h2><div class="st-log">${G.logLines.slice(-60).reverse().map(l => `<p class="${l.cls}"><span class="r">${G.v.firstYear + l.round - 1}</span>${l.who && l.who !== "You" ? `<b>${esc(l.who)}:</b> ` : ""}${esc(l.who === "You" ? l.msg.replace(/^./, x => x.toUpperCase()) : l.msg)}</p>`).join("")}</div>
-  <a class="st-fm" href="https://freemovement.org.uk/?utm_source=goalposts&utm_medium=referral&utm_campaign=moving_the_goalposts&utm_content=menu" target="_blank" rel="noopener">A game by ${logo ? `<img src="${logo.src}" alt="Free Movement">` : "Free Movement"}</a>`;
+  <a class="st-fm" href="https://freemovement.org.uk/?utm_source=goalposts&utm_medium=referral&utm_campaign=moving_the_goalposts&utm_content=menu" target="_blank" rel="noopener">A game by ${logo ? `<img src="${logo.src}" alt="Free Movement">` : "Free Movement"}</a><p class="cntline"></p>`;
+  countLines();
   $("stHow").addEventListener("click", () => openTop($("rules")));
   $("stFacts").addEventListener("click", () => openFacts());
   $("stNew").addEventListener("click", () => { const b = $("stNew"); if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Really quit?"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "New game"; } }, 4000); return; } $("stMn").classList.remove("on"); newArmed = Date.now(); $("newBtn").click(); });
