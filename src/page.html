@@ -1265,7 +1265,15 @@ body.fin main{max-width:none;padding:0;margin:0}body.fin #game,body.fin #game .t
 .end .doc small,.end .doc .small{font-size:12.5px!important}
 .end .tk b{flex:none}@media(max-width:380px){.end .tk{gap:8px;padding:8px 9px}.end .tk b{font-size:19px}.end .tk small{font-size:12px}}
 .end .dv table{margin:0}.end .er .doc{max-width:none;margin:22px 8px 0 0;animation:none}
-@media(max-width:899px){.end .epp{display:flex;flex-direction:column}.end .el,.end .er{display:contents}.end .es{order:1}.end .give{order:2}.end .er .doc{order:3;margin:14px 0 0}.end .ecs{order:4}}
+@media(max-width:899px){.end .epp{display:flex;flex-direction:column}.end .el,.end .er{display:contents}.end .es{order:1}.end .give{order:2}.end .irl.narrow{order:3}.end .er .doc{order:4;margin:14px 0 0}.end .ecs{order:5}}
+/* one real fact in plain view: after the appeal on a phone, under the costs on a wide screen */
+.end .irl{border:1.5px solid #1d4f7a;background:#eef4f8;color:#15303f;padding:2px 14px 10px;margin:14px 0 2px}.end .irl.wide{display:none}
+.end .irl .k{display:flex;align-items:center;gap:7px;font:13.5px/1.2 "Special Elite",monospace;letter-spacing:.06em;text-transform:uppercase;color:#1d4f7a}
+.end .irl .k i{display:inline-flex;align-items:flex-end;gap:2px;height:12px}.end .irl u{width:3px;height:12px;background:#1d4f7a}.end .irl u:nth-child(1){height:5px}.end .irl u:nth-child(2){height:9px}
+.end .irl p{margin:0;font-size:15.5px;line-height:1.4}
+.end .irl button{margin-left:auto;background:none;border:0;padding:12px 0 10px;font:600 14px/1.4 "Public Sans",sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;color:#1d4f7a;text-decoration:underline;cursor:pointer}
+@media(min-width:900px){.end .irl.narrow{display:none}.end .irl.wide{display:block;clear:both;margin:9px 0 0;padding:2px 14px 8px}.end .irl p{font-size:16px}.end .irl button{padding:9px 0 7px}.end .es{padding:20px 26px 16px}.fin .end{padding-bottom:84px}}
+@media(min-width:900px) and (max-height:740px){.end .irl.wide{margin-top:7px;padding:0 12px 5px}.end .irl p{font-size:14.5px;line-height:1.32}.end .irl button{padding:5px 0 4px}.end .es{padding:13px 22px 10px}}
 .cntline{font-size:14px;line-height:1.45;margin:16px 0 4px}.cntline .linkish{padding:6px 0}
 </style>
 </head>
@@ -2113,6 +2121,18 @@ function handCardHTML(o) {
 // An asylum seeker or refugee who runs out of Sanity does not "leave the UK": they drop out of the system.
 const dropped = p => p.routeKey === "asylum" && !p.removed && !p.leftAccused;
 const outShort = p => p.removed ? "Removed from the UK" : p.wentHome ? "Graduated and went home" : p.gradExpired ? "Graduate visa ended" : p.absconded ? "Stopped reporting" : dropped(p) ? "Dropped out" : "Left the UK";
+// one real fact for the player's route, in plain view on the results page: [text, the entry it opens on the Real figures page]
+const WORK_FACT = ["<b>98%</b> of work extensions are granted. Of people who came on work visas in 2020, <b>30%</b> had settled five years later.", "journey"];
+const END_FACT = {
+  asylum: ["<b>38%</b> of asylum claims are granted at the first decision. Appeals take <b>71 weeks</b> on average; new ones face about three years.", "asylum"],
+  spouse: ["<b>98%</b> of family extensions are granted. After ten years, <b>79%</b> of people on family visas had settled.", "journey"],
+  sw: WORK_FACT, gt: WORK_FACT,
+  student: ["Of people who started studying here in 2020, <b>41%</b> still had permission five years later. Under <b>1%</b> had settled.", "students"],
+  private: ["<b>86%</b> of family and private life extensions are granted, the lowest rate of any route in the game.", "routine"] };
+function endFactHTML(me, cls) {
+  const f = END_FACT[me.routeKey]; if (!f) return "";
+  return `<div class="irl ${cls}"><div class="k"><i aria-hidden="true"><u></u><u></u><u></u></i>In real life<button type="button" data-more="${f[1]}">See the real figures</button></div><p>${f[0]}</p></div>`;
+}
 function endHTML() {
   const hs = G.players.filter(p => !p.ai), me = hs[0];
   const made = G.players.filter(p => p.won).sort((a, b) => a.wonRound - b.wonRound);
@@ -2143,12 +2163,12 @@ function endHTML() {
   const letter = solo && !me.won && !flies ? doc : "", slip = `<div class="ecs"><div class="cl"><img src="${(document.querySelector("a.fmby img") || {}).src || ""}" alt="Free Movement"><span>With compliments</span></div><p>The rules really do change this often. We explain them at <a href="https://freemovement.org.uk/?utm_source=goalposts&utm_medium=referral&utm_campaign=moving_the_goalposts&utm_content=endscreen" target="_blank" rel="noopener">freemovement.org.uk</a></p><p><a href="print-and-play.pdf">Print and play this game at home</a></p></div>`;
   const history = G.logLines.slice(-90).reverse().map(l => `<p class="${l.cls}"><span class="r">${G.v.firstYear + l.round - 1}</span>${l.who ? `<b>${esc(l.who)}:</b> ` : ""}${esc(l.msg)}</p>`).join("");
   return `<div class="end"><div class="ef"><span class="etab">Moving the Goalposts</span><div class="ebd"><div class="epp${solo ? "" : " many"}">
-  <div class="el"><div class="es">${solo && me.won ? seal : ""}<h2>${esc(head)}</h2>${ticket}${receipt}${solo ? "" : everyone}</div>${letter ? slip : ""}</div>
+  <div class="el"><div class="es">${solo && me.won ? seal : ""}<h2>${esc(head)}</h2>${ticket}${receipt}${solo ? endFactHTML(me, "wide") : everyone}</div>${letter ? slip : ""}</div>
   <div class="er"><div class="give"><div class="gk">Notice · this part is real</div>
 <h3>You can play again.<br>They can’t.</h3>
 <p>For people seeking asylum and refugees, the waiting, the fees and the rule changes are real, and there is no restart. <b>Bristol Refugee Rights</b> supports them.</p>
 <a class="gbtn" href="https://donate.justgiving.com/charity/bristolrefugeerights/donation-amount" target="_blank" rel="noopener">Donate to Bristol Refugee Rights</a>
-<div class="gsm">Registered charity 1126646 · opens JustGiving</div></div>
+<div class="gsm">Registered charity 1126646 · opens JustGiving</div></div>${solo ? endFactHTML(me, "narrow") : ""}
   ${letter ? letter : slip}</div>
   </div></div></div>
   <div class="edv">${solo ? div("", "d1", "How everyone else did", `${everyone ? `<div class="chartbox">${everyone}</div>` : ""}<div class="chartbox" id="others"><h3>Same route, 300 other applicants</h3><p class="note2">Working it out…</p></div>`) : ""}${div("", "d2", "How it was decided", deckHTML())}${div("", "d3", "What is real", solo ? realBoxHTML(me) : `<div class="realbox"><button type="button" class="rbtn" data-more="">See all the real figures and sources</button></div>`)}${div("foldCost", "d4", "Full case history", `<div class="chartbox"><h3>Where ${solo ? "your" : esc(me.name) + "’s"} money went, year by year</h3><div id="chart"></div></div><div class="ehist">${history}</div>`)}</div>
