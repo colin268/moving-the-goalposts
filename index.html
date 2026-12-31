@@ -331,6 +331,13 @@ button.card.sealed{font:inherit;color:var(--ink);text-align:left;cursor:pointer;
 .mem{font-size:11px;color:#5b6266;border:1px solid #c9c2b3;border-radius:4px;padding:0 4px}
 .fnav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:14px}.fnav a{color:#1d4f7a}
 .fact{border-top:1px solid var(--rule);padding:8px 0;scroll-margin-top:8px}.fact h4{margin:4px 0;font-size:15px}.fact p{margin:4px 0;font-size:14px}.fact .srcs{font-size:13px;color:#5b6266}.fact .srcs a{color:#1d4f7a}
+/* outcome bars (src/figures.js copies this block) */
+.obs{margin:8px 0 10px}.obl{font-size:14px;font-weight:600;margin:6px 0 3px}.obar{display:flex;height:26px;overflow:hidden;background:#e6dfcc}
+.obar i{display:block;color:#fff;font:700 13px/26px "Public Sans",Arial,sans-serif;text-align:center;overflow:hidden;box-shadow:inset -1px 0 0 #fbf7ec}
+.ob0{background:#1f7a3a}.ob1{background:#2e5f8a}.ob2{background:#7a4a3a}
+.obk{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;margin-top:6px}.obk i{display:inline-block;width:11px;height:11px;margin-right:5px}
+.fin{font-size:15px;margin:6px 0 10px}
+/* end outcome bars */
 .fact.hl{background:#fffaf0;box-shadow:-12px 0 0 #fffaf0,12px 0 0 #fffaf0;border-left:4px solid #b8860b;padding-left:8px}
 .realbox{margin:14px 0;padding:12px 16px;border:1px solid #1d4f7a;border-radius:10px;background:#eef5fb;color:#1a1a1a}.realbox h3{margin:0 0 6px;font-size:17px}.realbox ul{margin:0 0 10px;padding-left:20px}.realbox li{margin:4px 0;font-size:15px}
 html:has(body.fin){scroll-padding-top:8px;scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -390,9 +397,13 @@ body.stmode>header,body.stmode>main{display:none!important}
 #stg .st-slot.wide~.st-res{display:none}
 #stg .st-res{min-height:58px;margin-top:6px;text-align:center;font-size:15px;line-height:1.35;max-width:340px;width:100%}
 /* a card on the stage: the game's own card, at table size */
-#stg .st-card{position:absolute;inset:0;border-radius:14px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.3,.5,1)}
+#stg .st-card{position:absolute;inset:0;border-radius:14px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.5,0,.5,1)}
 #stg .st-card.down{transform:rotateY(180deg)}
-#stg .st-face,#stg .st-back{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+/* Cards are not see-through: only the side facing you is ever drawn. Not done with backface-visibility, because a browser flattens a
+   card with any transparency and then shows its front, mirrored. The sides swap when the card is edge-on, halfway through the turn. */
+#stg .st-card>.st-face,#stg .st-card>.st-back{transition:visibility 0s .275s}
+#stg .st-card.down>.st-face,#stg .st-card:not(.down)>.st-back{visibility:hidden}
+#stg .st-face,#stg .st-back{position:absolute;inset:0;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #stg .st-face>.card{position:absolute;inset:0;width:auto;height:auto;min-height:0;margin:0;flex:none;opacity:1;animation:none;border-radius:14px;padding-bottom:46px;overflow:hidden;box-shadow:none}
 #stg .st-face>.card .band{font-size:12px;padding:9px 14px;letter-spacing:.04em}
 #stg .st-face>.card .t{font-size:22px;line-height:1.15;padding:13px 15px 6px}
@@ -420,6 +431,7 @@ body.stmode>header,body.stmode>main{display:none!important}
 #stg .st-deal.down{animation:stdealdown .45s cubic-bezier(.2,1.2,.4,1)}
 @keyframes stdealdown{from{transform:translateY(60vh) rotate(-12deg) rotateY(180deg)}}
 #stg .st-fade{animation:stfade .3s}
+#stg .st-card.st-fade{animation:none}#stg .st-card.st-fade>*{animation:stfade .3s} /* fade the sides, never the card itself: see above */
 @keyframes stfade{from{opacity:0}}
 #stg .st-slot.act .st-card:not(.down) .st-face,#stg .st-slot.act .st-card.down .st-back,#stg .st-slot.act .st-sheet,#stg .st-slot.act .st-banner{box-shadow:0 0 0 4px #ffd166,0 10px 30px rgba(0,0,0,.45);animation:stglow 1.6s infinite}
 @keyframes stglow{50%{box-shadow:0 0 0 7px rgba(255,209,102,.55),0 10px 30px rgba(0,0,0,.45)}}
@@ -512,7 +524,7 @@ body.stmode>header,body.stmode>main{display:none!important}
 #stg .st-mnb .st-fm{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:13px;margin-top:14px;opacity:.85}
 #stg .st-mnb .st-fm img{height:16px}
 #stg .st-close{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700}
-@media (prefers-reduced-motion:reduce){#stg *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){#stg *{animation-duration:.01ms!important;transition-duration:.01ms!important}#stg .st-card>.st-face,#stg .st-card>.st-back{transition-delay:0s}}
 
 /* a cue when the hand runs below the screen */
 #stg .st-more{position:sticky;bottom:-8px;margin:0 -12px -8px;padding:18px 0 10px;text-align:center;font-weight:700;font-size:14px;color:#ffd166;background:linear-gradient(rgba(15,58,64,0),#0f3a40 55%);border:0;width:calc(100% + 24px);cursor:pointer;display:none;z-index:2}
@@ -1366,7 +1378,7 @@ body.fin main{max-width:none;padding:0;margin:0}body.fin #game,body.fin #game .t
 </details>
 <p class="cntline"></p>
 </div><div class="close"><button class="red" type="button" id="closeRules">Close</button></div></dialog>
-<dialog id="facts" aria-label="The real figures"><div class="in" id="factsIn"></div><div class="close"><button class="red" type="button" id="closeFacts">Close</button></div></dialog>
+<dialog id="facts" aria-label="The real figures"><div class="in" id="factsIn"></div><div class="close" style="justify-content:space-between;align-items:center;gap:12px"><a href="https://goalposts.freemovement.org.uk/real-figures/" target="_blank" rel="noopener" style="color:#1d4f7a">Open as a page you can link to</a><button class="red" type="button" id="closeFacts">Close</button></div></dialog>
 <div id="rfPop" class="rfpop" role="dialog" aria-label="Real figure" hidden></div>
 <script>
 /* Moving the Goalposts: rules engine. One turn is one year. Money is held in £ thousands and shown in pounds.
@@ -1750,6 +1762,8 @@ G.appCost = function (p, pri) {
   if (this.hasKept(p, "good_employer") && (this.isSW(p) || p.routeKey === "gt") && fee + ihs > 0) { note.push("employer pays"); fee = 0; ihs = 0; }
   else if (this.hasKept(p, "good_charity") && fee > 0) { note.push("charity pays the fee"); fee = 0; }
   let law = p.chatbot ? 0 : this.lawyerFee(p, "app");
+  // A refugee's settlement application is free: being unable to pay a lawyer must not make their leave expire.
+  if (s.free && s.settle && law > 0 && p.money < law) { note.push("an advice centre helps with the form for free"); law = 0; }
   const extra = (p.oldAddress ? 1 : 0) + (pri ? PRIORITY : 0);
   const ho = fee + ihs + extra;
   return { total: ho + law, ho, law, fee, ihs, extra, note: note.join(", ") };
@@ -1852,6 +1866,7 @@ G.variant = function (p, c) {
 // Cards that cannot happen at this stage are put back and another is drawn.
 G.possible = function (p, c) {
   if (!this.working(p) && ["good_promotion", "good_employer", "good_payrise", "ch_overtime", "bad_evisa", "bad_evisa_photo", "bad_dvla", "bad_portal"].includes(c.id)) return false;
+  if (c.id === "good_probono" && !["asylum", "private"].includes(p.routeKey)) return false; // barristers act for free in asylum and human rights cases, not for workers, students or partners with savings
   if (c.id === "bad_3c" && !(p.pending || p.skip > 0)) return false;
   if (c.id === "bad_nrpf" && (!this.working(p) || p.routeKey === "asylum" || this.permanent(p))) return false; // refugees and settled people can claim public funds
   if (c.id === "bad_oldaddress" && (this.round < 3 || (p.routeKey === "asylum" && p.stage === 0))) return false; // no old address yet; an asylum claim is free
@@ -2934,6 +2949,7 @@ const SRC = {
   fmBacklog: ["Asylum appeal backlog rises to 87,450 cases, 11 June 2026 (Free Movement)", "https://freemovement.org.uk/asylum-appeal-backlog-rises-to-87450-cases/"],
   fmBacklogDec: ["Asylum appeal backlog finally starts to fall, 10 December 2026 (Free Movement)", "https://freemovement.org.uk/asylum-appeal-backlog-finally-starts-to-fall/"],
   tribStats: ["Tribunal statistics quarterly, July to September 2026 (gov.uk)", "https://www.gov.uk/government/statistics/tribunals-statistics-quarterly-july-to-september-2026/tribunal-statistics-quarterly-july-to-september-2026"],
+  mjTables: ["Migrant journey 2025: summary tables MJ_01 and MJ_03 (gov.uk)", "https://www.gov.uk/government/statistics/migrant-journey-2025-report"],
   mj: ["Migrant journey: 2025 report (gov.uk)", "https://www.gov.uk/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report"],
   earnHO: ["Work-related visa holder earnings, year ending March 2026 (gov.uk)", "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026/work-related-visa-holder-earnings-employment-and-income-tax-year-ending-march-2026"],
   earnTalent: ["Migration Advisory Committee: talent routes review (gov.uk)", "https://www.gov.uk/government/publications/talent-routes-review"],
@@ -2969,158 +2985,195 @@ const SRC = {
   directions: ["Government legal team blasted with both barrels (Free Movement, October 2026)", "https://freemovement.org.uk/government-legal-team-blasted-with-both-barrels-and-indemnity-costs/", 1],
   fakeCases: ["Free Movement newsletter #68: judge flags lawyers to regulators after fake cases cited", "https://freemovement.org.uk/free-movement-weekly-immigration-newsletter-68/"],
 };
-const FSEC = [["cost", "What it costs"], ["odds", "How often things go wrong"], ["time", "What happens to people over time"], ["rules", "The rule changes and events"], ["simple", "What the game simplifies"]];
+// The order of the Real figures page: [key, title, introduction, entries]. Every entry in FACTS must appear here once (src/figures.js checks).
+const FSEC = [
+  ["routes", "What happens on each route", "Where people are after ten years, in the game and in real life. Both bars measure the same span: players arrive in 2027 and are counted at the end of 2037, and the official figures count people who came in 2015 at the end of 2025. Two differences remain. The game applies the new rules, while people who came in 2015 were under the old ones. And every computer player is trying to stay, alone and with a cheap lawyer, while many real people never planned to. The Home Office assumes that people whose permission has expired have left. The game can run for up to 15 years, so the text also says how it ends.",
+    ["o_sw", "o_spouse", "o_student", "students", "o_gt", "o_asylum", "work", "dropout", "o_private", "o_money"]],
+  ["odds", "Applying: how often people are refused", "Routine applications are rarely refused. Asylum is different.", ["routine", "asylum"]],
+  ["challenge", "Challenging a refusal", "This is where the official figures are thinnest and the game has to guess most.", ["appeals", "legalaid", "review", "jr", "fresh"]],
+  ["cost", "What it costs", "The Home Office, tribunal and court fees are real. Lawyers’ fees, legal costs and savings are estimates.", ["fees", "ihs", "feerise", "finreq", "lawyers", "trib", "court", "costs", "savings"]],
+  ["rules", "The rule changes", "The Statement of Changes cards, and the real changes behind them.", ["earned", "refugeeleave", "english", "character", "conviction", "ihsrise", "visit", "deleted"]],
+  ["events", "Things that happen to you", "The Life, Home Office and hearing cards based on real events and cases.", ["ets", "email", "secret", "directions", "facebook", "ai", "riots"]],
+  ["simple", "What the game simplifies", "", ["s_roll", "s_timing", "s_jr", "s_family"]],
+];
 const FACTS = [
-  { id: "fees", sec: "cost", title: "Home Office fees",
+  { id: "fees", title: "Home Office fees",
     game: "Skilled Worker extension £943, other leave to remain £1,407, settlement £3,226, citizenship £1,839 (including the £130 ceremony). Per person.",
     real: "The same: the Home Office’s official fees table of 8 October 2026, for applications made in the UK.",
     short: "These are the real Home Office fees, from the official table of 8 October 2026.", src: ["fees"] },
-  { id: "savings", sec: "cost", title: "Earnings and savings", est: 1,
+  { id: "savings", title: "Earnings and savings", est: 1,
     game: "What you save each year: Skilled Worker £4,000, Global Talent £3,500, partner of a British citizen £3,500, Private Life £2,000, Graduate visa £2,000, refugee with a job £1,500, student £1,000.",
     real: "Official median earnings are £51,600 for Skilled Workers and £45,500 for Global Talent (year to March 2026), £21,200 for partners in work by their fourth year, about £21,000 on the Graduate visa, and £13,000 for refugees in work eight years after their grant (£23,000 if full time). For Family and Private Life the figure is a starting average of £19,619. The game takes off Income Tax and National Insurance and assumes about a tenth of the rest is saved, a little more than the 7.9% of income that UK households saved in July to September 2026. The partner route adds a British partner earning £29,000. The student figure, and what everyone starts with, are guesses.",
     short: "Yearly savings are about a tenth of take-home pay, worked out from official earnings for each route.", src: ["earnHO", "earnTalent", "earnFam", "earnArt8", "earnGrad", "earnRef", "saveONS"] },
-  { id: "feerise", sec: "cost", title: "Fees going up every year", est: 1,
+  { id: "feerise", title: "Fees going up every year", est: 1,
     game: "Every fee rises 6.5% a year, and 10% more if the “Fees increase above inflation” card comes up.",
     real: "In April 2026 most fees rose by 6 or 7%. That the rises carry on every year is the game’s assumption.",
     short: "Most fees rose 6 or 7% in April 2026. The game assumes they keep rising.", src: ["fmFees26", "fees"] },
-  { id: "ihs", sec: "cost", title: "Immigration health surcharge",
+  { id: "ihs", title: "Immigration health surcharge",
     game: "£1,035 per person for every year of leave, or £776 for students, paid up front with each application.",
     real: "The same since 6 February 2024, when it rose from £624 (a rise of two thirds). It is paid on top of National Insurance and tax.",
     short: "£1,035 a year per person since February 2024, up from £624.", src: ["ihs", "fmIhs"] },
-  { id: "trib", sec: "cost", title: "Tribunal and review fees",
+  { id: "trib", title: "Tribunal and review fees",
     game: "An appeal costs £144; an administrative review £80. Asylum seekers do not pay the tribunal fee.",
     real: "£144 for an appeal with a hearing (£82 without). No fee if you get asylum support or legal aid, among other exemptions. Administrative review: £80.",
     short: "Real: £144 for an appeal with a hearing, £80 for an administrative review.", src: ["trib", "fees"] },
-  { id: "court", sec: "cost", title: "Court fees",
+  { id: "court", title: "Court fees",
     game: "Judicial review £179, plus £897 if it goes to a full hearing. Court of Appeal £2,167.",
     real: "The same: £179 to apply for judicial review in the Upper Tribunal and £897 for the full hearing; £663 for permission to appeal to the Court of Appeal and £1,504 for the appeal.",
     short: "Real court fees: judicial review £179 plus £897 for a full hearing; Court of Appeal £2,167.", src: ["jrFees", "ex50a"] },
-  { id: "lawyers", sec: "cost", title: "Lawyers’ fees", est: 1,
+  { id: "lawyers", title: "Lawyers’ fees", est: 1,
     game: L => `Cheap lawyers: ${L.Cheap.app} for an application, ${L.Cheap.appeal} for an appeal, ${L.Cheap.jr} for a judicial review, ${L.Cheap.coa} for the Court of Appeal. Expensive: ${L.Expensive.app}, ${L.Expensive.appeal}, ${L.Expensive.jr}, ${L.Expensive.coa}. Including VAT.`,
     real: "Solicitors must publish their prices for most immigration applications and appeals, and the published prices sit in this range. The 2025 guideline hourly rates for solicitors run from £139 to £566 an hour. Complex cases cost much more.",
     short: "Game estimates, set from firms’ published prices and the official guideline hourly rates.", src: ["hourly"] },
-  { id: "costs", sec: "cost", title: "Paying the Home Office’s legal costs", est: 1,
+  { id: "costs", title: "Paying the Home Office’s legal costs", est: 1,
     game: "£1,000 if a judicial review is refused permission; £25,000 if you lose in the Court of Appeal. Asylum seekers on legal aid are protected.",
     real: "In judicial review and the Court of Appeal the loser usually pays the winner’s legal costs. When permission is refused, the Home Office usually asks for the cost of its acknowledgment of service. The game’s amounts are estimates.",
     short: "If you lose in court you usually pay the Home Office’s legal costs. The amounts are game estimates.", src: ["costs", "legalAid"] },
-  { id: "routine", sec: "odds", title: "How often routine applications are refused",
+  { id: "routine", title: "How often routine applications are refused",
     game: "Across thousands of simulated games, 2% to 3% of extension, settlement and citizenship applications are refused if you have a lawyer (7% to 8% on Private Life). With a chatbot it is 21% to 25%.",
     real: "In the year to September 2026 the Home Office granted 98% of work extensions, 99% of study extensions, 98% of family extensions and 86% of family and private life extensions. About 2% of settlement and 5% of citizenship applications were refused. With a lawyer, the game is close to that. The chatbot’s refusal rate is the game’s own estimate.",
     short: "Real: 98% of work and family extensions granted, 86% of private life ones (year to September 2026).", src: ["stats", "fmStats", "tables"] },
-  { id: "asylum", sec: "odds", title: "Asylum decisions",
+  { id: "asylum", title: "Asylum decisions",
     game: "About 40% of claims are granted at the first decision. About three in four asylum players are recognised as refugees in the end, some only after an appeal or a fresh claim.",
     real: "38% of claims were granted at the first decision in the year to September 2026. Of claims made from 2014 to 2018 that have been decided, between 58% and 72% were granted in the end, many after an appeal.",
     short: "Real: 38% granted at first decision. Of decided claims from 2014 to 2018, 58% to 72% were granted in the end.", src: ["fmStats", "tables"] },
-  { id: "appeals", sec: "odds", title: "Appeals",
+  { id: "appeals", title: "Appeals",
     game: "An asylum appeal needs a 5 or 6: about 47% win once lawyers and cards are counted. Other appeals need a 4 or more: about 68% win with a lawyer and 45% with a chatbot. Each waits two years for a hearing, sometimes three.",
     real: "From July to September 2026 the tribunal allowed 38% of the asylum and protection appeals it decided and 40% of human rights appeals. Appeals took 71 weeks on average for asylum and 72 for human rights, but those were lodged when the queue was shorter: in June 2026 Free Movement estimated about three years for appeals being lodged then. The asylum backlog fell slightly in July to September 2026, to 89,273. Appeals are easier to win in the game than in reality.",
     short: "Real: 38% of asylum appeals and 40% of human rights appeals allowed. They take about 71 weeks, and appeals lodged in 2026 face about three years.", src: ["tribStats", "fmBacklog", "fmBacklogDec"] },
-  { id: "legalaid", sec: "odds", title: "Legal aid for an appeal", est: 1,
+  { id: "legalaid", title: "Legal aid for an appeal", est: 1,
     game: "Your legal aid lawyer turns down the appeal on a 1 or 2 (one time in three).",
     real: "Legal aid for an appeal needs the lawyer to rate the chance of winning at 45% or more. How often it is refused is not published; the one-in-three is the game’s estimate.",
     short: "Legal aid needs at least a 45% chance of winning. How often it is refused is a game estimate.", src: ["legalAid"] },
-  { id: "review", sec: "odds", title: "Administrative review", est: 1,
+  { id: "review", title: "Administrative review", est: 1,
     game: "You need a 6 to win. Lawyers and cards help: about one in four win with a lawyer, and one in nine with a chatbot. It takes a year.",
     real: "The odds are the game’s estimate. An administrative review only checks for caseworker errors, and new evidence is generally not considered.",
     short: "Game estimate.", src: [] },
-  { id: "jr", sec: "odds", title: "Judicial review",
+  { id: "jr", title: "Judicial review",
     game: "One roll: 1 to 3, permission is refused; 4 or 5, permission is granted and then the Home Office withdraws its decision; 6, you win at the full hearing.",
-    real: "From July to September 2026, 14% of the immigration judicial reviews decided at a hearing or on the papers got permission to go ahead. Of all the cases closed, 48% are counted as “other”, which includes cases withdrawn or never served. Some will have settled when the Home Office backed down; others will have been abandoned. Of the 25 decided at a full hearing, 48% were won. The game is kinder than the permission figure, because the statistics do not show how many withdrawals went the applicant’s way.",
-    short: "Real: 14% of judicial reviews got permission when a judge decided the question. Many end when the Home Office withdraws its decision.", src: ["tribStats", "characterWithdrawn"] },
-  { id: "fresh", sec: "odds", title: "Fresh asylum claims", est: 1,
+    real: "From July to September 2026, 14% of the 600 immigration judicial reviews first decided at a hearing or on the papers got permission to go ahead. That is not the whole picture: another 75 were reconsidered at an oral renewal hearing, and 96% of those got permission. Of all the cases closed, 48% are counted as “other”, which includes cases withdrawn or never served. Some will have settled when the Home Office backed down; others will have been abandoned. Of the 25 decided at a full hearing, 48% were won. The game is kinder than the 14% figure, partly because of renewals and partly because the statistics do not show how many withdrawals went the applicant’s way.",
+    short: "Real: 14% of judicial reviews got permission when first decided, but 96% of the 75 reconsidered at an oral renewal did. Many end when the Home Office withdraws its decision.", src: ["tribStats", "characterWithdrawn"] },
+  { id: "fresh", title: "Fresh asylum claims", est: 1,
     game: "After a final refusal you need new evidence (a 6, then another 6, each year). The claim then takes a year and is decided like a first claim.",
     real: "The Home Office does not publish statistics on further submissions. People made 5,917 in 2022 and 6,699 in 2023 (figures UNHCR obtained). In a UNHCR audit of 40 decided cases, 20 led to a grant. Over 14,000 grants followed fresh claims from 2015 to 2021.",
     short: "No official statistics. A UNHCR audit found half of 40 decided cases led to a grant.", src: ["unhcr", "freshGuide"] },
-  { id: "journey", sec: "time", title: "Who stays, who settles",
-    game: "In solo games played by the computer, these become citizens within the game: Skilled Worker 87%, partner 95%, student 45% (of students who try to stay), Global Talent 100%, Private Life 23%, asylum 5% (most refugees are still waiting). These are with a cheap lawyer, or legal aid for asylum.",
-    real: "Of people who came on work visas in 2020, 58% still had permission to be in the UK five years later and 30% had settled. On family visas, 86% still had permission after five years and 79% had settled after ten. Of those given protection in 2015, 94% had settled by 2025. 45% of all 2020 arrivals’ leave had expired; the Home Office assumes they left.",
-    short: "Official figures follow each group of arrivals for years. See the real figures page.", src: ["mj"] },
-  { id: "students", sec: "time", title: "Students: most go home",
+  // Both bars are at the end of the tenth year after the year of arrival. bars: [settled or British, still here without settlement, gone]
+  // game: "end of 2037" in node tests/outcomes.js (20,000 games a route, alone, cheap lawyer). real: people first given leave in 2015, at the end
+  // of 2025, from table MJ_01 of the Migrant journey 2025 summary tables (counts: settled, valid leave, expired). Five-year figures: MJ_03.
+  { id: "o_sw", title: "Skilled Worker", bars: { game: [78.1, 14.5, 7.5], real: [57.8, 1.8, 40.4], realOf: "people who came on Tier 2 (General) visas in 2015" },
+    game: "After ten years, 78% have settled and 15% are still waiting. Earned settlement slows most of them down: after five years only 34% had settled. By the end of the game 87% are British, 7% have been removed and 1% have given up. With a partner and two children, 53% settle within ten years.",
+    real: "Tier 2 (General) is the visa Skilled Worker replaced. Of the 13,006 people who came on it in 2015, 58% had settled ten years later and 40% no longer had permission. More recent arrivals settled faster: of those who came on it in 2020, nearly 65% had settled after five years. Across all work visas in 2020 it was 30%.",
+    short: "Real: 58% of people who came on Tier 2 (General) visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
+  { id: "o_spouse", title: "Partner of a British citizen", bars: { game: [94.0, 0.5, 5.5], real: [76.3, 10.7, 13], realOf: "people who came on partner visas in 2015" },
+    game: "After ten years, 94% have settled, most of them within five. By the end 95% are British, 4% have been removed and 1% have given up. Bring two children and only 50% settle within ten years, and 34% have given up by the end: the income requirement and three sets of fees do the damage.",
+    real: "Of the 26,770 people who came on partner visas in 2015, 76% had settled ten years later, 11% still had leave and 13% no longer had permission. Counting every family visa, 79% had settled. Of those who came as partners in 2020, 41% had settled after five years.",
+    short: "Real: 76% of people who came on partner visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
+  { id: "o_student", title: "Student", bars: { game: [24.6, 45.8, 29.6], real: [5.7, 4.2, 90], realOf: "people who came on study visas in 2015" },
+    game: "After ten years, 25% have settled, 46% are still here and 30% have gone. These computer players always try to stay. By the end of the game 43% are British and another 6% have settled. You can choose to go home with your degree instead.",
+    real: "Of the 157,311 people who came to study in 2015, 90% no longer had permission ten years later and 6% had settled. Most students never meant to stay, so this is not a failure rate. More are staying now: of those who came in 2020, 41% still had permission after five years, against 17% to 18% of those who came between 2012 and 2016, though fewer than 1% had settled.",
+    short: "Real: ten years on, 90% of 2015’s students no longer had permission and 6% had settled.", src: ["mj", "mjTables"] },
+  { id: "o_gt", title: "Global Talent", bars: { game: [100, 0, 0], real: [65.4, 7.2, 27.4], realOf: "people who came on investor, business and talent visas in 2015" },
+    game: "Everyone settles within ten years, and practically everyone within five, even with a family. It is the easiest route in the game: no sponsor, settlement after three years, and most rule changes pass it by.",
+    real: "The Home Office does not show Global Talent separately. It is counted with investors and business founders. Of the 4,295 people who came on those visas in 2015, 65% had settled ten years later and 27% no longer had permission. For comparison, 30% of everyone who came on a work visa in 2020 had settled after five years.",
+    short: "Real: 65% of people who came on investor, business and talent visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
+  { id: "o_asylum", title: "Asylum", bars: { game: [7.3, 92.7, 0], gameOf: "players recognised as refugees by then", real: [93.9, 2.3, 3.8], realOf: "people who claimed asylum in 2015 and were given refugee or similar protection" },
+    game: "After ten years only 7% of recognised refugees have settled. The rest are still here on 30 months’ leave at a time. The bar counts only players who are recognised, to match the official figures. Of everyone who claims asylum in the game, 75% are recognised at some point, 19% drop out and 5% are removed.",
+    real: "Of the 19,502 people who claimed asylum in 2015 and were given protection, 94% had settled ten years later. This is the widest gap on the page, and the rules explain most of it. Those refugees could settle after five years. Under the new rules, which the game applies, most will wait 20 years, or 30 if they arrived illegally.",
+    short: "Real: 94% of refugees who claimed asylum in 2015 had settled ten years later. Under the new rules most will wait 20 years.", src: ["mj", "mjTables", "earned"] },
+  { id: "o_private", title: "Private Life (ten-year route)", bars: { game: [12.3, 72.3, 15.3] },
+    game: "The route takes ten years, so by then only 12% have settled. 72% are still paying for extensions or waiting to settle, and 15% have gone. By the end of the game 23% are British and another 9% have settled, 14% have given up and 10% have been removed.",
+    real: "The Home Office figures do not show what happens to people on this route, so there is nothing to compare. The nearest figure is that 86% of family and private life extensions are granted, the lowest rate of any extension in the game.",
+    short: "The Home Office figures on what happens to migrants do not show this route separately.", src: ["mj", "stats", "tables"] },
+  { id: "o_money", title: "What changes your chances", est: 1,
+    game: "Money, more than refusals. An expensive lawyer often makes things worse, because the fees leave less for the Home Office: on Private Life, 41% have given up by the end with one, against 14% with a cheap one. A chatbot costs nothing but gets more people removed: 14% of Skilled Workers, against 7%. The computer sticks with its choice of lawyer. You can change yours.",
+    real: "The official figures used here do not show outcomes by lawyer, savings or family size, so these effects are the game’s own.",
+    short: "The official figures do not show outcomes by lawyer or savings.", src: [] },
+  { id: "students", title: "After the course: go home or stay",
     game: "At the end of a one-year master’s you choose: go home, take an 18-month Graduate visa (£937 plus surcharge), or switch straight to Skilled Worker if an employer will sponsor you now. On the Graduate visa you have two chances to find a sponsor.",
     real: "Of people who began studying in the UK in 2020, 41% still had permission five years later: 26% had moved to a work route and fewer than 1% had settled. Of those who began between 2011 and 2018, about a third still had permission after three years. The Graduate visa falls from two years to 18 months for applications from 1 January 2027 (HC 1333), though the November 2026 Budget promised two years for graduates of some universities. Under earned settlement, Student and Graduate years will not count towards settlement.",
     est: "The chances of finding a sponsor are the game’s own estimate.",
     short: "Real: of 2020’s new students, 41% still had permission five years on; under 1% had settled.", src: ["mj", "fees", "earned", "budget26"] },
-  { id: "conviction", sec: "rules", title: "A minor conviction",
+  { id: "conviction", title: "A minor conviction",
     game: "Once earned settlement has arrived, you may get a summons for a minor driving offence. Plead guilty by post and you can never settle on your route; plead not guilty and a lawyer might get you acquitted.",
     real: "The earned settlement statement of November 2026 requires a ‘spotless’ criminal record: Free Movement reads this as meaning even an absolute discharge or a court-imposed fine will see settlement refused, presumably forever. Under the current rules a fine is already a discretionary ground for refusal (paragraph SUI 5.3(b) of Part Suitability), though fixed penalty notices do not count. For citizenship, the Home Office weighs a minor conviction in deciding whether you are of good character.",
     est: "The fines and the odds in court are the game’s own estimates.",
     short: "Real: earned settlement requires a ‘spotless’ record; even a fine would bar settlement.", src: ["earned", "suitability", "naturalisation"] },
-  { id: "dropout", sec: "time", title: "Dropping out",
+  { id: "dropout", title: "Dropping out",
     game: "Asylum seekers who run out of Sanity drop out of the system: about 20% of asylum games, all before they are recognised as refugees.",
     real: "The official figures follow people only while they hold permission; once it expires the Home Office assumes they have left. Nobody knows all the reasons people drop out.",
     short: "The official figures stop when someone’s permission expires.", src: ["mj"] },
-  { id: "work", sec: "time", title: "Refugees finding work", est: 1,
+  { id: "work", title: "Refugees finding work", est: 1,
     game: "Refugees start with no job and roll each year to find one. About six in ten are working by the end.",
     real: "Refugee employment rates are low. Trauma, poor mental health, English, qualifications that are not recognised and insecure status all play a part. The game’s odds are an estimate.",
     short: "Refugee employment rates are low. The game’s odds are an estimate.", src: [] },
-  { id: "earned", sec: "rules", title: "Earned settlement",
+  { id: "earned", title: "Earned settlement",
     game: "Arrives without warning a few years in. Skilled Workers need ten years unless they earn £50,271. Refugees wait 20 years, or 30 if they arrived irregularly. If they switch to Protection Work and Study, they wait ten years from the switch.",
     real: "Statement of changes HC 791 makes most Skilled Workers wait ten years unless they earn £50,271, from 27 January 2027. Many health and education workers, and some care workers who applied before 12 May 2025, can still settle after five; the game leaves them out. The Home Secretary’s statement of November 2026 sets out 20 years for most refugees, 30 for those who arrived illegally, and ten years for those who switch to Protection Work and Study, counted from the switch: time already spent as a refugee does not count.",
     short: "Real: HC 791 (December 2026) and the Home Secretary’s statement of November 2026.", src: ["hc791", "earned"] },
-  { id: "refugeeleave", sec: "rules", title: "Refugee leave and safe return reviews",
+  { id: "refugeeleave", title: "Refugee leave and safe return reviews",
     game: "Refugees get 30 months’ leave and face a safe return review each time.",
     real: "For claims made from 2 March 2026, refugees get 30 months’ leave, with a review of whether they can safely return when they apply to extend.",
     short: "Real: 30 months’ leave and a safe return review, for claims made from 2 March 2026.", src: ["asylumChanges"] },
-  { id: "finreq", sec: "rules", title: "The partner income requirement",
+  { id: "finreq", title: "The partner income requirement",
     game: "Partners must have £5,000 in hand when they apply, or £10,000 after the rule change card.",
     real: "The minimum income for a partner rose from £18,600 to £29,000 in spring 2024. The game uses cash in hand as a stand-in.",
     short: "Real: the minimum income went from £18,600 to £29,000 in 2024.", src: ["finreq"] },
-  { id: "ihsrise", sec: "rules", title: "The health surcharge rise",
+  { id: "ihsrise", title: "The health surcharge rise",
     game: "The surcharge rises by two thirds.",
     real: "It did, on 6 February 2024: from £624 to £1,035 a year.",
     short: "It happened in February 2024: £624 to £1,035.", src: ["fmIhs"] },
-  { id: "english", sec: "rules", title: "English at B2 for settlement",
+  { id: "english", title: "English at B2 for settlement",
     game: "Everyone not yet settled, except refugees, must pass a harder English test.",
     real: "Statement of changes HC 1691 (March 2026) raises the English level for settlement from B1 to B2 for almost everyone.",
     short: "Real: HC 1691, March 2026.", src: ["hc1691"] },
-  { id: "character", sec: "rules", title: "Good character and illegal entry",
+  { id: "character", title: "Good character and illegal entry",
     game: "Refugees who arrived irregularly are refused citizenship.",
     real: "Guidance changed in February 2025 so that people who entered illegally will normally be refused citizenship. The policy was found lawful in July 2026, though the Home Office withdrew refusals in some challenges.",
     short: "Real: guidance changed in February 2025.", src: ["character", "characterLawful", "characterWithdrawn"] },
-  { id: "ets", sec: "rules", title: "Accused of cheating",
+  { id: "ets", title: "Accused of cheating",
     game: "Your leave is cancelled for deception on the word of a test provider. Leave, or appeal.",
     real: "After a 2014 BBC Panorama investigation, the Home Office took action against more than 40,000 people on the strength of one test provider’s voice analysis, often without showing them the evidence.",
     short: "Real: more than 40,000 people after 2014.", src: ["ets"] },
-  { id: "riots", sec: "rules", title: "Racist riots",
+  { id: "riots", title: "Racist riots",
     game: "Mobs attack migrants’ homes. Asylum seekers and refugees are caught up more often.",
     real: "Hotels housing asylum seekers were attacked in England in August 2024, and a list of targets included immigration lawyers. Families were driven from their homes in Ballymena in June 2025, and there were racist attacks in Belfast in June 2026.",
     short: "Real: England in 2024, Ballymena in 2025, Belfast in 2026.", src: ["riots24", "ballymena", "belfast"] },
-  { id: "ai", sec: "rules", title: "AI used badly",
+  { id: "ai", title: "AI used badly",
     game: "An unchecked free chatbot invents cases; the Home Office uses AI summaries; you can use a chatbot instead of a lawyer.",
     real: "Judges have referred lawyers to their regulators for citing cases that do not exist. The Home Office uses AI tools in asylum decision-making. People without lawyers are turning to AI too: in October 2026 the Upper Tribunal dealt with appeals whose grounds appeared to have been written by generative AI, and said it is not in itself wrong for an unrepresented appellant to use it.",
     short: "Real: lawyers referred to regulators for fake cases; the Home Office uses AI in asylum decisions.", src: ["fakeCases", "aiHO", "hoxha", "toolkit"] },
-  { id: "deleted", sec: "rules", title: "A route deleted by mistake",
+  { id: "deleted", title: "A route deleted by mistake",
     game: "A Statement of Changes deletes a route by accident; it comes back next year.",
     real: "A Statement deleted the rules for transit visitors by mistake in March 2026; HC 791 puts them back.",
     short: "Real: transit visitors, March 2026.", src: ["hc791"] },
-  { id: "email", sec: "rules", title: "An email you never saw",
+  { id: "email", title: "An email you never saw",
     game: "You are refused by an email sent to an inbox only your old adviser can open, and it is too late for a review or appeal.",
     real: "In October 2026 the Upper Tribunal decided that a notice cancelling a nurse’s leave was validly given, though it went to an address her agency had put on the form and she said she could not open it. Hers was a cancellation, not a refusal. Late appeals and reviews are sometimes allowed.",
     short: "Real: Upper Tribunal, October 2026. An email to an inbox you cannot open still counts.", src: ["email"] },
-  { id: "facebook", sec: "rules", title: "Too much Facebook",
+  { id: "facebook", title: "Too much Facebook",
     game: "Hand over your whole Facebook file and only an excellent lawyer has made a list of what matters.",
     real: "The Upper Tribunal said in 2026 that people relying on Facebook evidence should provide a schedule pointing to the relevant pages, not just the whole download. The 4,000 pages are made up.",
     short: "Real: the tribunal expects a schedule, not just the whole download.", src: ["facebook"] },
-  { id: "secret", sec: "rules", title: "The secret policy",
+  { id: "secret", title: "The secret policy",
     game: "A judicial review uncovers an unwritten rule. +2 to your roll.",
     real: "For around nine years, Home Office officials followed an unwritten practice of granting many trafficking victims only 12 months’ leave. The Upper Tribunal ruled in 2026 that the unpublished practice was unlawful.",
     short: "Real: an unwritten practice, followed for around nine years, was ruled unlawful in 2026.", src: ["secret"] },
-  { id: "directions", sec: "rules", title: "Missed deadlines",
+  { id: "directions", title: "Missed deadlines",
     game: "The government misses its deadlines. The case takes another year and you get £2,000 of your costs back.",
     real: "In October 2026 the High Court criticised the Defence Secretary’s repeated late applications in a case about Afghan relocation, and ordered him to pay the costs they had caused. That was not a Home Office case.",
     est: "The £2,000 is the game’s own figure.",
     short: "Real: the High Court criticised the Defence Secretary for this in October 2026.", src: ["directions"] },
-  { id: "visit", sec: "rules", title: "Visit visas suspended",
+  { id: "visit", title: "Visit visas suspended",
     game: "Everyone rolls. On a 1 it is your country, and your family cannot visit.",
     real: "Statement of changes HC 791 suspended visit visas for Eritreans from 10 December 2026, with limited exceptions, to press their government to cooperate with removals.",
     short: "Real: Eritreans, from 10 December 2026.", src: ["hc791"] },
-  { id: "s_roll", sec: "simple", title: "One roll a year",
+  { id: "s_roll", title: "One roll a year",
     game: "Each year is one turn, and chance is a die.", real: "Real cases turn on evidence, caseworkers and judges. The dice stand in for how arbitrary it feels.", src: [] },
-  { id: "s_jr", sec: "simple", title: "Winning a judicial review",
+  { id: "s_jr", title: "Winning a judicial review",
     game: "Winning means you are granted.", real: "A judicial review win quashes the decision and the Home Office decides again. Usually that ends in a grant, but not always.", src: [] },
-  { id: "s_timing", sec: "simple", title: "When the rules change",
+  { id: "s_timing", title: "When the rules change",
     game: "Rule changes arrive at random.", real: "The real changes have set dates (earned settlement for Skilled Workers from 27 January 2027, for example). The game makes them a surprise, because for most people they are.", src: ["hc791"] },
-  { id: "s_family", sec: "simple", title: "Families and money",
+  { id: "s_family", title: "Families and money",
     game: "A family starts with 50% more savings and saves 30% more a year (on the partner route, your British partner’s wages are already counted). Partners show cash in hand rather than an income.", real: "Real finances vary enormously. These are game simplifications.", src: [] },
 ];
 const FACT = Object.fromEntries(FACTS.map(f => [f.id, f]));
@@ -3146,11 +3199,16 @@ function cardFact(c) {
 const rfTag = id => id && FACT[id] ? `<button type="button" class="rf" data-f="${id}" aria-label="Real figure: ${esc(FACT[id].title)}">Real figure</button>` : "";
 const fmTag = u => /^https:\/\/freemovement\.org\.uk\//.test(u) ? u + (u.includes("?") ? "&" : "?") + "utm_source=goalposts&utm_medium=referral&utm_campaign=moving_the_goalposts&utm_content=sources" : u;
 const srcHTML = k => { const s = SRC[k]; return s ? `<a href="${fmTag(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a>${s[2] ? ' <span class="mem">members</span>' : ""}` : ""; };
+const BAR_KEY = ["Settled or British", "Still here, not settled", "Gone: left, gave up, removed or leave expired"];
+function barsHTML(f) {
+  const bar = (label, v) => `<div class="obl">${esc(label)}</div><div class="obar" role="img" aria-label="${BAR_KEY.map((k, i) => `${k}: ${Math.round(v[i])}%`).join("; ")}">${v.map((n, i) => n ? `<i class="ob${i}" style="width:${n}%">${n >= 8 ? Math.round(n) + "%" : ""}</i>` : "").join("")}</div>`;
+  return `<div class="obs">${bar(`In the game, after ten years${f.bars.gameOf ? ": " + f.bars.gameOf : ""}`, f.bars.game)}${f.bars.real ? bar(`In real life, after ten years: ${f.bars.realOf}`, f.bars.real) : ""}<div class="obk" aria-hidden="true">${BAR_KEY.map((k, i) => `<span><i class="ob${i}"></i>${k}</span>`).join("")}</div></div>`;
+}
 function factsPage() {
   const L = Object.fromEntries(Object.entries(LTR.LAWYER_FEES).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, b]) => [a, fmt(b)]))]));
   return `<h2>The real figures</h2><p>What the game uses, beside what really happens, with sources. “Game estimate” marks numbers we had to estimate. Links marked “members” need a Free Movement membership. Figures checked December 2026.</p>
   <nav class="fnav">${FSEC.map(([k, t]) => `<a href="#fs_${k}">${t}</a>`).join("")}</nav>
-  ${FSEC.map(([k, t]) => `<h3 id="fs_${k}">${t}</h3>${FACTS.filter(f => f.sec === k).map(f => `<div class="fact" id="f_${f.id}"><h4>${esc(f.title)}${f.est ? ' <span class="est">Game estimate</span>' : ""}</h4><p><b>In the game:</b> ${esc(typeof f.game === "function" ? f.game(L) : f.game)}</p><p><b>In reality:</b> ${esc(f.real)}</p>${f.src.length ? `<p class="srcs">Sources: ${f.src.map(srcHTML).join(" · ")}</p>` : ""}</div>`).join("")}`).join("")}`;
+  ${FSEC.map(([k, t, intro, ids]) => `<h3 id="fs_${k}">${t}</h3>${intro ? `<p class="fin">${esc(intro)}</p>` : ""}${ids.map(id => FACT[id]).map(f => `<div class="fact" id="f_${f.id}"><h4>${esc(f.title)}${f.est ? ' <span class="est">Game estimate</span>' : ""}</h4>${f.bars ? barsHTML(f) : ""}<p><b>In the game:</b> ${esc(typeof f.game === "function" ? f.game(L) : f.game)}</p><p><b>In reality:</b> ${esc(f.real)}</p>${f.src.length ? `<p class="srcs">Sources: ${f.src.map(srcHTML).join(" · ")}</p>` : ""}</div>`).join("")}`).join("")}`;
 }
 // open a pop-up beside what was tapped. Inside a frame as tall as the page (as some hosts show it), a centred pop-up lands mid-page.
 let lastTap = null;
@@ -3201,7 +3259,7 @@ function realBoxHTML(me) {
   if (k === "spouse") lines.push("In reality 98% of family extensions are granted. Of people on family visas, 79% had settled after ten years.");
   if (k === "private") lines.push("In reality 86% of family and private life extensions are granted, the lowest rate of any route in the game.");
   if (k === "asylum") lines.push("In reality 38% of asylum claims are granted at the first decision and the tribunal allows 38% of asylum appeals, after an average wait of 71 weeks. Of claims made from 2014 to 2018 that have been decided, 58% to 72% were granted in the end.");
-  if (me.jrUsed) lines.push("Judicial review: only 14% get permission when a judge decides the question, and many end when the Home Office withdraws its decision.");
+  if (me.jrUsed) lines.push("Judicial review: only 14% get permission when first decided, though most of the few reconsidered at an oral hearing do, and many end when the Home Office withdraws its decision.");
   return `<div class="realbox"><h3>How your game compares with reality</h3><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul><button type="button" class="rbtn" data-more="">See all the real figures and sources</button></div>`;
 }
 
@@ -3450,7 +3508,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null;
-const SAVE_KEY = "mtg_save_v113"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v115"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
@@ -3693,12 +3751,12 @@ function handCardHTML(o) {
 const dropped = p => p.routeKey === "asylum" && !p.removed && !p.leftAccused;
 const outShort = p => p.removed ? "Removed from the UK" : p.wentHome ? "Graduated and went home" : p.gradExpired ? "Graduate visa ended" : p.absconded ? "Stopped reporting" : dropped(p) ? "Dropped out" : "Left the UK";
 // one real fact for the player's route, in plain view on the results page: [text, the entry it opens on the Real figures page]
-const WORK_FACT = ["<b>98%</b> of work extensions are granted. Of people who came on work visas in 2020, <b>30%</b> had settled five years later.", "journey"];
+const WORK_FACT = ["<b>98%</b> of work extensions are granted. Of people who came on work visas in 2020, <b>30%</b> had settled five years later.", "o_sw"];
 const END_FACT = {
   asylum: ["<b>38%</b> of asylum claims are granted at the first decision. Appeals take <b>71 weeks</b> on average; new ones face about three years.", "asylum"],
-  spouse: ["<b>98%</b> of family extensions are granted. After ten years, <b>79%</b> of people on family visas had settled.", "journey"],
-  sw: WORK_FACT, gt: WORK_FACT,
-  student: ["Of people who started studying here in 2020, <b>41%</b> still had permission five years later. Under <b>1%</b> had settled.", "students"],
+  spouse: ["<b>98%</b> of family extensions are granted. After ten years, <b>79%</b> of people on family visas had settled.", "o_spouse"],
+  sw: WORK_FACT, gt: [WORK_FACT[0], "o_gt"],
+  student: ["Of people who started studying here in 2020, <b>41%</b> still had permission five years later. Under <b>1%</b> had settled.", "o_student"],
   private: ["<b>86%</b> of family and private life extensions are granted, the lowest rate of any route in the game.", "routine"] };
 function endFactHTML(me, cls) {
   const f = END_FACT[me.routeKey]; if (!f) return "";
@@ -4067,7 +4125,7 @@ function stLeave(then) {
   const a = el.getBoundingClientRect(), b = m.getBoundingClientRect();
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), sc = b.width / a.width;
   $("stg").classList.add("flying");
-  el.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: .5 }], { duration: 450, easing: "ease-in", fill: "forwards" }).onfinish = () => { $("stg").classList.remove("flying"); done(); };
+  el.animate([{ transform: "none" }, { transform: `translate(${dx}px,${dy}px) scale(${sc})` }], { duration: 450, easing: "ease-in", fill: "forwards" }).onfinish = () => { $("stg").classList.remove("flying"); done(); };
 }
 const ST_ICON = { Rule: "⚑", Life: "✦", Granted: "✉", Refused: "✉", Delay: "✉", Lawyer: "✉", LawyerCheap: "£", LawyerExpensive: "£", LawyerAI: "🤖", Hearing: "⚖", Court: "⚖", Support: "✉", Good: "✦", Bad: "✦", Choice: "✦", Transitional: "⚑", Reshuffle: "⚑" };
 function stKeep(t) { // this year's cards, small, along the top: cards only
@@ -4348,7 +4406,7 @@ function stGhost(a, to, col, big, then) {
   const g = document.createElement("div"); g.className = "st-ghost"; g.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;background:${col}`;
   g.innerHTML = `<span>${big}</span>`; document.body.appendChild(g);
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), sc = Math.max(.12, 28 / a.height);
-  g.animate([{ transform: "translate(0,0) scale(1) rotate(0deg)" }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(${(1 + sc) / 2}) rotate(-8deg)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(0deg)`, opacity: .6 }], { duration: 650, easing: "ease-in-out" }).onfinish = () => {
+  g.animate([{ transform: "translate(0,0) scale(1) rotate(0deg)" }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(${(1 + sc) / 2}) rotate(-8deg)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(${sc}) rotate(0deg)` }], { duration: 650, easing: "ease-in-out" }).onfinish = () => {
     g.remove(); to.classList.remove("st-pop"); void to.offsetWidth; to.classList.add("st-pop"); setTimeout(then, 250); };
 }
 function stPlayed(o, capT) { // the form folds away to one ticked line, which stays with whatever it led to

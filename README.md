@@ -7,6 +7,8 @@ A satirical browser game about the UK immigration system, made for Free Movement
 | File | What it is |
 |---|---|
 | `index.html` | **The whole game, as one self-contained file.**  |
+| `real-figures/index.html` | The Real figures as a page of its own, at `/real-figures/`. Built from the same list as the pop-up, so do not edit it. Each entry has its own link, for example `/real-figures/#f_appeals`. |
+| `src/figures.js` | Builds that page from the list in `src/page.html`. |
 | `src/engine.js` | The game's rules and cards (source). |
 | `src/page.html` | The page, styles and screens (source). It contains the marker `/*ENGINE*/` where the engine is inserted. |
 | `font-licences/` | The licences of the two built-in typefaces: Public Sans (SIL Open Font Licence 1.1) and Special Elite (Apache Licence 2.0). |
@@ -14,7 +16,7 @@ A satirical browser game about the UK immigration system, made for Free Movement
 | `print-and-play.pdf` | The version to print and cut out, linked from the results page. |
 | `CNAME` | The game's web address, for GitHub Pages. Do not delete it. |
 | `tests/` | Checks to run before every push: see `tests/README.md`. |
-| `build.py` | Rebuilds `index.html` from the two source files: `python3 build.py`. |
+| `build.py` | Rebuilds `index.html` and `real-figures/index.html` from the source files: `python3 build.py`. Needs Node. |
 
 ## Hosting it
 
@@ -28,7 +30,7 @@ A satirical browser game about the UK immigration system, made for Free Movement
 - **Visit counter.** The game uses Cloudflare Web Analytics to count visits. It sets no cookies and stores nothing in the browser. It loads only at `goalposts.freemovement.org.uk`, and not on a device where the player has tapped "Don't count me" (in the menu and at the end of How to play; that choice is kept in `localStorage`). If the game moves, change the address at the top of `src/page.html`.
 - The Free Movement logo is built into the page as a small white image.
 
-To serve it, put `index.html`, `og.png` and `print-and-play.pdf` in the web root of a static site (it is currently served by GitHub Pages from this repository's `main` branch), for example a subdomain such as `goalposts.freemovement.org.uk` served by nginx with HTTPS, and send it with `Content-Type: text/html; charset=utf-8`. The file is about 602KB, or about 233KB with gzip compression switched on in the server.
+To serve it, put `index.html`, the `real-figures` folder, `og.png` and `print-and-play.pdf` in the web root of a static site (it is currently served by GitHub Pages from this repository's `main` branch), for example a subdomain such as `goalposts.freemovement.org.uk` served by nginx with HTTPS, and send it with `Content-Type: text/html; charset=utf-8`. The file is about 602KB, or about 233KB with gzip compression switched on in the server.
 
 Players can play at the same time without limit: each player's browser runs its own copy of the game.
 

@@ -379,6 +379,8 @@ G.appCost = function (p, pri) {
   if (this.hasKept(p, "good_employer") && (this.isSW(p) || p.routeKey === "gt") && fee + ihs > 0) { note.push("employer pays"); fee = 0; ihs = 0; }
   else if (this.hasKept(p, "good_charity") && fee > 0) { note.push("charity pays the fee"); fee = 0; }
   let law = p.chatbot ? 0 : this.lawyerFee(p, "app");
+  // A refugee's settlement application is free: being unable to pay a lawyer must not make their leave expire.
+  if (s.free && s.settle && law > 0 && p.money < law) { note.push("an advice centre helps with the form for free"); law = 0; }
   const extra = (p.oldAddress ? 1 : 0) + (pri ? PRIORITY : 0);
   const ho = fee + ihs + extra;
   return { total: ho + law, ho, law, fee, ihs, extra, note: note.join(", ") };
@@ -481,6 +483,7 @@ G.variant = function (p, c) {
 // Cards that cannot happen at this stage are put back and another is drawn.
 G.possible = function (p, c) {
   if (!this.working(p) && ["good_promotion", "good_employer", "good_payrise", "ch_overtime", "bad_evisa", "bad_evisa_photo", "bad_dvla", "bad_portal"].includes(c.id)) return false;
+  if (c.id === "good_probono" && !["asylum", "private"].includes(p.routeKey)) return false; // barristers act for free in asylum and human rights cases, not for workers, students or partners with savings
   if (c.id === "bad_3c" && !(p.pending || p.skip > 0)) return false;
   if (c.id === "bad_nrpf" && (!this.working(p) || p.routeKey === "asylum" || this.permanent(p))) return false; // refugees and settled people can claim public funds
   if (c.id === "bad_oldaddress" && (this.round < 3 || (p.routeKey === "asylum" && p.stage === 0))) return false; // no old address yet; an asylum claim is free
