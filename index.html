@@ -3035,7 +3035,7 @@ const SRC = {
 };
 // The order of the Real figures page: [key, title, introduction, entries]. Every entry in FACTS must appear here once (src/figures.js checks).
 const FSEC = [
-  ["routes", "What happens on each route", "Where people are after ten years. The first bar is real life: people who came in 2015, counted at the end of 2025. The second is the game with the rule changes switched off, which should look roughly like the first. The third is the game as you play it: people who arrive in 2027, counted at the end of 2037. The gap between the second and third bars is what the new rules do in the game. Computer players apply alone with a cheap lawyer. The Home Office assumes that people whose permission has expired have left. This is a game, not a forecast.",
+  ["routes", "What happens on each route", "Where people are after ten years. The first bar is real life: people who came in 2015, counted at the end of 2025. The second is the game: people who arrive in 2027, counted at the end of 2037. The game is often harsher because the rules are getting harder. Its figures come from computer players who apply alone with a cheap lawyer. The Home Office assumes that people whose permission has expired have left. This is a game, not a forecast.",
     ["o_sw", "o_spouse", "o_student", "students", "o_gt", "o_asylum", "work", "dropout", "o_private", "leaving", "o_money"]],
   ["odds", "Applying: how often people are refused", "Routine applications are rarely refused. Asylum is different.", ["routine", "asylum"]],
   ["challenge", "Challenging a refusal", "This is where the official figures are thinnest and the game has to guess most.", ["appeals", "legalaid", "review", "jr", "fresh"]],
@@ -3106,30 +3106,30 @@ const FACTS = [
     real: "The Home Office does not publish statistics on further submissions. People made 5,917 in 2022 and 6,699 in 2023 (figures UNHCR obtained). In a UNHCR audit of 40 decided cases, 20 led to a grant. Over 14,000 grants followed fresh claims from 2015 to 2021.",
     short: "No official statistics. A UNHCR audit found half of 40 decided cases led to a grant.", src: ["unhcr", "freshGuide"] },
   // Both bars are at the end of the tenth year after the year of arrival. bars: [settled or British, still here without settlement, gone]
-  // old: the OLD RULES rows, and game: the ordinary rows, "end of 2037" in node tests/outcomes.js (10,000 games a route, alone, cheap lawyer). real: people first given leave in 2015, at the end
+  // game: the ordinary rows (not OLD RULES), "end of 2037" in node tests/outcomes.js (10,000 games a route, alone, cheap lawyer). real: people first given leave in 2015, at the end
   // of 2025, from table MJ_01 of the Migrant journey 2025 summary tables (counts: settled, valid leave, expired). Five-year figures: MJ_03.
-  { id: "o_sw", title: "Skilled Worker", bars: { old: [57.4, 0.5, 42.1], game: [38.1, 4.2, 57.7], real: [57.8, 1.8, 40.4], realOf: "people who came on Tier 2 (General) visas in 2015" },
-    game: "After ten years, 38% have settled, against 57% with the rule changes switched off. Earned settlement makes most people wait longer, and a longer wait means more chances to leave: 57% choose to go in the end. After five years only 21% have settled. With a partner and two children, 25% settle within ten years.",
+  { id: "o_sw", title: "Skilled Worker", bars: { game: [38.1, 4.2, 57.7], real: [57.8, 1.8, 40.4], realOf: "people who came on Tier 2 (General) visas in 2015" },
+    game: "After ten years, 38% have settled. Earned settlement makes most people wait longer, and a longer wait means more chances to leave: 57% choose to go in the end. After five years only 21% have settled. With a partner and two children, 25% settle within ten years.",
     real: "Tier 2 (General) is the visa Skilled Worker replaced. Of the 13,006 people who came on it in 2015, 58% had settled ten years later and 40% no longer had permission. More recent arrivals settled faster: of those who came on it in 2020, nearly 65% had settled after five years. Across all work visas in 2020 it was 30%.",
     short: "Real: 58% of people who came on Tier 2 (General) visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
-  { id: "o_spouse", title: "Partner of a British citizen", bars: { old: [82.6, 0.2, 17.2], game: [80.5, 0.3, 19.2], real: [76.3, 10.7, 13], realOf: "people who came on partner visas in 2015" },
-    game: "After ten years, 81% have settled. The rule changes make little difference to someone applying alone. Bring two children and only 41% settle within ten years, and 30% have given up by the end: the income requirement and three sets of fees do the damage.",
+  { id: "o_spouse", title: "Partner of a British citizen", bars: { game: [80.5, 0.3, 19.2], real: [76.3, 10.7, 13], realOf: "people who came on partner visas in 2015" },
+    game: "After ten years, 81% have settled. Bring two children and only 41% settle within ten years, and 30% have given up by the end: the income requirement and three sets of fees do the damage.",
     real: "Of the 26,770 people who came on partner visas in 2015, 76% had settled ten years later, 11% still had leave and 13% no longer had permission. Counting every family visa, 79% had settled. Of those who came as partners in 2020, 41% had settled after five years.",
     short: "Real: 76% of people who came on partner visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
-  { id: "o_student", title: "Student", bars: { old: [4.8, 1.1, 94.0], game: [2.2, 3.0, 94.8], real: [5.7, 4.2, 90], realOf: "people who came on study visas in 2015" },
-    game: "Most computer players go home with their degree. After ten years, 2% have settled, against 5% with the rule changes switched off. You can choose to go home, or try to stay.",
+  { id: "o_student", title: "Student", bars: { game: [2.2, 3.0, 94.8], real: [5.7, 4.2, 90], realOf: "people who came on study visas in 2015" },
+    game: "Most computer players go home with their degree. After ten years, 2% have settled. You can choose to go home, or try to stay.",
     real: "Of the 157,311 people who came to study in 2015, 90% no longer had permission ten years later and 6% had settled. Most students never meant to stay, so this is not a failure rate. More are staying now: of those who came in 2020, 41% still had permission after five years, against 17% to 18% of those who came between 2012 and 2016, though fewer than 1% had settled.",
     short: "Real: ten years on, 90% of 2015’s students no longer had permission and 6% had settled.", src: ["mj", "mjTables"] },
-  { id: "o_gt", title: "Global Talent", bars: { old: [88.1, 0, 11.9], game: [87.5, 0, 12.5], real: [65.4, 7.2, 27.4], realOf: "people who came on investor, business and talent visas in 2015" },
+  { id: "o_gt", title: "Global Talent", bars: { game: [87.5, 0, 12.5], real: [65.4, 7.2, 27.4], realOf: "people who came on investor, business and talent visas in 2015" },
     game: "After ten years, 87% have settled and the rest have left. It is the easiest route in the game: no sponsor, settlement after three years, and most rule changes pass it by.",
     real: "The Home Office does not show Global Talent separately. It is counted with investors and business founders. Of the 4,295 people who came on those visas in 2015, 65% had settled ten years later and 27% no longer had permission. For comparison, 30% of everyone who came on a work visa in 2020 had settled after five years.",
     short: "Real: 65% of people who came on investor, business and talent visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
-  { id: "o_asylum", title: "Asylum", bars: { old: [85.9, 14.1, 0], game: [7.3, 92.7, 0], gameOf: "players recognised as refugees by then", real: [93.9, 2.3, 3.8], realOf: "people who claimed asylum in 2015 and were given refugee or similar protection" },
-    game: "After ten years only 7% of recognised refugees have settled, against 86% with the rule changes switched off. The rest are still here on 30 months’ leave at a time. The bars count only players who are recognised, to match the official figures. Of everyone who claims asylum in the game, 75% are recognised at some point, 20% drop out and 5% are removed.",
-    real: "Of the 19,502 people who claimed asylum in 2015 and were given protection, 94% had settled ten years later. This is the widest gap on the page, and the rules explain most of it. Those refugees could settle after five years. Under the new rules, which the game applies, most will wait 20 years, or 30 if they arrived illegally.",
-    short: "Real: 94% of refugees who claimed asylum in 2015 had settled ten years later. Under the new rules most will wait 20 years.", src: ["mj", "mjTables", "earned"] },
-  { id: "o_private", title: "Private Life (ten-year route)", bars: { old: [38.2, 54.6, 7.2], game: [14.3, 76.1, 9.5] },
-    game: "The route takes at least ten years, so by then only 14% have settled, against 38% with the rule changes switched off. By the end of the game 26% are British and another 9% have settled, 15% have given up and 3% have been removed.",
+  { id: "o_asylum", title: "Asylum", bars: { game: [7.3, 92.7, 0], gameOf: "players recognised as refugees by then", real: [93.9, 2.3, 3.8], realOf: "people who claimed asylum in 2015 and were given refugee or similar protection" },
+    game: "After ten years only 7% of recognised refugees have settled. The rest are still here on 30 months’ leave at a time. The bars count only players who are recognised, to match the official figures. Of everyone who claims asylum in the game, 75% are recognised at some point, 20% drop out and 5% are removed.",
+    real: "Of the 19,502 people who claimed asylum in 2015 and were given protection, 94% had settled ten years later. They could apply after five years. Most refugees will now wait 20 years, or 30 if they arrived illegally, and that is what the game applies.",
+    short: "Real: 94% of refugees who claimed asylum in 2015 had settled ten years later. Most refugees will now wait 20 years.", src: ["mj", "mjTables", "earned"] },
+  { id: "o_private", title: "Private Life (ten-year route)", bars: { game: [14.3, 76.1, 9.5] },
+    game: "The route takes at least ten years, so by then only 14% have settled. By the end of the game 26% are British and another 9% have settled, 15% have given up and 3% have been removed.",
     real: "The Home Office figures do not show what happens to people on this route, so there is nothing to compare. The nearest figure is that 86% of family and private life extensions are granted, the lowest rate of any extension in the game.",
     short: "The Home Office figures on what happens to migrants do not show this route separately.", src: ["mj", "stats", "tables"] },
   { id: "o_money", title: "What changes your chances", est: 1,
@@ -3143,7 +3143,7 @@ const FACTS = [
     short: "Real: of 2020’s new students, 41% still had permission five years on; under 1% had settled.", src: ["mj", "fees", "earned", "budget26"] },
   { id: "leaving", title: "Choosing to leave", est: 1,
     game: "Now and then somewhere else makes you an offer: a job in Toronto, a café by the sea. You choose. Computer players on work visas accept four in ten, partners about one in seven and Global Talent one in five, and 85% of students go home after their course. Refugees and people on the Private Life route get no offers.",
-    real: "Many people leave because they want to, but the Home Office records only that their permission expired. These rates are not evidence. They were set so that, with the rule changes switched off, the game ends up close to the official figures for people who came in 2015.",
+    real: "Many people leave because they want to, but the Home Office records only that their permission expired. These rates are the game’s own estimates, set with an eye to how many people who came in 2015 no longer had permission ten years later.",
     short: "The Home Office does not record why people leave.", src: ["mj", "mjTables"] },
   { id: "conviction", title: "A minor conviction",
     game: "Once earned settlement has arrived, you may get a summons for a minor driving offence. Plead guilty by post and you can never settle on your route; plead not guilty and a lawyer might get you acquitted.",
@@ -3255,7 +3255,7 @@ const BAR_KEY = ["Settled or British", "Still here, not settled", "Gone: left, g
 function barsHTML(f) {
   const bar = (label, v) => `<div class="obl">${esc(label)}</div><div class="obar" role="img" aria-label="${BAR_KEY.map((k, i) => `${k}: ${Math.round(v[i])}%`).join("; ")}">${v.map((n, i) => n ? `<i class="ob${i}" style="width:${n}%">${n >= 8 ? Math.round(n) + "%" : ""}</i>` : "").join("")}</div>`;
   const of = f.bars.gameOf ? ": " + f.bars.gameOf : "";
-  return `<div class="obs">${f.bars.real ? bar(`Real life: ${f.bars.realOf}`, f.bars.real) : ""}${bar(`The game, old rules${of}`, f.bars.old)}${bar(`The game, new rules${of}`, f.bars.game)}<div class="obk" aria-hidden="true">${BAR_KEY.map((k, i) => `<span><i class="ob${i}"></i>${k}</span>`).join("")}</div></div>`;
+  return `<div class="obs">${f.bars.real ? bar(`Real life: ${f.bars.realOf}`, f.bars.real) : ""}${bar(`The game${of}`, f.bars.game)}<div class="obk" aria-hidden="true">${BAR_KEY.map((k, i) => `<span><i class="ob${i}"></i>${k}</span>`).join("")}</div></div>`;
 }
 function factsPage() {
   const L = Object.fromEntries(Object.entries(LTR.LAWYER_FEES).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, b]) => [a, fmt(b)]))]));
