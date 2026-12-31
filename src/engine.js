@@ -179,6 +179,24 @@ const LIFE = [
     options: [["Pay them £2,000", "They promise your next application will be granted. Lose 1 Sanity."], ["Ignore them", "Nothing changes."]] }),
 ];
 
+// Offers to leave the UK, made to people on routes they could leave. Players choose; computer players accept at LEAVE_RATE.
+// Not made to asylum seekers and refugees (nowhere safe to go) or on the Private Life route (home is here).
+const LV = (id, title, text, x) => Object.assign({ id, kind: "Choice", title, text, stay: 0, goDetail: "Leave the UK. The game ends, on your terms." }, x || {});
+const LEAVE_OFFERS = [
+  LV("lv_toronto", "A job in Toronto", "The pay is better. The winters are worse. They have asked if you can start in March."),
+  LV("lv_berlin", "A recruiter in Berlin", "The company will do your visa paperwork for you. All of it. You ask them to say that again."),
+  LV("lv_cafe", "Your cousin’s café", "It is by the sea and it needs a manager. Nobody there has ever asked for your biometrics."),
+  LV("lv_february", "It is February", "Dark at four. The boiler has gone. At home it is 28 degrees and your friends keep sending photographs."),
+  LV("lv_parent", "Your mother has had a fall", "She needs someone nearby. You looked up the rules for bringing her here. Then you looked up flights.", { stay: -1 }),
+  LV("lv_friend", "Your best friend moves to Sydney", "They have a spare room, a barbecue and no idea what a certificate of sponsorship is."),
+  LV("lv_home", "Everyone is homesick", "The children have started asking which country is the real one.", { stay: -1, family: 1 }),
+  LV("lv_partner", "Your partner has been doing sums", "They have added up the fees, looked at a map, and asked what your country is like in spring.", { spouse: 1 }),
+];
+// Tuned so that, under the old rules, computer players end up roughly where the official figures put people who came in 2015.
+// Nobody records why people leave: these are game estimates.
+const LEAVE_OFFER_CHANCE = 0.35, LEAVE_GAP = 2;
+const LEAVE_RATE = { sw: 0.4, student: 0.4, spouse: 0.14, gt: 0.2 }, GO_HOME_RATE = 0.85;
+
 // Hearing decks: one card is drawn whenever you challenge a refusal. mod = change to your roll, delay = extra years.
 const H = (id, title, text, x) => Object.assign({ id, kind: "Hearing", title, text }, x || {});
 const HEARINGS = {
@@ -640,8 +658,30 @@ G.courtYear = function* (p, hearing) {
   if (limbo && !hearing) { this.sanity(p, -1); this.log(p, "waits in limbo for the hearing, with no right to work: −1 Sanity.", "bad"); }
   else this.log(p, c.kind === "won" ? "hears from the Home Office at last." : hearing ? "has the hearing this year." : `waits for the ${c.label || "hearing"} (expected ${this.year() + p.skip}).`);
 };
+// Two or three times in a long game, somewhere else makes you an offer. Returns true if the player goes.
+G.leaveOffer = function* (p) {
+  if (p.won || p.out || p.auto || p.pending || LEAVE_RATE[p.routeKey] == null || (p.routeKey === "student" && !p.switched)) return false;
+  if (p.stage > this.settleIdx(p) || this.round < 2 || this.round - (p.lastOffer || -9) < LEAVE_GAP) return false;
+  if (this.rand() >= LEAVE_OFFER_CHANCE) return false;
+  const seen = p.offersSeen || (p.offersSeen = []);
+  const pool = LEAVE_OFFERS.filter(c => !seen.includes(c.id) && (!c.family || p.hh > 1) && (!c.spouse || p.routeKey === "spouse"));
+  if (!pool.length) return false;
+  const c = Object.assign({}, pool[Math.floor(this.rand() * pool.length)]);
+  seen.push(c.id); p.lastOffer = this.round;
+  this.log(p, `is tempted to leave: ${c.title}.`);
+  yield { type: "show", p, card: c, deck: "Life" };
+  const ch = yield* this.ask(p, "life:leave", c.title, [
+    { v: "stay", label: "Stay in the UK", detail: c.stay ? `Lose ${-c.stay} Sanity.` : "Nothing changes. You have a form to fill in." },
+    { v: "go", label: "Go", detail: c.goDetail }]);
+  if (ch === "go") { this.leaveUK(p, "chooses to leave the UK.", "choseLeave"); return true; }
+  if (c.stay) this.sanity(p, c.stay);
+  this.log(p, "decides to stay.");
+  return p.out;
+};
 G.lifeStep = function* (p) {
   let lc = this.draw("life");
+  // The English test scandal was real, but one card in the pack accused one player in five. It now comes up a quarter as often.
+  if (lc.id === "bad_ets" && this.rand() < 0.75) { this.discard("life", lc); lc = this.draw("life"); }
   for (let k = 0; k < 20 && !this.possible(p, lc); k++) { this.discard("life", lc); lc = this.draw("life"); }
   const lv = Object.assign({}, this.variant(p, lc));
   this.log(p, `draws Life: ${lv.title}${/[.?!”]$/.test(lv.title) ? "" : "."}`, lc.kind === "Good" ? "good" : (lc.kind === "Bad" ? "bad" : ""));
@@ -691,6 +731,8 @@ G.turnBody = function* (p) {
   if (!p.won) { yield* this.quietYear(p); this.fxDone(); if (p.out || this.over) return; if (p.won) { this.trackIdle(p, false); yield { type: "turnEnd", p }; return; } }
   const asks1 = p.stats.asks || 0;
   this.phase = "life";
+  if (yield* this.leaveOffer(p)) return;
+  this.fxDone();
   yield* this.lifeStep(p);
   if (p.out || this.over) return;
   this.phase = "ho";
@@ -877,6 +919,7 @@ G.applyStep = function* (p) {
   }
   if (s.review) {
     p.stats.applications++;
+    if (this.v.oldRules) { this.grant(p, null); return; } // refugees used to get five years, with no safe return review
     const r = this.d6();
     this.log(p, `has a safe return review and rolls ${r}.`);
     yield { type: "show", p, card: D(r, "Safe return review", r === 1 ? "1: the Home Office says your country is now safe." : "2 or more: you can stay.", r > 1) };
@@ -1275,6 +1318,8 @@ G.adverse = function (p, kind, forced) {
 G.rule = function* (c, again) {
   const ps = this.inPlay();
   const unsettled = q => { const si = this.settleIdx(q); return si >= 0 && q.stage <= si; };
+  // v.oldRules is for tests/outcomes.js only: the policies are switched off, the mishaps are not
+  if (this.v.oldRules && ["rule_earned", "rule_earned2", "rule_english", "rule_character", "rule_ihs", "rule_fees", "rule_finreq"].includes(c.id)) return;
   switch (c.id) {
     case "rule_earned":
       if (!again) { this.v.years += this.v.extendBy; this.v.extendedIn = this.year(); this.log(null, `The game is extended by ${this.v.extendBy} years: it now ends in ${this.v.firstYear + this.v.years - 1}.`, "rule"); }
@@ -1467,7 +1512,10 @@ function aiChoose(g, req) {
   const has = v => en.includes(v);
   switch (req.key) {
     case "lawyer0": return pol.pile || "Cheap";
-    case "studyEnd": return has("direct") ? "direct" : has("grad") ? "grad" : "home";
+    case "life:leave": return g.rand() < (pol.leave != null ? pol.leave : LEAVE_RATE[p.routeKey] || 0) ? "go" : "stay";
+    case "studyEnd":
+      if (!p.homeDecided) { p.homeDecided = true; if (g.rand() < (pol.goHome != null ? pol.goHome : GO_HOME_RATE)) return "home"; }
+      return has("direct") ? "direct" : has("grad") ? "grad" : "home";
     case "changeLawyer": return (pol.switchBad && p.lawyer.type === "Out of their depth") ? "Cheap" : "keep";
     case "apply": if (has("priority") && pol.priority !== false && p.money >= req.info.pri + req.info.fin + 3) return "priority"; return has("apply") ? "apply" : "wait";
     case "refused":
@@ -1536,6 +1584,6 @@ const SHORT = {"r_email": ["The email went to an inbox only your old adviser can
 const SHORT_H = {"The Home Office forgets to appeal": ["It finds out it lost when your lawyer asks where your visa is.", "Roll as normal · if you win, +1 year"], "All 4,000 pages of your Facebook": ["The judge would like to know which ones matter.", "Excellent lawyer: +1 to your roll · anyone else: −1"], "The secret policy": ["There was a rule. For nine years, nobody wrote it down.", "+2 to your roll"], "Deadlines are for other people": ["The government misses all of them. This time, the judge minds.", "+1 year · £2,000 of your costs back"], "The judge has read the bundle": ["All of it.", "+2 to your roll"], "The presenting officer didn’t turn up": ["Nobody defends the refusal letter.", "+1 to your roll"], "Your appeal is listed in 14 months": ["Bring a book.", "+1 year"], "The interpreter speaks another dialect": ["Your evidence comes out differently.", "−1 to your roll"], "Withdrawn the day before the hearing": ["The Home Office will decide again.", "−1 Sanity · new Home Office decision"], "The presenting officer concedes": ["They read the file at the door.", "You win without rolling"], "The video link fails": ["Twice. Adjourned.", "+1 year · −1 Sanity"], "The judge decides a point nobody argued": ["You find out from the decision.", "−2 to your roll"], "The Home Office appeals": ["If you win, they take it to the Upper Tribunal.", "+1 year · they win on 1–2"], "An ordinary hearing": ["The judge listens.", "Roll as normal"], "Administrative review queue": ["Reviews take over 12 months.", "+1 year"], "The reviewer sits next to the caseworker": ["They agree with each other.", "−1 to your roll"], "Decision maintained": ["The reviewer ticks the box.", "You lose without rolling"], "The mistake is obvious": ["Even to the Home Office.", "+2 to your roll"], "A review": ["Someone reads it.", "Roll as normal"], "The Home Office settles": ["The day before its deadline.", "Reapply free next year"], "An irritated judge": ["Not with you, for once.", "+1 to your roll"], "“Totally without merit”": ["The judge doesn’t think much of your grounds.", "−2 to your roll"], "The court is backlogged": ["Of course it is.", "+1 year"], "Listed for hearing": ["At last.", "Roll as normal"]};
 for (const c of [...HOME_OFFICE, ...LIFE, ...RULES]) if (SHORT[c.id]) { if (c.title && D_TITLE[c.id]) c.title = D_TITLE[c.id]; c.line = SHORT[c.id][0]; c.eff = SHORT[c.id][1]; }
 for (const k in HEARINGS) for (const c of HEARINGS[k]) if (SHORT_H[c.title]) { c.line = SHORT_H[c.title][0]; c.eff = SHORT_H[c.title][1]; }
-const api = { CHATBOT, HEARINGS, Game, ROUTES, HOME_OFFICE, LIFE, RULES, LAWYERS_CHEAP, LAWYERS_EXPENSIVE, LAWYER_FEES, FEES, IHS, TRIBUNAL, PRIORITY, JR_COURT, JR_HEARING, JR_ADVERSE_PERM, JR_ADVERSE_FULL, COA_COURT, COA_ADVERSE, ANNUAL_RISE, VARIANT, lawyerEffectText, aiChoose };
+const api = { LEAVE_OFFERS, LEAVE_RATE, GO_HOME_RATE, CHATBOT, HEARINGS, Game, ROUTES, HOME_OFFICE, LIFE, RULES, LAWYERS_CHEAP, LAWYERS_EXPENSIVE, LAWYER_FEES, FEES, IHS, TRIBUNAL, PRIORITY, JR_COURT, JR_HEARING, JR_ADVERSE_PERM, JR_ADVERSE_FULL, COA_COURT, COA_ADVERSE, ANNUAL_RISE, VARIANT, lawyerEffectText, aiChoose };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LTR = api;
 })(this);

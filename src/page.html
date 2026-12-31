@@ -1446,8 +1446,8 @@ const SRC = {
 };
 // The order of the Real figures page: [key, title, introduction, entries]. Every entry in FACTS must appear here once (src/figures.js checks).
 const FSEC = [
-  ["routes", "What happens on each route", "Where people are after ten years, in the game and in real life. Both bars measure the same span: players arrive in 2027 and are counted at the end of 2037, and the official figures count people who came in 2015 at the end of 2025. Two differences remain. The game applies the new rules, while people who came in 2015 were under the old ones. And every computer player is trying to stay, alone and with a cheap lawyer, while many real people never planned to. The Home Office assumes that people whose permission has expired have left. The game can run for up to 15 years, so the text also says how it ends.",
-    ["o_sw", "o_spouse", "o_student", "students", "o_gt", "o_asylum", "work", "dropout", "o_private", "o_money"]],
+  ["routes", "What happens on each route", "Where people are after ten years. The first bar is real life: people who came in 2015, counted at the end of 2025. The second is the game with the rule changes switched off, which should look roughly like the first. The third is the game as you play it: people who arrive in 2027, counted at the end of 2037. The gap between the second and third bars is what the new rules do in the game. Computer players apply alone with a cheap lawyer. The Home Office assumes that people whose permission has expired have left. This is a game, not a forecast.",
+    ["o_sw", "o_spouse", "o_student", "students", "o_gt", "o_asylum", "work", "dropout", "o_private", "leaving", "o_money"]],
   ["odds", "Applying: how often people are refused", "Routine applications are rarely refused. Asylum is different.", ["routine", "asylum"]],
   ["challenge", "Challenging a refusal", "This is where the official figures are thinnest and the game has to guess most.", ["appeals", "legalaid", "review", "jr", "fresh"]],
   ["cost", "What it costs", "The Home Office, tribunal and court fees are real. Lawyers’ fees, legal costs and savings are estimates.", ["fees", "ihs", "feerise", "finreq", "lawyers", "trib", "court", "costs", "savings"]],
@@ -1517,34 +1517,34 @@ const FACTS = [
     real: "The Home Office does not publish statistics on further submissions. People made 5,917 in 2022 and 6,699 in 2023 (figures UNHCR obtained). In a UNHCR audit of 40 decided cases, 20 led to a grant. Over 14,000 grants followed fresh claims from 2015 to 2021.",
     short: "No official statistics. A UNHCR audit found half of 40 decided cases led to a grant.", src: ["unhcr", "freshGuide"] },
   // Both bars are at the end of the tenth year after the year of arrival. bars: [settled or British, still here without settlement, gone]
-  // game: "end of 2037" in node tests/outcomes.js (20,000 games a route, alone, cheap lawyer). real: people first given leave in 2015, at the end
+  // old: the OLD RULES rows, and game: the ordinary rows, "end of 2037" in node tests/outcomes.js (10,000 games a route, alone, cheap lawyer). real: people first given leave in 2015, at the end
   // of 2025, from table MJ_01 of the Migrant journey 2025 summary tables (counts: settled, valid leave, expired). Five-year figures: MJ_03.
-  { id: "o_sw", title: "Skilled Worker", bars: { game: [78.1, 14.5, 7.5], real: [57.8, 1.8, 40.4], realOf: "people who came on Tier 2 (General) visas in 2015" },
-    game: "After ten years, 78% have settled and 15% are still waiting. Earned settlement slows most of them down: after five years only 34% had settled. By the end of the game 87% are British, 7% have been removed and 1% have given up. With a partner and two children, 53% settle within ten years.",
+  { id: "o_sw", title: "Skilled Worker", bars: { old: [57.4, 0.5, 42.1], game: [38.1, 4.2, 57.7], real: [57.8, 1.8, 40.4], realOf: "people who came on Tier 2 (General) visas in 2015" },
+    game: "After ten years, 38% have settled, against 57% with the rule changes switched off. Earned settlement makes most people wait longer, and a longer wait means more chances to leave: 57% choose to go in the end. After five years only 21% have settled. With a partner and two children, 25% settle within ten years.",
     real: "Tier 2 (General) is the visa Skilled Worker replaced. Of the 13,006 people who came on it in 2015, 58% had settled ten years later and 40% no longer had permission. More recent arrivals settled faster: of those who came on it in 2020, nearly 65% had settled after five years. Across all work visas in 2020 it was 30%.",
     short: "Real: 58% of people who came on Tier 2 (General) visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
-  { id: "o_spouse", title: "Partner of a British citizen", bars: { game: [94.0, 0.5, 5.5], real: [76.3, 10.7, 13], realOf: "people who came on partner visas in 2015" },
-    game: "After ten years, 94% have settled, most of them within five. By the end 95% are British, 4% have been removed and 1% have given up. Bring two children and only 50% settle within ten years, and 34% have given up by the end: the income requirement and three sets of fees do the damage.",
+  { id: "o_spouse", title: "Partner of a British citizen", bars: { old: [82.6, 0.2, 17.2], game: [80.5, 0.3, 19.2], real: [76.3, 10.7, 13], realOf: "people who came on partner visas in 2015" },
+    game: "After ten years, 81% have settled. The rule changes make little difference to someone applying alone. Bring two children and only 41% settle within ten years, and 30% have given up by the end: the income requirement and three sets of fees do the damage.",
     real: "Of the 26,770 people who came on partner visas in 2015, 76% had settled ten years later, 11% still had leave and 13% no longer had permission. Counting every family visa, 79% had settled. Of those who came as partners in 2020, 41% had settled after five years.",
     short: "Real: 76% of people who came on partner visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
-  { id: "o_student", title: "Student", bars: { game: [24.6, 45.8, 29.6], real: [5.7, 4.2, 90], realOf: "people who came on study visas in 2015" },
-    game: "After ten years, 25% have settled, 46% are still here and 30% have gone. These computer players always try to stay. By the end of the game 43% are British and another 6% have settled. You can choose to go home with your degree instead.",
+  { id: "o_student", title: "Student", bars: { old: [4.8, 1.1, 94.0], game: [2.2, 3.0, 94.8], real: [5.7, 4.2, 90], realOf: "people who came on study visas in 2015" },
+    game: "Most computer players go home with their degree. After ten years, 2% have settled, against 5% with the rule changes switched off. You can choose to go home, or try to stay.",
     real: "Of the 157,311 people who came to study in 2015, 90% no longer had permission ten years later and 6% had settled. Most students never meant to stay, so this is not a failure rate. More are staying now: of those who came in 2020, 41% still had permission after five years, against 17% to 18% of those who came between 2012 and 2016, though fewer than 1% had settled.",
     short: "Real: ten years on, 90% of 2015’s students no longer had permission and 6% had settled.", src: ["mj", "mjTables"] },
-  { id: "o_gt", title: "Global Talent", bars: { game: [100, 0, 0], real: [65.4, 7.2, 27.4], realOf: "people who came on investor, business and talent visas in 2015" },
-    game: "Everyone settles within ten years, and practically everyone within five, even with a family. It is the easiest route in the game: no sponsor, settlement after three years, and most rule changes pass it by.",
+  { id: "o_gt", title: "Global Talent", bars: { old: [88.1, 0, 11.9], game: [87.5, 0, 12.5], real: [65.4, 7.2, 27.4], realOf: "people who came on investor, business and talent visas in 2015" },
+    game: "After ten years, 87% have settled and the rest have left. It is the easiest route in the game: no sponsor, settlement after three years, and most rule changes pass it by.",
     real: "The Home Office does not show Global Talent separately. It is counted with investors and business founders. Of the 4,295 people who came on those visas in 2015, 65% had settled ten years later and 27% no longer had permission. For comparison, 30% of everyone who came on a work visa in 2020 had settled after five years.",
     short: "Real: 65% of people who came on investor, business and talent visas in 2015 had settled ten years later.", src: ["mj", "mjTables"] },
-  { id: "o_asylum", title: "Asylum", bars: { game: [7.3, 92.7, 0], gameOf: "players recognised as refugees by then", real: [93.9, 2.3, 3.8], realOf: "people who claimed asylum in 2015 and were given refugee or similar protection" },
-    game: "After ten years only 7% of recognised refugees have settled. The rest are still here on 30 months’ leave at a time. The bar counts only players who are recognised, to match the official figures. Of everyone who claims asylum in the game, 75% are recognised at some point, 19% drop out and 5% are removed.",
+  { id: "o_asylum", title: "Asylum", bars: { old: [85.9, 14.1, 0], game: [7.3, 92.7, 0], gameOf: "players recognised as refugees by then", real: [93.9, 2.3, 3.8], realOf: "people who claimed asylum in 2015 and were given refugee or similar protection" },
+    game: "After ten years only 7% of recognised refugees have settled, against 86% with the rule changes switched off. The rest are still here on 30 months’ leave at a time. The bars count only players who are recognised, to match the official figures. Of everyone who claims asylum in the game, 75% are recognised at some point, 20% drop out and 5% are removed.",
     real: "Of the 19,502 people who claimed asylum in 2015 and were given protection, 94% had settled ten years later. This is the widest gap on the page, and the rules explain most of it. Those refugees could settle after five years. Under the new rules, which the game applies, most will wait 20 years, or 30 if they arrived illegally.",
     short: "Real: 94% of refugees who claimed asylum in 2015 had settled ten years later. Under the new rules most will wait 20 years.", src: ["mj", "mjTables", "earned"] },
-  { id: "o_private", title: "Private Life (ten-year route)", bars: { game: [12.3, 72.3, 15.3] },
-    game: "The route takes ten years, so by then only 12% have settled. 72% are still paying for extensions or waiting to settle, and 15% have gone. By the end of the game 23% are British and another 9% have settled, 14% have given up and 10% have been removed.",
+  { id: "o_private", title: "Private Life (ten-year route)", bars: { old: [38.2, 54.6, 7.2], game: [14.3, 76.1, 9.5] },
+    game: "The route takes at least ten years, so by then only 14% have settled, against 38% with the rule changes switched off. By the end of the game 26% are British and another 9% have settled, 15% have given up and 3% have been removed.",
     real: "The Home Office figures do not show what happens to people on this route, so there is nothing to compare. The nearest figure is that 86% of family and private life extensions are granted, the lowest rate of any extension in the game.",
     short: "The Home Office figures on what happens to migrants do not show this route separately.", src: ["mj", "stats", "tables"] },
   { id: "o_money", title: "What changes your chances", est: 1,
-    game: "Money, more than refusals. An expensive lawyer often makes things worse, because the fees leave less for the Home Office: on Private Life, 41% have given up by the end with one, against 14% with a cheap one. A chatbot costs nothing but gets more people removed: 14% of Skilled Workers, against 7%. The computer sticks with its choice of lawyer. You can change yours.",
+    game: "Money, more than refusals. An expensive lawyer often makes things worse, because the fees leave less for the Home Office: on Private Life, 37% have given up by the end with one, against 15% with a cheap one. A chatbot costs nothing, but only 30% of Skilled Workers who use one settle within ten years, against 38% with a cheap lawyer. The computer sticks with its choice of lawyer. You can change yours.",
     real: "The official figures used here do not show outcomes by lawyer, savings or family size, so these effects are the game’s own.",
     short: "The official figures do not show outcomes by lawyer or savings.", src: [] },
   { id: "students", title: "After the course: go home or stay",
@@ -1552,6 +1552,10 @@ const FACTS = [
     real: "Of people who began studying in the UK in 2020, 41% still had permission five years later: 26% had moved to a work route and fewer than 1% had settled. Of those who began between 2011 and 2018, about a third still had permission after three years. The Graduate visa falls from two years to 18 months for applications from 1 January 2027 (HC 1333), though the November 2026 Budget promised two years for graduates of some universities. Under earned settlement, Student and Graduate years will not count towards settlement.",
     est: "The chances of finding a sponsor are the game’s own estimate.",
     short: "Real: of 2020’s new students, 41% still had permission five years on; under 1% had settled.", src: ["mj", "fees", "earned", "budget26"] },
+  { id: "leaving", title: "Choosing to leave", est: 1,
+    game: "Now and then somewhere else makes you an offer: a job in Toronto, a café by the sea. You choose. Computer players on work visas accept four in ten, partners about one in seven and Global Talent one in five, and 85% of students go home after their course. Refugees and people on the Private Life route get no offers.",
+    real: "Many people leave because they want to, but the Home Office records only that their permission expired. These rates are not evidence. They were set so that, with the rule changes switched off, the game ends up close to the official figures for people who came in 2015.",
+    short: "The Home Office does not record why people leave.", src: ["mj", "mjTables"] },
   { id: "conviction", title: "A minor conviction",
     game: "Once earned settlement has arrived, you may get a summons for a minor driving offence. Plead guilty by post and you can never settle on your route; plead not guilty and a lawyer might get you acquitted.",
     real: "The earned settlement statement of November 2026 requires a ‘spotless’ criminal record: Free Movement reads this as meaning even an absolute discharge or a court-imposed fine will see settlement refused, presumably forever. Under the current rules a fine is already a discretionary ground for refusal (paragraph SUI 5.3(b) of Part Suitability), though fixed penalty notices do not count. For citizenship, the Home Office weighs a minor conviction in deciding whether you are of good character.",
@@ -1590,7 +1594,7 @@ const FACTS = [
     real: "Guidance changed in February 2025 so that people who entered illegally will normally be refused citizenship. The policy was found lawful in July 2026, though the Home Office withdrew refusals in some challenges.",
     short: "Real: guidance changed in February 2025.", src: ["character", "characterLawful", "characterWithdrawn"] },
   { id: "ets", title: "Accused of cheating",
-    game: "Your leave is cancelled for deception on the word of a test provider. Leave, or appeal.",
+    game: "Your leave is cancelled for deception on the word of a test provider. Leave, or appeal. The card comes up less often than the others.",
     real: "After a 2014 BBC Panorama investigation, the Home Office took action against more than 40,000 people on the strength of one test provider’s voice analysis, often without showing them the evidence.",
     short: "Real: more than 40,000 people after 2014.", src: ["ets"] },
   { id: "riots", title: "Racist riots",
@@ -1641,7 +1645,7 @@ const ROLL_FACT = { "Appeal": "appeals", "Judicial review": "jr", "Administrativ
   "Do you earn £50,271?": "earned", "Did you cheat?": "ets", "Are you caught up in it?": "riots", "Your chatbot-drafted grounds": "ai", "Is it your country?": "visit", "The chatbot’s form": "ai", "The chatbot’s grounds": "ai", "New evidence?": "fresh", "Is it really new?": "fresh", "Is it a fresh claim?": "fresh", "Looking for work": "work", "Will anyone sponsor you?": "students", "Not guilty?": "conviction", "Sponsored straight from your course?": "students" };
 const CARD_FACT = { r_email: "email", h_facebook: "facebook", h_secret: "secret", h_deadlines: "directions", rule_visit: "visit", rule_earned: "earned", rule_earned2: "earned", rule_ihs: "ihsrise", rule_fees: "feerise", rule_finreq: "finreq", rule_english: "english", rule_character: "character", rule_deleted: "deleted",
   bad_ets: "ets", bad_riot: "riots", bad_riot_lawyer: "riots", bad_referred: "ai", ch_ai_lawyer: "ai", ch_chatbot: "ai", ch_court: "conviction" };
-const ASK_FACT = { studyEnd: "students", apply: "fees", ets: "ets", pws: "earned" };
+const ASK_FACT = { "life:leave": "leaving", studyEnd: "students", apply: "fees", ets: "ets", pws: "earned" };
 // after a refusal, show the figures for the challenge this player can actually bring
 function askFact(r) {
   if (r.key === "refused") return r.options.some(o => o.v === "review") ? "review" : r.options.some(o => o.v === "appeal") ? "appeals" : "jr";
@@ -1661,7 +1665,8 @@ const srcHTML = k => { const s = SRC[k]; return s ? `<a href="${fmTag(s[1])}" ta
 const BAR_KEY = ["Settled or British", "Still here, not settled", "Gone: left, gave up, removed or leave expired"];
 function barsHTML(f) {
   const bar = (label, v) => `<div class="obl">${esc(label)}</div><div class="obar" role="img" aria-label="${BAR_KEY.map((k, i) => `${k}: ${Math.round(v[i])}%`).join("; ")}">${v.map((n, i) => n ? `<i class="ob${i}" style="width:${n}%">${n >= 8 ? Math.round(n) + "%" : ""}</i>` : "").join("")}</div>`;
-  return `<div class="obs">${bar(`In the game, after ten years${f.bars.gameOf ? ": " + f.bars.gameOf : ""}`, f.bars.game)}${f.bars.real ? bar(`In real life, after ten years: ${f.bars.realOf}`, f.bars.real) : ""}<div class="obk" aria-hidden="true">${BAR_KEY.map((k, i) => `<span><i class="ob${i}"></i>${k}</span>`).join("")}</div></div>`;
+  const of = f.bars.gameOf ? ": " + f.bars.gameOf : "";
+  return `<div class="obs">${f.bars.real ? bar(`Real life: ${f.bars.realOf}`, f.bars.real) : ""}${bar(`The game, old rules${of}`, f.bars.old)}${bar(`The game, new rules${of}`, f.bars.game)}<div class="obk" aria-hidden="true">${BAR_KEY.map((k, i) => `<span><i class="ob${i}"></i>${k}</span>`).join("")}</div></div>`;
 }
 function factsPage() {
   const L = Object.fromEntries(Object.entries(LTR.LAWYER_FEES).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([a, b]) => [a, fmt(b)]))]));
@@ -1785,7 +1790,7 @@ function caseRef(p) { const n = String(10000000 + (S.seed + p.i * 7919) % 899999
 function statusLine(p) {
   const si = G.settleIdx(p), st = p.route.stages;
   if (p.won) return ["British citizen", "ok"];
-  if (p.out) return [outShort(p), p.wentHome ? "ok" : "bad"];
+  if (p.out) return [outShort(p), p.wentHome || p.choseLeave ? "ok" : "bad"];
   if (si >= 0 && p.stage > si) return ["Indefinite leave to remain", "ok"];
   if (p.routeKey === "asylum" && p.stage === 0) return [p.are ? "Refused: no support, no right to work, must report" : p.refused && !p.skip ? "Refused asylum seeker, on immigration bail" : "Asylum seeker, on immigration bail", "wait"];
   if (p.refused && !p.skip) return ["Refused: your status depends on what you do next", "bad"];
@@ -1967,7 +1972,7 @@ $("names").addEventListener("input", qPaint); $("me").addEventListener("input", 
 
 let G = null, req = null, S = null; // S = {setup, seed, answers}
 let table = [], turnStart = null;
-const SAVE_KEY = "mtg_save_v115"; // a game saved by an older version of the rules is not replayed
+const SAVE_KEY = "mtg_save_v116"; // a game saved by an older version of the rules is not replayed
 function humans() { return G.players.filter(p => !p.ai).length; }
 // feed one answer to the engine; every advance is recorded so a reload can replay it exactly
 function feed(a) {
@@ -2106,7 +2111,7 @@ function journeyHTML(p) {
     const done = i < p.stage || p.won, now = !done && i === p.stage, add = p.addWait[i];
     let what;
     if (done) what = p.skippedGrad && i === 0 && p.routeKey === "student" ? "Skipped: sponsored straight away" : `Granted ${yrs[i]}`;
-    else if (now && p.out) what = p.removed ? "You were removed" : p.wentHome ? "You went home" : p.gradExpired ? "Your Graduate visa ended" : p.absconded ? "You stopped reporting" : dropped(p) ? "You dropped out" : "You left the UK";
+    else if (now && p.out) what = p.removed ? "You were removed" : p.choseLeave ? "You chose to leave" : p.wentHome ? "You went home" : p.gradExpired ? "Your Graduate visa ended" : p.absconded ? "You stopped reporting" : dropped(p) ? "You dropped out" : "You left the UK";
     else if (now && p.pending) what = "Applied: waiting for a decision";
     else if (now && p.skip) what = p.court && p.court.kind === "won" ? `Won: waiting until ${yrs[i]}` : `In the courts: back in ${yrs[i]}`;
     else if (now && p.refused) what = "Refused: decide what to do next";
@@ -2208,7 +2213,7 @@ function handCardHTML(o) {
 }
 // An asylum seeker or refugee who runs out of Sanity does not "leave the UK": they drop out of the system.
 const dropped = p => p.routeKey === "asylum" && !p.removed && !p.leftAccused;
-const outShort = p => p.removed ? "Removed from the UK" : p.wentHome ? "Graduated and went home" : p.gradExpired ? "Graduate visa ended" : p.absconded ? "Stopped reporting" : dropped(p) ? "Dropped out" : "Left the UK";
+const outShort = p => p.removed ? "Removed from the UK" : p.choseLeave ? "Chose to leave" : p.wentHome ? "Graduated and went home" : p.gradExpired ? "Graduate visa ended" : p.absconded ? "Stopped reporting" : dropped(p) ? "Dropped out" : "Left the UK";
 // one real fact for the player's route, in plain view on the results page: [text, the entry it opens on the Real figures page]
 const WORK_FACT = ["<b>98%</b> of work extensions are granted. Of people who came on work visas in 2020, <b>30%</b> had settled five years later.", "o_sw"];
 const END_FACT = {
@@ -2225,24 +2230,25 @@ function endHTML() {
   const hs = G.players.filter(p => !p.ai), me = hs[0];
   const made = G.players.filter(p => p.won).sort((a, b) => a.wonRound - b.wonRound);
   let head;
-  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? (me.gradDeclined ? "You did not apply to switch before your Graduate visa ran out, so you left the UK." : "Nobody would sponsor you before your Graduate visa ran out, so you left the UK.") : me.out ? (me.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : me.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
+  if (hs.length === 1) head = me.won ? `You became a British citizen in ${G.v.firstYear + me.wonRound - 1}.` : me.removed ? "You were removed from the UK." : me.choseLeave ? "You chose to leave the UK. Nobody made you." : me.wentHome ? "You graduated and went home, like most international students." : me.gradExpired ? (me.gradDeclined ? "You did not apply to switch before your Graduate visa ran out, so you left the UK." : "Nobody would sponsor you before your Graduate visa ran out, so you left the UK.") : me.out ? (me.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : me.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(me) ? "You ran out of Sanity and dropped out of the system. A surprising number of people do, and nobody fully knows why." : "You ran out of Sanity and left the UK.") : me.convictBar ? `${G.v.years} years on, you are still not a British citizen, and a minor driving conviction means you never can be on this route.` : `${G.v.years} years on, you are still not a British citizen.${G.yearsToSettle(me, true) ? ` At this rate you could settle in ${G.year() + G.yearsToSettle(me, true)}.` : ""}`;
   else head = made.length > 1 ? `${made.map(p => p.name).join(", ")} made it. ${made[0].name} got there first.` : made.length ? `${made[0].name} made it.` : "Nobody made it.";
   const yrs = me.won ? me.wonRound : me.hist.length;
   const paidAll = me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw, rf = me.stats.refusals;
-  const share = `Moving the Goalposts: I spent ${yrs} years ${paidAll > 0 ? `and ${fmt(paidAll)} ` : ""}on the ${me.route.name} route${me.hh > 1 ? " with my family" : ""}, ${rf ? `got refused ${rf === 1 ? "once" : rf === 2 ? "twice" : rf + " times"}, ` : ""}${paidAll > 0 ? "" : `ended with Sanity ${me.sanity}/10, `}and ${me.won ? "became British" : me.removed ? "was removed from the UK" : me.wentHome ? "graduated and went home" : me.gradExpired ? "left the UK when my Graduate visa ran out" : me.out ? (me.leftAccused ? "left the UK after being accused of cheating on an English test" : me.absconded ? "stopped reporting and was listed as an absconder" : dropped(me) ? "dropped out of the system" : "gave up and left the UK") : me.convictBar ? "can never settle, because of a minor driving conviction" : "was still waiting at the end" + (G.yearsToSettle(me, true) ? `, with settlement possible in ${G.year() + G.yearsToSettle(me, true)}` : "")}.`;
+  const share = `Moving the Goalposts: I spent ${yrs} years ${paidAll > 0 ? `and ${fmt(paidAll)} ` : ""}on the ${me.route.name} route${me.hh > 1 ? " with my family" : ""}, ${rf ? `got refused ${rf === 1 ? "once" : rf === 2 ? "twice" : rf + " times"}, ` : ""}${paidAll > 0 ? "" : `ended with Sanity ${me.sanity}/10, `}and ${me.won ? "became British" : me.removed ? "was removed from the UK" : me.choseLeave ? "chose to leave" : me.wentHome ? "graduated and went home" : me.gradExpired ? "left the UK when my Graduate visa ran out" : me.out ? (me.leftAccused ? "left the UK after being accused of cheating on an English test" : me.absconded ? "stopped reporting and was listed as an absconder" : dropped(me) ? "dropped out of the system" : "gave up and left the UK") : me.convictBar ? "can never settle, because of a minor driving conviction" : "was still waiting at the end" + (G.yearsToSettle(me, true) ? `, with settlement possible in ${G.year() + G.yearsToSettle(me, true)}` : "")}.`;
   const tot = fmt(spent(me.stats)), yEnd = G.v.firstYear + yrs - 1;
   let doc;
   if (me.won) doc = `<div class="doc invite"><div class="dk">Invitation</div><p class="dt">Citizenship ceremony</p><p>Applicant: <b>${esc(me.name)}</b> · ${esc(caseRef(me))}</p><p>You are invited to swear or affirm your allegiance and pledge your loyalty. You have already paid for the ceremony. Please bring photo ID and nothing else you would mind losing.</p></div>`;
   else if (me.removed) doc = `<div class="doc pass removed"><div class="dk">Removal directions · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>escorted</b> · Luggage: <b>one bag</b></p><p class="small">You spent ${tot} over ${yrs} years. You never saw the evidence.</p></div>`;
   else if (me.out && dropped(me)) doc = `<div class="doc letter closed"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", G.v.firstYear + (me.won ? me.wonRound : me.hist.length) - 1)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>We have been unable to contact you. Your case has been closed.</p><p class="small">You spent ${tot} over ${yrs} years before you ran out of Sanity.</p></div>`;
   else if (me.wentHome) doc = `<div class="doc cert"><div class="dk">Certificate of award</div><p class="dt">Master of Science</p><p>This is to certify that ${me.name === "You" ? "<b>you</b> have" : `<b>${esc(me.name)}</b> has`} been awarded the degree of Master of Science.</p><p class="small">You came to study, and you did.${me.stats.paidHO + me.stats.paidIHS + me.stats.paidLaw > 0 ? ` You paid ${tot} to the Home Office and lawyers along the way.` : ""} Most international students go home after their course.</p></div>`;
+  else if (me.choseLeave) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>Elsewhere</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>window</b> · Return: <b>not needed</b></p><p class="small">You spent ${tot} over ${yrs} years, then went somewhere that wanted you. The Home Office will record only that your permission expired.</p></div>`;
   else if (me.gradExpired) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>Home</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">A UK degree, a Graduate visa and ${tot} spent. Nobody would sponsor you in time.</p></div>`;
   else if (me.out) doc = `<div class="doc pass"><div class="dk">Boarding pass · one way</div><div class="bp"><span><small>From</small><b>LHR</b></span><span class="pl">✈</span><span><small>To</small><b>???</b></span></div><p>Passenger: <b>${esc(me.name)}</b> · Seat: <b>—</b> · Return: <b>not issued</b></p><p class="small">You spent ${tot} over ${yrs} years${me.leftAccused ? " before you were accused of cheating on an English test and left rather than fight it" : " before you ran out of Sanity"}.</p></div>`;
   else doc = `<div class="doc letter waiting"><div class="dk">Home Office · ${esc(caseRef(me))} · ${stampDate("end", yEnd)}</div><p>Dear ${me.name === "You" ? "Applicant" : esc(me.name)},</p><p>Thank you for your patience. Your case is being considered in line with published service standards. ${me.convictBar ? "Any application you make for settlement will be refused on suitability grounds." : G.yearsToSettle(me, true) ? `We anticipate a decision on settlement in or around ${G.year() + G.yearsToSettle(me, true)}${G.citizenshipYear(me) < 9999 ? `, and on citizenship in or around ${G.citizenshipYear(me)}` : ""}.` : ""}</p>${me.routeKey === "asylum" && !me.convictBar && !(me.pws && !me.irregular) ? `<p>${me.pws ? "As you arrived irregularly, any later citizenship application will normally be refused on good character grounds." : me.irregular ? "As you arrived irregularly, you will need 30 years’ residence before you can settle, and any later citizenship application will normally be refused on good character grounds." : "Refugees now need 20 years’ residence before they can settle."}</p>` : ""}<p>Please do not contact us to ask about progress.</p><p class="small">So far: ${tot} over ${yrs} years.</p></div>`;
   // the results page is the case file, open on the desk: what happened and what it cost, then the appeal, then the detail behind four dividers
   const solo = hs.length === 1, bc = solo && !me.wentHome ? G.bestCase(me) : null, row = (a, b, c) => `<div${c ? ' class="tot"' : ""}><span>${a}</span><i></i><b>${b}</b></div>`;
   const seal = `<svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3l7 6 9-3 5 8 9 1 1 9 8 5-3 9 3 9-8 5-1 9-9 1-5 8-9-3-7 6-7-6-9 3-5-8-9-1-1-9-8-5 3-9-3-9 8-5 1-9 9-1 5-8 9 3z" fill="#b3121f"/><circle cx="40" cy="38" r="24" fill="none" stroke="#7d0b15" stroke-width="2"/><g transform="translate(17 17)">${ST_GOAL("#7d0b15")}</g></svg>`;
-  const flies = solo && (me.removed || me.gradExpired || (me.out && !dropped(me) && !me.wentHome));
+  const flies = solo && (me.removed || me.gradExpired || (me.out && !dropped(me) && !me.wentHome && !me.choseLeave));
   const ticket = !flies ? "" : `<div class="tk"><b>LHR</b><b class="pl">✈</b><b>${me.gradExpired ? "Home" : "???"}</b><small>${me.removed ? "Seat: escorted<br>Luggage: one bag" : "One way<br>Return: not issued"}</small></div>`;
   const receipt = !solo ? "" : `<div class="rc">${row("Years", yrs)}${paidAll > 0 ? row("Home Office fees", fmt(me.stats.paidHO)) + row("Health surcharge", fmt(me.stats.paidIHS)) + row("Lawyers and costs", fmt(me.stats.paidLaw)) : ""}${row("Refusals", rf)}${paidAll > 0 ? row("Total", tot, 1) : row("Sanity left", `${me.sanity}/10`)}</div>
     ${bc ? `<p class="best">If nothing had gone wrong: British in <b>${bc.year}</b>${bc.total > 0 ? `, for <b>${fmt(bc.total)}</b>${me.hh > 1 ? " for your family" : ""}` : ""}.${me.won && paidAll < bc.total ? " You paid less because some fees were paid for you, or you changed or dropped your lawyer." : ""}</p>` : ""}${me.removed ? `<p class="best">You never saw the evidence.</p>` : ""}${paidAll > 0 ? `<p class="ty">The Home Office thanks you for your contribution.</p>` : ""}`;
@@ -2308,7 +2314,7 @@ function othersRun() {
     const pc = x => Math.round(100 * x / N);
     box.innerHTML = `<h3>Same route, same household, 300 other applicants</h3><div class="comp big2"><span style="flex:${made};background:#1f7a3a"></span><span style="flex:${out};background:#6b6b6b"></span><span style="flex:${N - made - out};background:#b85c00"></span></div>
     <p class="complbl"><span><i style="background:#1f7a3a"></i>${pc(made)}% became British</span><span><i style="background:#6b6b6b"></i>${pc(out)}% gave up, left or were removed</span><span><i style="background:#b85c00"></i>${pc(N - made - out)}% were still waiting at the end</span></p>
-    <p class="note2">They are computer players making sensible choices with the same route, household and kind of lawyer as you. Typical spend: ${fmt(paid[Math.floor(N / 2)])}; one in ten spent over ${fmt(paid[Math.floor(N * 0.9)])}. The only difference between them is the order of the cards.</p>`;
+    <p class="note2">They are computer players making sensible choices with the same route, household and kind of lawyer as you. Typical spend: ${fmt(paid[Math.floor(N / 2)])}; one in ten spent over ${fmt(paid[Math.floor(N * 0.9)])}. Some choose to leave when a better offer comes along. The only other difference between them is the order of the cards.</p>`;
   }, 30);
 }
 // ===== The table: one card at a time (18 December 2026) =====
@@ -2643,7 +2649,7 @@ function stRefugee(p) {
   stAfter();
 }
 // -- the end: a certificate, or a closed file
-const stGaveUp = p => p.out && !p.removed && !p.wentHome && !p.gradExpired && !p.leftAccused && !p.absconded;
+const stGaveUp = p => p.out && !p.choseLeave && !p.removed && !p.wentHome && !p.gradExpired && !p.leftAccused && !p.absconded;
 function stCertHTML(p) {
   const s = p.stats, tot = spent(s), n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
   const bits = [n(p.wonRound, "year"), n(s.applications, "application")]; if (s.refusals) bits.push(n(s.refusals, "refusal")); if (tot > 0) bits.push(fmt(tot));
@@ -2891,7 +2897,7 @@ function stSheet(p) {
   stCourt(null);
   const next = G.players.filter(q => !q.ai && !q.out && !q.won);
   const label = (p.out || p.won) && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : p.out || p.won ? "Continue" : G.round >= G.v.years && !G.players.some(q => q !== p && !q.ai && !q.out && !q.won) ? "See how it ended" : humans() > 1 ? "Done: pass the device on" : `On to ${G.year() + 1}`;
-  const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? (p.gradDeclined ? "You did not apply. Your Graduate visa ends and you leave the UK." : "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK.") : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
+  const outTxt = p.out ? (p.removed ? "You have been removed from the UK." : p.choseLeave ? "You chose to leave the UK." : p.wentHome ? "You graduated and went home." : p.gradExpired ? (p.gradDeclined ? "You did not apply. Your Graduate visa ends and you leave the UK." : "Nobody would sponsor you in time. Your Graduate visa ends and you leave the UK.") : p.absconded ? "You stopped reporting. The Home Office lists you as an absconder." : dropped(p) ? "You have run out of Sanity and dropped out of the system." : p.leftAccused ? "Accused of cheating on your English test, you left the UK rather than fight it." : "You have run out of Sanity and left the UK.") : "";
   $("stCap").textContent = "The end of " + G.year(); ST.cur = null; $("stSlot").classList.add("wide");
   $("stSlot").style.width = ""; $("stSlot").innerHTML = `<div class="st-sheet yr st-fade"><h3>Your year · ${G.year()}${humans() > 1 ? " · " + esc(p.name) : ""}</h3>${G.round === G.earnedRound ? breakingHTML() : ""}${outTxt ? `<p class="ribbon">${esc(outTxt)}</p>` : ""}${winsHTML(p)}${tallyHTML(p)}${stTicket(p)}</div>`;
   stFitSheet();
